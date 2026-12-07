@@ -1,0 +1,86 @@
+# Session Work Log — Next.js ITSM & ITAM (`nextjs-itsm`)
+
+> **Tanggal:** 2026-12-07
+> **Tujuan file:** Ringkasan pekerjaan yang dikerjakan pada sesi ini agar mudah dipantau tanpa harus membaca `git log` / `git diff`.
+
+---
+
+## 1. Status Repository & Commit Terakhir
+* **Remote:** `https://github.com/dzulkhairaropian/nextjs-itsm.git` (`branch: main`)
+* **Riwayat Commit Sesi Ini:**
+  * `4eb6c7c` — `first commit` (Seluruh UI awal: Auth split Pastel, App Shell, Dashboard, Portal, Appearance Settings, IT Assets + BAST Export, Consumables, Components, dan Licenses & Seats).
+  * `9d3fbca` — `feat: add PostgreSQL ltree type for entity and location hierarchy paths` (Setup Environment, Docker Compose, Drizzle ORM, 29-tabel schema Zero-Enum, migrasi SQL awal, dan Seeder PostgreSQL).
+  * **Perubahan Terbaru (Belum di-commit):** Seluruh modul UI **Master Data & IAM (RBAC)** (`/master/*`), pembaruan sidebar `DashboardShell`, instalasi paket `better-auth`, `@casl/ability`, `nuqs`, `vitest`, dan file `docs/log.md` ini.
+
+---
+
+## 2. Pekerjaan Utama yang Diselesaikan di Sesi Ini
+
+### A. Penyelesaian Modul UI **Components** & **Licenses & Seats** *(Commit `4eb6c7c`)*
+* **Components (`/components`):**
+  * `/components` (Parts Inventory, modal Install ke asset & Receive stok, Quick Inspect sheet)
+  * `/components/installations` (Installed Parts ledger + 1-click Detach & CSV export)
+  * `/components/new`, `/components/[id]`, `/components/[id]/edit`
+  * Store & UI di `src/modules/components/`.
+* **Licenses & Seats (`/licenses`):**
+  * `/licenses` (License Pools, progress seat, toggle Reveal/Hide key untuk permission `licenses:view_keys`, alokasi seat eksklusif ke User atau Asset)
+  * `/licenses/expiring` (Expiring & Renewals + aksi cepat `+1 Year` renew)
+  * `/licenses/new`, `/licenses/[id]`, `/licenses/[id]/edit`
+  * Store & UI di `src/modules/licenses/`.
+* **Sidebar:** Menghubungkan `Components` dan `Licenses & Seats` ke [src/components/layout/dashboard-shell.tsx](../src/components/layout/dashboard-shell.tsx).
+
+### B. Setup Environment, Docker, Drizzle ORM, Schema & Seeder *(Commit `9d3fbca`)*
+* **Docker & Bootstrap PostgreSQL RLS:**
+  * `docker-compose.yml` (`postgres:16-alpine`, `minio/minio`, `axllent/mailpit`)
+  * `docker/postgres/init/01-init.sql` (aktivasi ekstensi `pgcrypto`, `ltree`, `pg_trgm`, `btree_gist` + role non-superuser `app_runtime` dengan `NOSUPERUSER NOBYPASSRLS`)
+* **Environment & Validasi:**
+  * `.env.example`, `.env.local` (dengan random `BETTER_AUTH_SECRET` & `APP_ENCRYPTION_KEY`), dan `.gitignore` (`!.env.example`)
+  * `src/lib/env.ts` (validasi Zod) & `src/lib/crypto.ts` (AES-256-GCM untuk enkripsi `product_key_enc`)
+* **Drizzle ORM, Scope RLS & 29 Tabel Zero-Enum:**
+  * `drizzle.config.ts`, `src/db/index.ts`, `src/db/cli-client.ts`, `src/db/types.ts` (`ltree`), `src/db/bootstrap.ts`
+  * `src/core/scope.ts` (`ActorContext`, `assertAllowedEntity()`, `assertAllowedPath()`, fail-closed `withDbContext()`)
+  * Skema modular di:
+    * `src/modules/org/schema.ts` (`entities`, `locations`, `departments`, `positions`)
+    * `src/modules/iam/schema.ts` (`users`, `groups`, `group_users`, `roles`, `user_role_assignments`, `api_tokens`)
+    * `src/modules/master/schema.ts` (`manufacturers`, `suppliers`, `categories`, `master_categories`, `status_labels`, `priorities`, `numbering_rules`, `numbering_sequences`, `depreciation_rules`, `custom_fieldsets`, `custom_fields`, `asset_definitions`, `asset_models`)
+    * `src/modules/itam/schema.ts` (`assets`)
+    * `src/modules/consumables/schema.ts` (`consumables`)
+    * `src/modules/components/schema.ts` (`components`, `component_installations`)
+    * `src/modules/licenses/schema.ts` (`licenses`, `license_seats`)
+  * Migrasi SQL awal: `drizzle/0000_first_slipstream.sql`
+* **Seeder Idempotent (`src/db/seed.ts`):**
+  * Menggunakan deterministic UUID + `onConflictDoNothing()` untuk mengisi `Group A` → `PT DB`/`PT ABC`/`PT DEF`, Locations, Departments, Roles, Users, Status Labels, Priorities, Numbering Rules, dan seluruh data demo Assets, Consumables, Components, & Licenses (terenkripsi).
+
+### C. Modul UI **All Master Data & IAM (RBAC)** *(Perubahan Terbaru)*
+* **Rute Baru (`src/app/(dashboard)/master/`):**
+  * `/master` — **Organization** (`src/modules/master/components/master-organization-view.tsx`): Entities (Group → PT), Locations, Departments, Positions.
+  * `/master/catalog` — **Item Catalog** (`src/modules/master/components/master-catalog-view.tsx`): Products & Models, CI Definitions, Categories & EULA, Brands, Vendors.
+  * `/master/rules` — **Statuses & Rules** (`src/modules/master/components/master-rules-view.tsx`): Zero-Enum Status Labels (toggle behavioral flags live + icon/tone preview), Priorities, Numbering Rules dengan **Live Code Simulator**, Depreciation Schedules, & Custom JSONB Fieldsets.
+  * `/master/iam` — **IAM & RBAC Matrix** (`src/modules/iam/components/iam-rbac-view.tsx`): Users & Tenant Scope, Groups, serta **Role & Permission Matrix** interaktif per modul (`assets:*`, `consumables:*`, `components:*`, `licenses:view_keys`, `master:*`, `iam:*`, `portal:*`).
+* **Stores & Header:**
+  * `src/modules/master/mock-master.ts`, `src/modules/master/master-store.ts` (`itsm_master_data_v1`)
+  * `src/modules/iam/mock-iam.ts`, `src/modules/iam/iam-store.ts` (`itsm_iam_data_v1`)
+  * `src/modules/master/components/master-section-header.tsx` + update `src/components/layout/dashboard-shell.tsx`
+
+### D. Paket Tambahan yang Diinstall
+* **Database & CLI (`9d3fbca`):** `drizzle-orm`, `pg`, `dotenv`, `drizzle-kit`, `@types/pg`, `tsx`
+* **Auth, RBAC, Filter URL & Testing (Terbaru):**
+  * `better-auth` (`^1.7.30`)
+  * `@casl/ability` (`^7.1.4`)
+  * `nuqs` (`^2.10.3`)
+  * `vitest` (`^4.1.12`) + script `"test": "vitest run"` di `package.json`
+
+---
+
+## 3. Catatan Kondisi Saat Ini & Langkah Lanjut
+1. **UI Prototype masih pakai `localStorage`:** Halaman ITAM, Consumables, Components, Licenses, dan Master/IAM saat ini masih membaca/menulis ke `localStorage` browser (`MOCK_*` / `INITIAL_*`). Data real di PostgreSQL sudah punya skema + migrasi + `seed.ts`.
+2. **Menjalankan PostgreSQL Lokal (setelah membuka Docker Desktop):**
+   ```powershell
+   npm.cmd run db:up
+   npm.cmd run db:check
+   npm.cmd run db:migrate
+   npm.cmd run db:seed
+   ```
+3. **Target Pekerjaan Berikutnya:**
+   * Menghubungkan `better-auth` + `@casl/ability` di `src/core/auth/` (menggantikan Demo Session) dan memigrasikan Server Actions / Query dari `localStorage` ke PostgreSQL + Drizzle ORM (`withDbContext()`).
+   * Atau melanjutkan UI modul **Service Tickets & Knowledge Base** (`/tickets`, `/kb`) / **Stock Opname** (`/stock-counts`).

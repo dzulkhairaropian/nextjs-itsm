@@ -163,9 +163,15 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
       },
       {
         label: "Master Data & IAM",
-        href: null,
+        href: "/master",
+        matchPrefix: "/master",
         icon: SettingsIcon,
-        phaseNote: "Products, Statuses, Numbering Rules, and RBAC will be built in Phase 1.",
+        subItems: [
+          { label: "Organization", href: "/master" },
+          { label: "Item Catalog", href: "/master/catalog" },
+          { label: "Statuses & Rules", href: "/master/rules" },
+          { label: "IAM & RBAC", href: "/master/iam" },
+        ],
       },
     ],
   },
@@ -185,6 +191,7 @@ export function DashboardShell({
     Consumables: true,
     Components: true,
     "Licenses & Seats": true,
+    "Master Data & IAM": true,
   });
 
   return (
