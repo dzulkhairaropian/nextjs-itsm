@@ -64,10 +64,12 @@
 
 ### D. Paket Tambahan yang Diinstall
 * **Database & CLI (`9d3fbca`):** `drizzle-orm`, `pg`, `dotenv`, `drizzle-kit`, `@types/pg`, `tsx`
-* **Auth, RBAC, Filter URL & Testing (Terbaru):**
+* **Auth, RBAC, Filter URL, Export, Barcode & Testing:**
   * `better-auth` (`^1.7.30`)
   * `@casl/ability` (`^7.1.4`)
   * `nuqs` (`^2.10.3`)
+  * `exceljs` (`^4.4.0`) — Export `.xlsx` (mendukung format text `@` untuk kode/leading-zero)
+  * `bwip-js` (`^4.11.4`) — Generator barcode 1D/2D (Code128, DataMatrix, dll., melengkapi `qrcode`)
   * `vitest` (`^4.1.12`) + script `"test": "vitest run"` di `package.json`
 
 ---
