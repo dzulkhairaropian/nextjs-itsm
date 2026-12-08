@@ -16,6 +16,8 @@ import { PortalBastOverview } from "@/modules/bast/components/portal-bast-overvi
 import { getDemoSession } from "@/modules/iam/demo-session";
 import { PortalTicketsPanel } from "@/modules/itsm/components/portal-tickets-panel";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Employee Portal | ITSM & ITAM Platform",
   description:

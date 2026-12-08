@@ -10,6 +10,8 @@ import {
   TENANT_ENTITIES,
 } from "@/lib/design-system";
 
+export const instant = false;
+
 export function generateStaticParams() {
   return TENANT_ENTITIES.map((entity) => ({ companyCode: entity.code }));
 }

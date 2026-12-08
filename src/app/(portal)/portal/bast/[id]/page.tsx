@@ -10,6 +10,8 @@ import { BastPortalSignView } from "@/modules/bast/components/bast-portal-sign-v
 import { MOCK_BAST_DOCUMENTS } from "@/modules/bast/mock-bast";
 import { getDemoSession } from "@/modules/iam/demo-session";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Sign BAST | Employee Portal",
   description: "Review and digitally sign your BAST handover document.",
