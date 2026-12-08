@@ -5,7 +5,7 @@ import { InfoIcon } from "lucide-react";
 import { GroupDashboardView } from "@/components/dashboard/group-dashboard-view";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getDemoSession } from "@/modules/iam/demo-session";
+import { getCurrentActor } from "@/core/auth/session";
 
 export const metadata: Metadata = {
   title: "Group Operations | ITSM & ITAM Platform",
@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 };
 
 async function GroupDashboardSection() {
-  const session = await getDemoSession();
-  const userEmail = session?.email ?? "admin@group-a.local";
+  const actor = await getCurrentActor();
+  const userEmail = actor?.email ?? "admin@group-a.local";
 
   return (
     <>

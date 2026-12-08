@@ -3,6 +3,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 
 export type DemoRole = "admin" | "user";
 
@@ -110,12 +111,12 @@ export async function getDemoSession(): Promise<DemoAccountProfile | null> {
     return null;
   }
 
+  await io();
+
   try {
     const parsed = JSON.parse(
       Buffer.from(payloadB64, "base64url").toString("utf8"),
     ) as { role?: unknown; exp?: unknown };
-
-    await io();
 
     if (
       typeof parsed.exp !== "number" ||
@@ -126,7 +127,8 @@ export async function getDemoSession(): Promise<DemoAccountProfile | null> {
     }
 
     return DEMO_ACCOUNTS[parsed.role];
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return null;
   }
 }

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { unstable_rethrow } from "next/navigation";
 import { isAuthBackendConfigured } from "@/core/auth/auth";
 import { getCurrentActor } from "@/core/auth/session";
 import { type ActorContext, withDbContext } from "@/core/scope";
@@ -353,7 +354,8 @@ export async function loadWorkspaceAssetsForCurrentActor(
 
     if (!permittedPath) return null;
     return await listFullAssetRecordsFromDb(actor, permittedPath);
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return null;
   }
 }

@@ -2,6 +2,7 @@ import "server-only";
 
 import { eq, inArray, sql } from "drizzle-orm";
 import { headers } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 
 import { getBetterAuth, isAuthBackendConfigured } from "@/core/auth/auth";
 import { type AppAbility, buildAbility } from "@/core/auth/ability";
@@ -153,8 +154,8 @@ export async function resolveActorFromDatabase(
  */
 export async function getCurrentActor(): Promise<AuthenticatedActor | null> {
   if (isAuthBackendConfigured()) {
+    const reqHeaders = await headers();
     try {
-      const reqHeaders = await headers();
       const session = await getBetterAuth().api.getSession({
         headers: reqHeaders,
       });
@@ -165,7 +166,8 @@ export async function getCurrentActor(): Promise<AuthenticatedActor | null> {
         );
         if (dbActor) return dbActor;
       }
-    } catch {
+    } catch (error) {
+      unstable_rethrow(error);
       // Fall through to demo session if Better Auth session check fails in local preview
     }
   }

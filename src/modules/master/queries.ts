@@ -1,6 +1,7 @@
 import "server-only";
 
 import { asc, eq } from "drizzle-orm";
+import { unstable_rethrow } from "next/navigation";
 import { isAuthBackendConfigured } from "@/core/auth/auth";
 import { getCurrentActor } from "@/core/auth/session";
 import { type ActorContext, withDbContext } from "@/core/scope";
@@ -341,7 +342,8 @@ export async function loadMasterDatasetForCurrentActor(
         })),
       };
     });
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return null;
   }
 }
