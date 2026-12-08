@@ -518,6 +518,20 @@ export async function checkinAssetFromUiAction(
       }
       if (!targetStatus) throw new Error("No target status configured.");
 
+      let previousHolderName: string | null = null;
+      if (assetRow.assignedId) {
+        const [prevUser] = await tx
+          .select({ firstName: users.firstName, lastName: users.lastName })
+          .from(users)
+          .where(eq(users.id, assetRow.assignedId))
+          .limit(1);
+        if (prevUser) {
+          previousHolderName =
+            [prevUser.firstName, prevUser.lastName].filter(Boolean).join(" ") ||
+            null;
+        }
+      }
+
       let returnLocationId = assetRow.rtdLocationId ?? assetRow.locationId;
       const targetLocationName = parsed.returnLocationName || "IT Storage";
       if (parsed.returnLocationName) {
@@ -541,6 +555,10 @@ export async function checkinAssetFromUiAction(
         })
         .where(eq(assets.id, assetRow.id));
 
+      const custodyTarget = previousHolderName
+        ? `${targetLocationName} (from ${previousHolderName})`
+        : targetLocationName;
+
       await tx.insert(custodyTransactions).values({
         entityId: entityRow.id,
         resourceType: "asset",
@@ -548,7 +566,7 @@ export async function checkinAssetFromUiAction(
         eventType: "Return",
         qtyDelta: 1,
         actorName: ctx.actor.name,
-        targetName: targetLocationName,
+        targetName: custodyTarget,
         notes: parsed.notes ?? "Returned to storage",
       });
 
@@ -558,7 +576,11 @@ export async function checkinAssetFromUiAction(
         actionType: "asset.checked_in",
         itemType: "asset",
         itemId: assetRow.id,
-        diffMeta: { targetLocationName, statusCode: targetStatus.code },
+        diffMeta: {
+          targetLocationName,
+          previousHolderName,
+          statusCode: targetStatus.code,
+        },
       });
 
       return {

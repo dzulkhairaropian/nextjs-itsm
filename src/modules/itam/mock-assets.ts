@@ -452,7 +452,7 @@ export const MOCK_ASSETS: AssetRecord[] = [
         eventType: "Return",
         bastNumber: "BAST/DB/RET/2611/0003",
         actor: "Alex Pratama",
-        target: "IT Storage Room A",
+        target: "IT Storage Room A (from Budi Santoso)",
         date: "2026-11-30 16:00",
         notes: "Returned, wiped, and re-imaged for next deployment.",
       },
@@ -532,7 +532,17 @@ export const MOCK_ASSETS: AssetRecord[] = [
       storage: "512 GB SSD",
       os: "Windows 11 Pro",
     },
-    custodyHistory: [],
+    custodyHistory: [
+      {
+        id: "c-repair-004",
+        eventType: "Return",
+        bastNumber: "BAST/DB/RT/2612/0002",
+        actor: "Rafi Pratama",
+        target: "Vendor Service Center (from Rina Oktaviani)",
+        date: "2026-12-02 10:30",
+        notes: "Checked in for display hinge repair from previous holder.",
+      },
+    ],
     maintenanceHistory: [
       {
         id: "m-2",
@@ -583,7 +593,17 @@ export const MOCK_ASSETS: AssetRecord[] = [
       storage: "256 GB SSD",
       os: "Windows 10 Pro",
     },
-    custodyHistory: [],
+    custodyHistory: [
+      {
+        id: "c-broken-033",
+        eventType: "Return",
+        bastNumber: "BAST/DB/RT/2609/0011",
+        actor: "Rafi Pratama",
+        target: "Decommission Vault (from Hendra Wijaya)",
+        date: "2026-09-10 15:20",
+        notes: "Returned due to motherboard fault.",
+      },
+    ],
     maintenanceHistory: [],
     installedComponents: [],
     linkedTickets: [],
@@ -768,4 +788,77 @@ export function formatIdr(amount: number): string {
     currency: "IDR",
     maximumFractionDigits: 0,
   }).format(amount);
+}
+
+export type PreviousAssetHolderInfo = {
+  name: string;
+  bastNumber: string | null;
+  date: string;
+  eventType: AssetCustodyRecord["eventType"];
+  notes: string;
+};
+
+const STORAGE_TARGET_HINT =
+  /storage|warehouse|vault|room|floor|plant|service center|archive|rack/i;
+
+/**
+ * Derive the most recent previous human holder from an asset's custody history.
+ */
+export function getPreviousAssetHolder(
+  asset: Pick<AssetRecord, "assignedUser" | "custodyHistory">,
+): PreviousAssetHolderInfo | null {
+  const currentLower = asset.assignedUser?.trim().toLowerCase() ?? null;
+
+  for (const event of asset.custodyHistory) {
+    if (event.eventType === "Return") {
+      const match = event.target.match(/\(from\s+([^)]+)\)/i);
+      const fromName = match?.[1]?.trim();
+      if (
+        fromName &&
+        fromName.toLowerCase() !== "previous holder" &&
+        fromName.toLowerCase() !== currentLower
+      ) {
+        return {
+          name: fromName,
+          bastNumber: event.bastNumber,
+          date: event.date,
+          eventType: event.eventType,
+          notes: event.notes,
+        };
+      }
+      const plainTarget = event.target.replace(/\s*\([^)]+\)\s*$/, "").trim();
+      if (
+        plainTarget &&
+        !STORAGE_TARGET_HINT.test(plainTarget) &&
+        plainTarget.toLowerCase() !== currentLower
+      ) {
+        return {
+          name: plainTarget,
+          bastNumber: event.bastNumber,
+          date: event.date,
+          eventType: event.eventType,
+          notes: event.notes,
+        };
+      }
+    }
+
+    if (event.eventType === "Handover" || event.eventType === "Transfer") {
+      const candidate = event.target.replace(/\s*\([^)]+\)\s*$/, "").trim();
+      if (
+        candidate &&
+        !STORAGE_TARGET_HINT.test(candidate) &&
+        candidate.toLowerCase() !== currentLower
+      ) {
+        return {
+          name: candidate,
+          bastNumber: event.bastNumber,
+          date: event.date,
+          eventType: event.eventType,
+          notes: event.notes,
+        };
+      }
+    }
+  }
+
+  return null;
 }

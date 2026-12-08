@@ -13,6 +13,9 @@ export type LicenseSeatRecord = {
   assignedName: string | null;
   assignedMeta: string | null;
   assignedAt: string | null;
+  previousAssigneeName?: string | null;
+  previousAssignedMeta?: string | null;
+  previousAssignedAt?: string | null;
   notes: string | null;
 };
 

@@ -10,7 +10,10 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { CardContent } from "@/components/ui/card";
-import type { AssetRecord } from "@/modules/itam/mock-assets";
+import {
+  type AssetRecord,
+  getPreviousAssetHolder,
+} from "@/modules/itam/mock-assets";
 
 export function AssetKanbanBoard({
   assets,
@@ -79,49 +82,62 @@ export function AssetKanbanBoard({
 
               <div className="flex flex-col gap-2.5">
                 {col.items.length ? (
-                  col.items.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => onInspect(item.id)}
-                      className="flex w-full flex-col gap-2 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-secondary/60"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="truncate font-mono text-xs font-semibold text-primary tabular-nums">
-                          {item.assetTag}
-                        </span>
-                        <Badge
-                          variant="outline"
-                          className="font-mono text-[11px]"
-                        >
-                          {item.entityCode}
-                        </Badge>
-                      </div>
-
-                      <div className="flex flex-col gap-0.5">
-                        <span className="truncate text-xs font-medium text-foreground">
-                          {item.brand} {item.productName}
-                        </span>
-                        <span className="truncate font-mono text-[11px] text-muted-foreground tabular-nums">
-                          {item.deviceName}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs text-muted-foreground">
-                        <span className="truncate">
-                          {item.assignedUser ?? item.locationName}
-                        </span>
-                        {item.linkedTickets.length > 0 ? (
+                  col.items.map((item) => {
+                    const prevHolder = getPreviousAssetHolder(item);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => onInspect(item.id)}
+                        className="flex w-full flex-col gap-2 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-secondary/60"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate font-mono text-xs font-semibold text-primary tabular-nums">
+                            {item.assetTag}
+                          </span>
                           <Badge
-                            variant="secondary"
+                            variant="outline"
                             className="font-mono text-[11px]"
                           >
-                            {item.linkedTickets.length} ticket
+                            {item.entityCode}
                           </Badge>
-                        ) : null}
-                      </div>
-                    </button>
-                  ))
+                        </div>
+
+                        <div className="flex flex-col gap-0.5">
+                          <span className="truncate text-xs font-medium text-foreground">
+                            {item.brand} {item.productName}
+                          </span>
+                          <span className="truncate font-mono text-[11px] text-muted-foreground tabular-nums">
+                            {item.deviceName}
+                          </span>
+                          {prevHolder ? (
+                            <span className="truncate text-[11px] font-medium text-primary">
+                              Prev: {prevHolder.name}
+                            </span>
+                          ) : null}
+                          {item.notes ? (
+                            <span className="truncate text-[11px] text-muted-foreground">
+                              Note: {item.notes}
+                            </span>
+                          ) : null}
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs text-muted-foreground">
+                          <span className="truncate">
+                            {item.assignedUser ?? item.locationName}
+                          </span>
+                          {item.linkedTickets.length > 0 ? (
+                            <Badge
+                              variant="secondary"
+                              className="font-mono text-[11px]"
+                            >
+                              {item.linkedTickets.length} ticket
+                            </Badge>
+                          ) : null}
+                        </div>
+                      </button>
+                    );
+                  })
                 ) : (
                   <div className="rounded-lg border border-dashed border-border bg-card/60 px-3 py-6 text-center text-xs text-muted-foreground">
                     No assets in this stage

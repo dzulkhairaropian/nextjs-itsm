@@ -287,6 +287,7 @@ export function revokeLicenseSeatInStore(
     };
   }
 
+  const today = getTodayIsoDate();
   writeSnapshot(
     current.map((lic) => {
       if (lic.id !== licenseId) return lic;
@@ -296,12 +297,17 @@ export function revokeLicenseSeatInStore(
           s.id === seatId
             ? {
                 ...s,
+                previousAssigneeName: s.assignedName ?? s.previousAssigneeName ?? null,
+                previousAssignedMeta: s.assignedMeta ?? s.previousAssignedMeta ?? null,
+                previousAssignedAt: s.assignedAt ?? s.previousAssignedAt ?? null,
                 assignedType: null,
                 assignedTargetId: null,
                 assignedName: null,
                 assignedMeta: null,
                 assignedAt: null,
-                notes: null,
+                notes: s.assignedName
+                  ? `Released from ${s.assignedName} on ${today}.`
+                  : s.notes,
               }
             : s,
         ),

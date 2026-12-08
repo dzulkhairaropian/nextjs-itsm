@@ -254,8 +254,16 @@ export function LicensesPoolsView() {
                 {lic.name}
               </span>
               <span className="text-xs text-muted-foreground">
-                {lic.manufacturer} Â· {lic.category}
+                {lic.manufacturer} · {lic.category}
               </span>
+              {lic.notes ? (
+                <span
+                  title={lic.notes}
+                  className="truncate text-[11px] text-muted-foreground"
+                >
+                  Note: {lic.notes}
+                </span>
+              ) : null}
             </div>
           );
         },

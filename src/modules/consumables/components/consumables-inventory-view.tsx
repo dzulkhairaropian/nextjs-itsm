@@ -242,6 +242,7 @@ export function ConsumablesInventoryView() {
         header: "Item & Category",
         cell: ({ row }) => {
           const item = row.original;
+          const lastIssue = item.movements.find((m) => m.type === "Issue / BAST");
           return (
             <div className="flex max-w-xs flex-col gap-0.5">
               <span className="truncate text-sm font-medium text-foreground">
@@ -250,6 +251,19 @@ export function ConsumablesInventoryView() {
               <span className="text-xs text-muted-foreground">
                 {item.manufacturer} · {item.category}
               </span>
+              {lastIssue ? (
+                <span className="truncate text-[11px] font-medium text-primary">
+                  Last used by: {lastIssue.recipientOrSource} ({lastIssue.date})
+                </span>
+              ) : null}
+              {item.notes ? (
+                <span
+                  title={item.notes}
+                  className="truncate text-[11px] text-muted-foreground"
+                >
+                  Note: {item.notes}
+                </span>
+              ) : null}
             </div>
           );
         },

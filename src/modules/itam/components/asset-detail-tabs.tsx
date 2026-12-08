@@ -36,6 +36,7 @@ import { downloadBastDocument } from "@/modules/bast/bast-document-export";
 import {
   type AssetRecord,
   formatIdr,
+  getPreviousAssetHolder,
   getWarrantyState,
 } from "@/modules/itam/mock-assets";
 import { TicketPriorityBadge, WarrantyBadge } from "./asset-badges";
@@ -67,6 +68,7 @@ export function AssetDetailTabs({
   onOpenMaintenance: () => void;
 }) {
   const tenantHref = useTenantHref();
+  const prevHolder = getPreviousAssetHolder(asset);
 
   return (
     <Tabs defaultValue="overview" className="flex flex-col gap-4">
@@ -90,6 +92,51 @@ export function AssetDetailTabs({
       </TabsList>
 
       <TabsContent value="overview" className="flex flex-col gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Custody Summary &amp; Remarks</CardTitle>
+            <CardDescription>
+              Current holder, previous user history, and operational remarks
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-1 rounded-xl border border-border bg-(--pastel-mint) p-3.5">
+                <span className="text-xs text-muted-foreground">
+                  Current Holder
+                </span>
+                <span className="text-sm font-semibold text-foreground">
+                  {asset.assignedUser ?? "Unassigned (In Storage)"}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {asset.assignedEmail ?? asset.locationName}
+                </span>
+              </div>
+              <div className="flex flex-col gap-1 rounded-xl border border-border bg-(--pastel-sky) p-3.5">
+                <span className="text-xs text-muted-foreground">
+                  Previously Used By
+                </span>
+                <span className="text-sm font-semibold text-foreground">
+                  {prevHolder ? prevHolder.name : "None (First Custody)"}
+                </span>
+                <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                  {prevHolder
+                    ? `${prevHolder.eventType}${prevHolder.bastNumber ? ` · ${prevHolder.bastNumber}` : ""} · ${prevHolder.date}`
+                    : "No previous handover or return recorded"}
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-col gap-1 rounded-xl border border-border bg-muted/40 p-3.5">
+              <span className="text-xs font-medium text-muted-foreground">
+                Asset Notes &amp; Remarks
+              </span>
+              <p className="text-sm text-foreground">
+                {asset.notes?.trim() || "No additional remarks recorded for this asset."}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader>
             <CardTitle>Hardware Specifications</CardTitle>

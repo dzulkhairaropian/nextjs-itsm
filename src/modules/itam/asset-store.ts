@@ -13,6 +13,7 @@ import {
   type AssetMaintenanceRecord,
   type AssetRecord,
   type AssetStatusDef,
+  getPreviousAssetHolder,
   MOCK_ASSETS,
 } from "@/modules/itam/mock-assets";
 
@@ -499,11 +500,29 @@ export function markAssetAuditedInStore(id: string, notes?: string): void {
 
 export function retireAssetInStore(id: string, reason?: string): void {
   const current = readSnapshot();
+  const today = getTodayIsoDate();
   const timestamp = getFormattedTimestamp();
 
   writeSnapshot(
     current.map((asset) => {
       if (asset.id !== id) return asset;
+      const previousHolder = asset.assignedUser;
+      const nextCustody: AssetCustodyRecord[] = previousHolder
+        ? [
+            {
+              id: `CUS-${Date.now()}`,
+              eventType: "Return",
+              bastNumber: null,
+              actor: "Admin Demo",
+              target: `${asset.locationName} (from ${previousHolder})`,
+              date: today,
+              notes:
+                reason?.trim() ||
+                "Decommissioned from previous holder into retirement storage.",
+            },
+            ...asset.custodyHistory,
+          ]
+        : asset.custodyHistory;
       const auditEvent: AssetAuditRecord = {
         id: `AUD-${Date.now()}`,
         action: "Asset marked retired",
@@ -518,6 +537,7 @@ export function retireAssetInStore(id: string, reason?: string): void {
         status: ASSET_STATUS_MAP.DISPOSED,
         assignedUser: null,
         assignedEmail: null,
+        custodyHistory: nextCustody,
         auditTrail: [auditEvent, ...asset.auditTrail],
       };
     }),
@@ -860,8 +880,10 @@ export function exportAssetsToCsv(assets: AssetRecord[]): void {
     "Category",
     "Status",
     "Assigned Holder",
+    "Previously Used By",
     "Department",
     "Location",
+    "Remarks / Notes",
     "Purchase Date",
     "Purchase Cost (IDR)",
     "Warranty Until",
@@ -880,8 +902,10 @@ export function exportAssetsToCsv(assets: AssetRecord[]): void {
     a.category,
     a.status.label,
     a.assignedUser ?? "Unassigned",
+    getPreviousAssetHolder(a)?.name ?? "-",
     a.departmentName,
     a.locationName,
+    a.notes ?? "",
     a.purchaseDate,
     a.purchaseCostIdr,
     a.warrantyUntil,
@@ -906,8 +930,10 @@ export async function exportAssetsToXlsx(assets: AssetRecord[]): Promise<void> {
       { header: "Category" },
       { header: "Status" },
       { header: "Assigned Holder" },
+      { header: "Previously Used By" },
       { header: "Department" },
       { header: "Location" },
+      { header: "Remarks / Notes" },
       { header: "Purchase Date", isTextCode: true },
       { header: "Purchase Cost (IDR)", numFmt: "#,##0" },
       { header: "Warranty Until", isTextCode: true },
@@ -926,8 +952,10 @@ export async function exportAssetsToXlsx(assets: AssetRecord[]): Promise<void> {
       a.category,
       a.status.label,
       a.assignedUser ?? "Unassigned",
+      getPreviousAssetHolder(a)?.name ?? "-",
       a.departmentName,
       a.locationName,
+      a.notes ?? "",
       a.purchaseDate,
       a.purchaseCostIdr,
       a.warrantyUntil,

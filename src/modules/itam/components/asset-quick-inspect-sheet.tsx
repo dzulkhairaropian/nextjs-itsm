@@ -25,6 +25,7 @@ import {
 import {
   type AssetRecord,
   formatIdr,
+  getPreviousAssetHolder,
   getWarrantyState,
 } from "@/modules/itam/mock-assets";
 import { AssetStatusBadge, WarrantyBadge } from "./asset-badges";
@@ -41,6 +42,7 @@ export function AssetQuickInspectSheet({
   onPrintQr: (asset: AssetRecord) => void;
 }) {
   const tenantHref = useTenantHref();
+  const prevHolder = asset ? getPreviousAssetHolder(asset) : null;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -83,9 +85,19 @@ export function AssetQuickInspectSheet({
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-muted-foreground">Holder</span>
+                  <span className="text-muted-foreground">Current Holder</span>
                   <span className="font-medium text-foreground">
-                    {asset.assignedUser ?? "Unassigned"}
+                    {asset.assignedUser ?? "Unassigned (In Storage)"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground">
+                    Previously Used By
+                  </span>
+                  <span className="text-right font-medium text-foreground">
+                    {prevHolder
+                      ? `${prevHolder.name} (${prevHolder.date.slice(0, 10)})`
+                      : "None (First Custody)"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
@@ -112,6 +124,14 @@ export function AssetQuickInspectSheet({
                   <span className="text-muted-foreground">Purchase Cost</span>
                   <span className="font-mono font-medium tabular-nums text-foreground">
                     {formatIdr(asset.purchaseCostIdr)}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1 rounded-lg border border-border bg-muted/40 p-2.5">
+                  <span className="text-[11px] font-medium text-muted-foreground">
+                    Notes &amp; Remarks
+                  </span>
+                  <span className="text-xs text-foreground">
+                    {asset.notes?.trim() || "No remarks recorded."}
                   </span>
                 </div>
               </div>

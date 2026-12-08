@@ -283,12 +283,34 @@ export function ComponentsInventoryView() {
           const item = row.original;
           const remaining = getComponentRemainingQty(item);
           const installed = getComponentInstalledQty(item);
+          const mountedHost = item.installations[0];
+          const prevHost = item.detachmentHistory?.[0];
           return (
-            <div className="flex flex-col items-start gap-1">
+            <div className="flex max-w-60 flex-col items-start gap-1">
               <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
                 {remaining} spare / {item.qtyTotal} total ({installed} installed)
               </span>
               <ComponentHealthBadge item={item} />
+              {mountedHost ? (
+                <span className="truncate font-mono text-[11px] text-primary">
+                  Mounted: {mountedHost.assetTag}
+                  {item.installations.length > 1
+                    ? ` (+${item.installations.length - 1})`
+                    : ""}
+                </span>
+              ) : prevHost ? (
+                <span className="truncate font-mono text-[11px] text-muted-foreground">
+                  Prev host: {prevHost.assetTag}
+                </span>
+              ) : null}
+              {item.notes ? (
+                <span
+                  title={item.notes}
+                  className="max-w-full truncate text-[11px] text-muted-foreground"
+                >
+                  Note: {item.notes}
+                </span>
+              ) : null}
             </div>
           );
         },

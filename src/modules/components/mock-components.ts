@@ -19,6 +19,10 @@ export type ComponentInstallationRecord = {
   notes: string;
 };
 
+export type ComponentDetachmentRecord = ComponentInstallationRecord & {
+  detachedAt: string;
+};
+
 export type ComponentRecord = {
   id: string;
   partCode: string;
@@ -35,6 +39,7 @@ export type ComponentRecord = {
   purchaseDate: string;
   notes: string | null;
   installations: ComponentInstallationRecord[];
+  detachmentHistory?: ComponentDetachmentRecord[];
 };
 
 export type ComponentStockHealth = "available" | "low" | "depleted";

@@ -286,7 +286,19 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
                           </div>
                         </div>
                       ) : (
-                        <Badge variant="secondary">Available Seat</Badge>
+                        <div className="flex flex-col gap-1">
+                          <Badge variant="secondary" className="w-fit">
+                            Available Seat
+                          </Badge>
+                          {seat.previousAssigneeName ? (
+                            <span className="text-xs text-primary">
+                              Previously: {seat.previousAssigneeName}
+                              {seat.previousAssignedAt
+                                ? ` · ${seat.previousAssignedAt}`
+                                : ""}
+                            </span>
+                          ) : null}
+                        </div>
                       )}
                     </TableCell>
                     <TableCell className="px-4 py-3 font-mono text-xs tabular-nums text-muted-foreground">
@@ -404,14 +416,14 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
                 </div>
               </div>
 
-              {license.notes ? (
-                <>
-                  <Separator />
-                  <p className="leading-relaxed text-muted-foreground">
-                    {license.notes}
-                  </p>
-                </>
-              ) : null}
+              <div className="flex flex-col gap-1 rounded-lg border border-border bg-muted/40 p-2.5">
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  Notes &amp; Remarks
+                </span>
+                <p className="leading-relaxed text-foreground">
+                  {license.notes?.trim() || "No contract remarks recorded."}
+                </p>
+              </div>
             </CardContent>
             <CardFooter>
               <Button

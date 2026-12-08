@@ -172,95 +172,159 @@ export function ComponentDetailView({ item }: { item: ComponentRecord }) {
       </section>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <Card className="min-w-0">
-          <CardHeader>
-            <CardTitle>
-              Installed Host Assets ({item.installations.length})
-            </CardTitle>
-            <CardDescription>
-              Hardware units currently housing this component module
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="px-0">
-            <Table>
-              <TableHeader className="bg-muted/40">
-                <TableRow>
-                  <TableHead className="px-4">Host Asset</TableHead>
-                  <TableHead className="px-4">Qty</TableHead>
-                  <TableHead className="px-4">Date &amp; Tech</TableHead>
-                  <TableHead className="px-4">Notes</TableHead>
-                  <TableHead className="px-4 text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {item.installations.length ? (
-                  item.installations.map((inst) => (
-                    <TableRow key={inst.id}>
-                      <TableCell className="px-4 py-3">
-                        <div className="flex flex-col gap-1">
-                          <div className="flex items-center gap-1.5">
-                            <Link
-                              href={tenantHref(`/assets/${inst.assetId}`)}
-                              className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
-                            >
-                              {inst.assetTag}
-                            </Link>
-                            <CodeChip
-                              code={inst.deviceName}
-                              copyable={false}
-                            />
+        <div className="flex min-w-0 flex-col gap-6">
+          <Card className="min-w-0">
+            <CardHeader>
+              <CardTitle>
+                Installed Host Assets ({item.installations.length})
+              </CardTitle>
+              <CardDescription>
+                Hardware units currently housing this component module
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="px-0">
+              <Table>
+                <TableHeader className="bg-muted/40">
+                  <TableRow>
+                    <TableHead className="px-4">Host Asset</TableHead>
+                    <TableHead className="px-4">Qty</TableHead>
+                    <TableHead className="px-4">Date &amp; Tech</TableHead>
+                    <TableHead className="px-4">Notes</TableHead>
+                    <TableHead className="px-4 text-right">Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {item.installations.length ? (
+                    item.installations.map((inst) => (
+                      <TableRow key={inst.id}>
+                        <TableCell className="px-4 py-3">
+                          <div className="flex flex-col gap-1">
+                            <div className="flex items-center gap-1.5">
+                              <Link
+                                href={tenantHref(`/assets/${inst.assetId}`)}
+                                className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
+                              >
+                                {inst.assetTag}
+                              </Link>
+                              <CodeChip
+                                code={inst.deviceName}
+                                copyable={false}
+                              />
+                            </div>
+                            <span className="text-xs text-muted-foreground">
+                              {inst.assetModel}
+                            </span>
                           </div>
-                          <span className="text-xs text-muted-foreground">
-                            {inst.assetModel}
+                        </TableCell>
+                        <TableCell className="px-4 py-3 font-mono text-xs font-semibold tabular-nums">
+                          {inst.quantity}x
+                        </TableCell>
+                        <TableCell className="px-4 py-3 text-xs">
+                          <span className="font-mono text-foreground tabular-nums">
+                            {inst.installedAt}
                           </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="px-4 py-3 font-mono text-xs font-semibold tabular-nums">
-                        {inst.quantity}x
-                      </TableCell>
-                      <TableCell className="px-4 py-3 text-xs">
-                        <span className="font-mono text-foreground tabular-nums">
-                          {inst.installedAt}
-                        </span>
-                        <span className="block text-muted-foreground">
-                          {inst.installedBy}
-                        </span>
-                      </TableCell>
-                      <TableCell className="px-4 py-3 text-xs text-muted-foreground">
-                        {inst.notes}
-                      </TableCell>
-                      <TableCell className="px-4 py-3 text-right">
-                        <Button
-                          size="xs"
-                          variant="outline"
-                          onClick={() => {
-                            detachComponentInstallationInStore(item.id, inst.id);
-                            toast.success(
-                              `Detached from ${inst.assetTag} (+${inst.quantity} spare)`,
-                            );
-                          }}
-                        >
-                          <UnlinkIcon data-icon="inline-start" />
-                          Detach
-                        </Button>
+                          <span className="block text-muted-foreground">
+                            {inst.installedBy}
+                          </span>
+                        </TableCell>
+                        <TableCell className="px-4 py-3 text-xs text-muted-foreground">
+                          {inst.notes}
+                        </TableCell>
+                        <TableCell className="px-4 py-3 text-right">
+                          <Button
+                            size="xs"
+                            variant="outline"
+                            onClick={() => {
+                              detachComponentInstallationInStore(item.id, inst.id);
+                              toast.success(
+                                `Detached from ${inst.assetTag} (+${inst.quantity} spare)`,
+                              );
+                            }}
+                          >
+                            <UnlinkIcon data-icon="inline-start" />
+                            Detach
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell
+                        colSpan={5}
+                        className="h-24 text-center text-sm text-muted-foreground"
+                      >
+                        All {item.qtyTotal} units are currently unassigned in
+                        storage.
                       </TableCell>
                     </TableRow>
-                  ))
-                ) : (
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
+          <Card className="min-w-0">
+            <CardHeader>
+              <CardTitle>
+                Previously Installed In ({item.detachmentHistory?.length ?? 0})
+              </CardTitle>
+              <CardDescription>
+                Historical host assets where this component was previously mounted
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="px-0">
+              <Table>
+                <TableHeader className="bg-muted/40">
                   <TableRow>
-                    <TableCell
-                      colSpan={5}
-                      className="h-24 text-center text-sm text-muted-foreground"
-                    >
-                      All {item.qtyTotal} units are currently unassigned in
-                      storage.
-                    </TableCell>
+                    <TableHead className="px-4">Previous Host Asset</TableHead>
+                    <TableHead className="px-4">Qty</TableHead>
+                    <TableHead className="px-4">Installed / Detached</TableHead>
+                    <TableHead className="px-4">Remarks</TableHead>
                   </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+                </TableHeader>
+                <TableBody>
+                  {item.detachmentHistory?.length ? (
+                    item.detachmentHistory.map((hist) => (
+                      <TableRow key={`${hist.id}-${hist.detachedAt}`}>
+                        <TableCell className="px-4 py-3">
+                          <div className="flex flex-col gap-1">
+                            <Link
+                              href={tenantHref(`/assets/${hist.assetId}`)}
+                              className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
+                            >
+                              {hist.assetTag}
+                            </Link>
+                            <span className="text-xs text-muted-foreground">
+                              {hist.assetModel}
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="px-4 py-3 font-mono text-xs font-semibold tabular-nums">
+                          {hist.quantity}x
+                        </TableCell>
+                        <TableCell className="px-4 py-3 font-mono text-xs tabular-nums text-muted-foreground">
+                          {hist.installedAt} → {hist.detachedAt}
+                        </TableCell>
+                        <TableCell className="px-4 py-3 text-xs text-muted-foreground">
+                          {hist.notes}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell
+                        colSpan={4}
+                        className="h-20 text-center text-xs text-muted-foreground"
+                      >
+                        No previous detachments recorded yet.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </div>
 
         <aside className="flex flex-col gap-6 xl:sticky xl:top-20 xl:self-start">
           <Card>

@@ -237,17 +237,26 @@ export function detachComponentInstallationInStore(
   installationId: string,
 ): void {
   const current = readSnapshot();
+  const today = getTodayIsoDate();
   writeSnapshot(
-    current.map((item) =>
-      item.id === componentId
-        ? {
-            ...item,
-            installations: item.installations.filter(
-              (inst) => inst.id !== installationId,
-            ),
-          }
-        : item,
-    ),
+    current.map((item) => {
+      if (item.id !== componentId) return item;
+      const targetInst = item.installations.find(
+        (inst) => inst.id === installationId,
+      );
+      return {
+        ...item,
+        installations: item.installations.filter(
+          (inst) => inst.id !== installationId,
+        ),
+        detachmentHistory: targetInst
+          ? [
+              { ...targetInst, detachedAt: today },
+              ...(item.detachmentHistory ?? []),
+            ]
+          : item.detachmentHistory,
+      };
+    }),
   );
 }
 

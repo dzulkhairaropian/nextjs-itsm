@@ -447,6 +447,29 @@ export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
                     {item.requestable ? "Enabled" : "Admin Only"}
                   </Badge>
                 </div>
+                <Separator />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground">Last Issued To</span>
+                  <span className="text-right font-medium text-foreground">
+                    {(() => {
+                      const lastIssue = item.movements.find(
+                        (m) => m.type === "Issue / BAST",
+                      );
+                      return lastIssue
+                        ? `${lastIssue.recipientOrSource} (${lastIssue.date})`
+                        : "None yet";
+                    })()}
+                  </span>
+                </div>
+                <Separator />
+                <div className="flex flex-col gap-1 rounded-lg border border-border bg-muted/40 p-2.5">
+                  <span className="text-[11px] font-medium text-muted-foreground">
+                    Remarks / Notes
+                  </span>
+                  <span className="text-xs text-foreground">
+                    {item.notes?.trim() || "No remarks recorded."}
+                  </span>
+                </div>
               </div>
             </CardContent>
             <CardFooter>

@@ -50,6 +50,7 @@ import {
   type AssetRecord,
   formatIdr,
   getAssetAgeYears,
+  getPreviousAssetHolder,
   getWarrantyState,
 } from "@/modules/itam/mock-assets";
 import { AssetStatusBadge, WarrantyBadge } from "./asset-badges";
@@ -89,6 +90,7 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
   );
   const totalTco = asset.purchaseCostIdr + totalMaintenanceCost;
   const ageYears = getAssetAgeYears(asset.purchaseDate);
+  const prevHolder = getPreviousAssetHolder(asset);
   const warrantyState = getWarrantyState(asset.warrantyUntil);
   const warrantyElapsedPct = getWarrantyProgress(
     asset.purchaseDate,
@@ -352,12 +354,21 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
                 </div>
                 <Separator />
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 text-muted-foreground">
-                    <ShieldCheckIcon className="size-3.5" />
-                    Notes
+                  <span className="text-muted-foreground">
+                    Previously Used By
                   </span>
-                  <span className="text-right text-foreground">
-                    {asset.notes ?? "None"}
+                  <span className="text-right font-medium text-foreground">
+                    {prevHolder ? prevHolder.name : "None (First Custody)"}
+                  </span>
+                </div>
+                <Separator />
+                <div className="flex flex-col gap-1 rounded-lg border border-border bg-muted/40 p-2.5">
+                  <span className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                    <ShieldCheckIcon className="size-3.5" />
+                    Remarks / Notes
+                  </span>
+                  <span className="text-xs text-foreground">
+                    {asset.notes?.trim() || "No remarks recorded."}
                   </span>
                 </div>
               </div>

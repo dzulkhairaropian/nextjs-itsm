@@ -113,6 +113,7 @@ import {
 } from "@/modules/itam/asset-store";
 import {
   type AssetRecord,
+  getPreviousAssetHolder,
   getWarrantyState,
   MOCK_ASSETS,
 } from "@/modules/itam/mock-assets";
@@ -239,6 +240,7 @@ export function AssetsDataTable() {
         return false;
       }
       if (!q) return true;
+      const prevHolder = getPreviousAssetHolder(asset);
       return (
         asset.assetTag.toLowerCase().includes(q) ||
         asset.deviceName.toLowerCase().includes(q) ||
@@ -246,6 +248,8 @@ export function AssetsDataTable() {
         asset.productName.toLowerCase().includes(q) ||
         asset.brand.toLowerCase().includes(q) ||
         (asset.assignedUser?.toLowerCase().includes(q) ?? false) ||
+        (prevHolder?.name.toLowerCase().includes(q) ?? false) ||
+        (asset.notes?.toLowerCase().includes(q) ?? false) ||
         asset.departmentName.toLowerCase().includes(q) ||
         asset.custodyHistory.some((c) =>
           (c.bastNumber ?? "").toLowerCase().includes(q),
@@ -339,10 +343,11 @@ export function AssetsDataTable() {
         cell: ({ row }) => {
           const asset = row.original;
           const latestBast = asset.custodyHistory[0]?.bastNumber ?? null;
+          const prevHolder = getPreviousAssetHolder(asset);
 
           return (
-            <div className="flex items-center gap-2.5">
-              <Avatar size="sm">
+            <div className="flex max-w-60 items-start gap-2.5">
+              <Avatar size="sm" className="mt-0.5 shrink-0">
                 <AvatarFallback>
                   {asset.assignedUser
                     ? getHolderInitial(asset.assignedUser)
@@ -356,6 +361,19 @@ export function AssetsDataTable() {
                 <span className="truncate font-mono text-xs text-muted-foreground tabular-nums">
                   {latestBast ?? asset.departmentName}
                 </span>
+                {prevHolder ? (
+                  <span className="truncate text-[11px] font-medium text-primary">
+                    Prev: {prevHolder.name}
+                  </span>
+                ) : null}
+                {asset.notes ? (
+                  <span
+                    title={asset.notes}
+                    className="truncate text-[11px] text-muted-foreground"
+                  >
+                    Note: {asset.notes}
+                  </span>
+                ) : null}
               </div>
             </div>
           );
