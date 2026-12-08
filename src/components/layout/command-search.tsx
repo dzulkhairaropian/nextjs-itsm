@@ -22,7 +22,9 @@ import { useComponents } from "@/modules/components/component-store";
 import { useConsumables } from "@/modules/consumables/consumable-store";
 import { useAssets } from "@/modules/itam/asset-store";
 import { useTickets } from "@/modules/itsm/ticket-store";
+import { useKbArticles } from "@/modules/kb/kb-store";
 import { useLicenses } from "@/modules/licenses/license-store";
+import { useStockCounts } from "@/modules/stock-counts/stock-count-store";
 
 export function CommandSearch() {
   const [open, setOpen] = useState(false);
@@ -36,6 +38,8 @@ export function CommandSearch() {
   const licenses = useLicenses();
   const basts = useBastDocuments();
   const tickets = useTickets();
+  const kbArticles = useKbArticles();
+  const stockCounts = useStockCounts();
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -213,6 +217,14 @@ export function CommandSearch() {
               <DynamicIcon name="life-buoy" className="size-4 text-muted-foreground" />
               <span>Service Desk Tickets</span>
             </CommandItem>
+            <CommandItem onSelect={() => navigate(tenantHref("/kb"))}>
+              <DynamicIcon name="book-open" className="size-4 text-muted-foreground" />
+              <span>Knowledge Base</span>
+            </CommandItem>
+            <CommandItem onSelect={() => navigate(tenantHref("/stock-counts"))}>
+              <DynamicIcon name="clipboard-check" className="size-4 text-muted-foreground" />
+              <span>Stock Opname &amp; QR Audits</span>
+            </CommandItem>
             <CommandItem onSelect={() => navigate(tenantHref("/bast"))}>
               <DynamicIcon name="file-edit" className="size-4 text-muted-foreground" />
               <span>Unified BAST Documents</span>
@@ -253,6 +265,37 @@ export function CommandSearch() {
               />
               <span>IAM &amp; RBAC Matrix</span>
             </CommandItem>
+          </CommandGroup>
+
+          <CommandSeparator />
+
+          <CommandGroup heading="Knowledge Base & Stock Opname">
+            {kbArticles.slice(0, 4).map((kb) => (
+              <CommandItem
+                key={kb.id}
+                value={`${kb.code} ${kb.title} ${kb.category} ${kb.tags.join(" ")}`}
+                onSelect={() => navigate(tenantHref(`/kb/${kb.id}`))}
+              >
+                <DynamicIcon name="book-open" className="size-4 text-muted-foreground" />
+                <span className="font-mono text-xs font-medium">{kb.code}</span>
+                <span className="truncate text-xs text-muted-foreground">
+                  {kb.title}
+                </span>
+              </CommandItem>
+            ))}
+            {stockCounts.slice(0, 3).map((opn) => (
+              <CommandItem
+                key={opn.id}
+                value={`${opn.countNumber} ${opn.title} ${opn.locationName}`}
+                onSelect={() => navigate(tenantHref(`/stock-counts/${opn.id}`))}
+              >
+                <DynamicIcon name="clipboard-check" className="size-4 text-muted-foreground" />
+                <span className="font-mono text-xs font-medium">{opn.countNumber}</span>
+                <span className="truncate text-xs text-muted-foreground">
+                  {opn.title}
+                </span>
+              </CommandItem>
+            ))}
           </CommandGroup>
 
           <CommandSeparator />

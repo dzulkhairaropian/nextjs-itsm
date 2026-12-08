@@ -383,9 +383,9 @@ export function AssetTransactionsView() {
       </div>
 
       <Card className="min-w-0">
-        <CardHeader className="flex flex-col gap-4 border-b border-border pb-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-col gap-0.5">
+        <CardHeader className="flex flex-col items-stretch gap-4 border-b border-border pb-4">
+          <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+            <div className="flex min-w-0 flex-col gap-0.5">
               <CardTitle>Custody &amp; Servicing Stream</CardTitle>
               <CardDescription>
                 Filter by event type or search BAST document numbers and asset
@@ -396,6 +396,7 @@ export function AssetTransactionsView() {
             <Tabs
               value={kindFilter}
               onValueChange={(v) => setKindFilter(v as KindFilter)}
+              className="shrink-0"
             >
               <TabsList className="flex h-auto flex-wrap justify-start gap-1">
                 <TabsTrigger value="all">All ({counts.all})</TabsTrigger>

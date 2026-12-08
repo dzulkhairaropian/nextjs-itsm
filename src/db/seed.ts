@@ -1,20 +1,27 @@
 import { createHash } from "node:crypto";
 import { encryptSecret } from "../lib/crypto";
+import { MOCK_BAST_DOCUMENTS } from "../modules/bast/mock-bast";
 import { MOCK_COMPONENTS } from "../modules/components/mock-components";
 import { MOCK_CONSUMABLES } from "../modules/consumables/mock-consumables";
 import { MOCK_ASSETS } from "../modules/itam/mock-assets";
+import { MOCK_SERVICE_TICKETS } from "../modules/itsm/mock-tickets";
+import { MOCK_KB_ARTICLES } from "../modules/kb/mock-kb";
 import { MOCK_LICENSES } from "../modules/licenses/mock-licenses";
+import { MOCK_STOCK_COUNTS } from "../modules/stock-counts/mock-stock-counts";
 import { createCliAdminDb } from "./cli-client";
 import {
   assetDefinitions,
   assetModels,
   assets,
+  bastDocuments,
+  bastItems,
   categories,
   componentInstallations,
   components,
   consumables,
   departments,
   entities,
+  kbArticles,
   licenseSeats,
   licenses,
   locations,
@@ -25,7 +32,11 @@ import {
   priorities,
   roles,
   statusLabels,
+  stockCountItems,
+  stockCounts,
   suppliers,
+  ticketActivities,
+  tickets,
   userRoleAssignments,
   users,
 } from "./schema";
@@ -856,8 +867,166 @@ async function seed() {
       await db.insert(licenseSeats).values(seatRows).onConflictDoNothing();
     }
 
+    // 11. Seed Unified BAST Documents & Items
+    const consumableIdByMockId = new Map<string, string>(
+      MOCK_CONSUMABLES.map((c) => [c.id, seedUuid(`consumable:${c.id}`)]),
+    );
+
+    const bastRows = MOCK_BAST_DOCUMENTS.map((doc) => ({
+      id: seedUuid(`bast:${doc.id}`),
+      entityId: entityIdByCode.get(doc.entityCode)!,
+      bastNumber: doc.bastNumber,
+      bastTypeCode: doc.docType,
+      statusCode: doc.status.code,
+      issuedById: userIdByName.get(doc.issuedByName) ?? null,
+      receivedById: userIdByName.get(doc.receivedByName) ?? null,
+      receivedByName: doc.receivedByName,
+      departmentId:
+        deptIdByEntityAndCode.get(`${doc.entityCode}:${doc.departmentCode}`) ??
+        null,
+      verificationToken: doc.verificationToken,
+      signaturePayload: doc.signature
+        ? (doc.signature as unknown as Record<string, unknown>)
+        : null,
+      signedAt: doc.signedAt ? new Date(doc.signedAt) : null,
+      rejectedReason: doc.rejectionReason,
+      notes: doc.notes,
+    }));
+    await db.insert(bastDocuments).values(bastRows).onConflictDoNothing();
+
+    const bastIdByMockId = new Map<string, string>(
+      MOCK_BAST_DOCUMENTS.map((b) => [b.id, seedUuid(`bast:${b.id}`)]),
+    );
+
+    const bastItemRows = MOCK_BAST_DOCUMENTS.flatMap((doc) =>
+      doc.items.map((item) => ({
+        id: seedUuid(`bast-item:${doc.id}:${item.id}`),
+        bastId: seedUuid(`bast:${doc.id}`),
+        itemType: item.itemKind,
+        assetId:
+          item.itemKind === "asset"
+            ? (assetIdByMockId.get(item.sourceId) ?? null)
+            : null,
+        consumableId:
+          item.itemKind === "consumable"
+            ? (consumableIdByMockId.get(item.sourceId) ?? null)
+            : null,
+        itemCode: item.primaryCode,
+        itemName: item.name,
+        quantity: item.qty,
+        unit: item.unitLabel,
+      })),
+    );
+    if (bastItemRows.length > 0) {
+      await db.insert(bastItems).values(bastItemRows).onConflictDoNothing();
+    }
+
+    // 12. Seed Service Desk Tickets & Activities
+    const ticketRows = MOCK_SERVICE_TICKETS.map((t) => ({
+      id: seedUuid(`ticket:${t.id}`),
+      entityId: entityIdByCode.get(t.entityCode)!,
+      ticketCode: t.ticketCode,
+      ticketType: t.ticketType,
+      subject: t.subject,
+      description: t.description,
+      categoryName: t.category,
+      statusCode: t.status.code,
+      priorityCode: t.priority.code,
+      requesterId: userIdByName.get(t.requesterName) ?? null,
+      requesterName: t.requesterName,
+      assigneeId: t.assigneeName
+        ? (userIdByName.get(t.assigneeName) ?? null)
+        : null,
+      assigneeName: t.assigneeName,
+      assetId: t.linkedAssetId
+        ? (assetIdByMockId.get(t.linkedAssetId) ?? null)
+        : null,
+      bastId: t.linkedBastId
+        ? (bastIdByMockId.get(t.linkedBastId) ?? null)
+        : null,
+      pausedMinutes: t.totalPausedMinutes,
+      createdAt: new Date(t.createdAtIso),
+    }));
+    await db.insert(tickets).values(ticketRows).onConflictDoNothing();
+
+    const activityRows = MOCK_SERVICE_TICKETS.flatMap((t) =>
+      t.activities.map((act) => ({
+        id: seedUuid(`ticket-act:${t.id}:${act.id}`),
+        ticketId: seedUuid(`ticket:${t.id}`),
+        actorName: act.authorName,
+        activityType: act.kind,
+        isPrivate: act.isPrivate,
+        body: act.body,
+      })),
+    );
+    if (activityRows.length > 0) {
+      await db.insert(ticketActivities).values(activityRows).onConflictDoNothing();
+    }
+
+    // 13. Seed Knowledge Base Articles
+    const kbRows = MOCK_KB_ARTICLES.map((kb) => ({
+      id: seedUuid(`kb:${kb.id}`),
+      entityId: entityIdByCode.get(kb.entityCode)!,
+      code: kb.code,
+      title: kb.title,
+      category: kb.category,
+      audience: kb.audience,
+      summary: kb.summary,
+      steps: kb.steps,
+      tags: kb.tags,
+      helpfulCount: kb.helpfulCount,
+      views: kb.views,
+      authorName: kb.authorName,
+      isPinned: kb.isPinned,
+      isPublished: kb.isPublished,
+    }));
+    await db.insert(kbArticles).values(kbRows).onConflictDoNothing();
+
+    // 14. Seed Stock Opname Sessions & Items
+    const opnameRows = MOCK_STOCK_COUNTS.map((sc) => ({
+      id: seedUuid(`opn:${sc.id}`),
+      entityId: entityIdByCode.get(sc.entityCode)!,
+      countNumber: sc.countNumber,
+      title: sc.title,
+      locationName: sc.locationName,
+      scopeType: sc.scopeType,
+      statusCode: sc.statusCode,
+      auditorName: sc.auditorName,
+      notes: sc.notes,
+      startedAt: new Date(sc.startedAt.replace(" ", "T")),
+      completedAt: sc.completedAt
+        ? new Date(sc.completedAt.replace(" ", "T"))
+        : null,
+    }));
+    await db.insert(stockCounts).values(opnameRows).onConflictDoNothing();
+
+    const opnameItemRows = MOCK_STOCK_COUNTS.flatMap((sc) =>
+      sc.items.map((item) => ({
+        id: seedUuid(`opn-item:${sc.id}:${item.id}`),
+        stockCountId: seedUuid(`opn:${sc.id}`),
+        itemType: item.itemType,
+        code: item.code,
+        secondaryCode: item.secondaryCode,
+        name: item.name,
+        locationName: item.locationName,
+        expectedQty: item.expectedQty,
+        countedQty: item.countedQty,
+        verifiedBy: item.verifiedBy,
+        scannedAt: item.scannedAt
+          ? new Date(item.scannedAt.replace(" ", "T"))
+          : null,
+        notes: item.notes,
+      })),
+    );
+    if (opnameItemRows.length > 0) {
+      await db
+        .insert(stockCountItems)
+        .values(opnameItemRows)
+        .onConflictDoNothing();
+    }
+
     console.log(
-      `✓ Seed complete: ${entityRows.length} entities, ${userRows.length} users, ${assetRows.length} assets, ${consumableRows.length} consumables, ${componentRows.length} components, ${licenseRows.length} licenses (${seatRows.length} seats).`,
+      `✓ Seed complete: ${entityRows.length} entities, ${userRows.length} users, ${assetRows.length} assets, ${consumableRows.length} consumables, ${componentRows.length} components, ${licenseRows.length} licenses, ${bastRows.length} BASTs, ${ticketRows.length} tickets, ${kbRows.length} KB articles, ${opnameRows.length} stock counts.`,
     );
   } finally {
     await pool.end();

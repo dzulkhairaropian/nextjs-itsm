@@ -568,7 +568,7 @@ export function AssetTransfersView() {
       </div>
 
       <Card className="min-w-0">
-        <CardHeader className="flex flex-col gap-4 border-b border-border pb-4">
+        <CardHeader className="flex flex-col items-stretch gap-4 border-b border-border pb-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-col gap-0.5">
               <CardTitle>Transfer Queue &amp; History</CardTitle>

@@ -168,9 +168,13 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
       },
       {
         label: "Knowledge Base",
-        path: null,
+        path: "/kb",
+        matchPrefix: "/kb",
         icon: BookOpenIcon,
-        phaseNote: "Knowledge Base portal will be built in Phase 3.",
+        subItems: [
+          { label: "Articles & SOPs", path: "/kb" },
+          { label: "New Article", path: "/kb/new" },
+        ],
       },
     ],
   },
@@ -179,9 +183,13 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
     items: [
       {
         label: "Stock Opname",
-        path: null,
+        path: "/stock-counts",
+        matchPrefix: "/stock-counts",
         icon: ClipboardCheckIcon,
-        phaseNote: "Physical QR Stock Count will be built in Phase 4.",
+        subItems: [
+          { label: "Opname Sessions", path: "/stock-counts" },
+          { label: "Start New Count", path: "/stock-counts/new" },
+        ],
       },
       {
         label: "Appearance & Branding",
@@ -226,6 +234,8 @@ export function DashboardShell({
     "Licenses & Seats": true,
     "BAST Documents": true,
     "Service Tickets": true,
+    "Knowledge Base": true,
+    "Stock Opname": true,
     "Master Data & IAM": true,
   });
 
@@ -408,7 +418,10 @@ export function DashboardShell({
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-3 border-b border-border bg-card/90 px-4 backdrop-blur-md md:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <SidebarTrigger />
-            <Separator orientation="vertical" className="h-5" />
+            <Separator
+              orientation="vertical"
+              className="mx-0.5 h-4 data-vertical:self-center"
+            />
             <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground md:hidden">
               <BrandMarkIcon icon={branding.brandIcon} className="size-4" />
             </span>

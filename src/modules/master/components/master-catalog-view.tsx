@@ -260,7 +260,7 @@ export function MasterCatalogView() {
       </div>
 
       <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <CardHeader className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>Catalog Directories</CardTitle>
             <CardDescription>

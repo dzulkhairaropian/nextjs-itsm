@@ -375,9 +375,9 @@ export function ReplacementsPlannerView() {
       </div>
 
       <Card className="min-w-0">
-        <CardHeader className="flex flex-col gap-4 border-b border-border pb-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-col gap-0.5">
+        <CardHeader className="flex flex-col items-stretch gap-4 border-b border-border pb-4">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-w-0 flex-col gap-0.5">
               <CardTitle>Refresh Policy &amp; Replacement Queue</CardTitle>
               <CardDescription>
                 Tune lifecycle policy thresholds or queue successor hardware
@@ -385,7 +385,7 @@ export function ReplacementsPlannerView() {
               </CardDescription>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-secondary px-3 py-2 text-xs">
+            <div className="flex shrink-0 flex-wrap items-center gap-3 self-start rounded-xl border border-border bg-muted/40 px-3.5 py-2 text-xs lg:self-auto">
               <div className="flex items-center gap-2">
                 <span className="font-medium text-foreground">
                   Refresh Threshold:
@@ -394,7 +394,7 @@ export function ReplacementsPlannerView() {
                   value={String(thresholdYears)}
                   onValueChange={(v) => setThresholdYears(Number(v))}
                 >
-                  <SelectTrigger className="h-7 w-28 bg-card text-xs">
+                  <SelectTrigger className="h-7 w-24 bg-background text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -407,7 +407,10 @@ export function ReplacementsPlannerView() {
                 </Select>
               </div>
 
-              <Separator orientation="vertical" className="h-4" />
+              <div
+                className="hidden h-4 w-px bg-border sm:block"
+                aria-hidden="true"
+              />
 
               <label className="flex cursor-pointer items-center gap-2">
                 <Switch

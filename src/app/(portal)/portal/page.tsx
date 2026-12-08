@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PortalBastOverview } from "@/modules/bast/components/portal-bast-overview";
 import { getDemoSession } from "@/modules/iam/demo-session";
 import { PortalTicketsPanel } from "@/modules/itsm/components/portal-tickets-panel";
+import { PortalKbPanel } from "@/modules/kb/components/portal-kb-panel";
 
 export const instant = false;
 
@@ -88,6 +89,7 @@ async function PortalContent() {
 
         <PortalBastOverview session={session} />
         <PortalTicketsPanel session={session} />
+        <PortalKbPanel entityCode={session.entityCode} />
       </main>
     </div>
   );

@@ -88,10 +88,24 @@
   * Portal karyawan (`/portal`) kini menampilkan panel **My Service Desk Tickets** + modal kirim tiket langsung ([portal-tickets-panel.tsx](../src/modules/itsm/components/portal-tickets-panel.tsx)).
   * Terhubung ke sidebar `DashboardShell`, `CommandSearch` (`Ctrl+K`), dan suite unit test [tickets.test.ts](../tests/tickets.test.ts).
 
+### G. Modul **Knowledge Base (`/kb`)** & **Stock Opname (`/stock-counts`)** + Ekstensi Schema 43 Tabel *(Terbaru)*
+* **Knowledge Base (`/kb`, `/kb/new`, `/kb/[id]`, `/kb/[id]/edit` + `/c/[companyCode]/kb/*`):**
+  * [mock-kb.ts](../src/modules/kb/mock-kb.ts) & [kb-store.ts](../src/modules/kb/kb-store.ts) (`itsm_kb_articles_v1`): Artikel *Portal Self-Service* vs *Internal IT SOP*, `nuqs` search/filter, helpful votes, link *Open Ticket*, Export `.xlsx`/`.csv`, dan panel **IT Self-Service Knowledge Base** ([portal-kb-panel.tsx](../src/modules/kb/components/portal-kb-panel.tsx)) di `/portal`.
+* **Stock Opname (`/stock-counts`, `/stock-counts/new`, `/stock-counts/[id]` + `/c/[companyCode]/stock-counts/*`):**
+  * [mock-stock-counts.ts](../src/modules/stock-counts/mock-stock-counts.ts) & [stock-count-store.ts](../src/modules/stock-counts/stock-count-store.ts) (`itsm_stock_counts_v1`): Snapshot item aset/consumable per entity/lokasi, input scanner QR/Barcode interaktif, deteksi selisih (*Matched*, *Shortage*, *Surplus*, *Pending*), lock/reopen sesi, dan Export Variance Report `.xlsx`/`.csv`.
+* **Sidebar, Tenant Routes & CommandSearch:**
+  * 100% menu sidebar `DashboardShell` kini aktif (tanpa placeholder lagi); `tenant-routes.ts` dan `CommandSearch` (`Ctrl+K`) diperbarui untuk `/bast`, `/tickets`, `/kb`, dan `/stock-counts`.
+* **Ekstensi Drizzle Schema (43 Tabel), Migrasi SQL & Seeder:**
+  * Penambahan schema modular: [bast/schema.ts](../src/modules/bast/schema.ts), [itsm/schema.ts](../src/modules/itsm/schema.ts), [kb/schema.ts](../src/modules/kb/schema.ts), [stock-counts/schema.ts](../src/modules/stock-counts/schema.ts), + re-export `auth-schema` di [src/db/schema/index.ts](../src/db/schema/index.ts).
+  * Migrasi baru: `drizzle/0001_sticky_mother_askani.sql` (total **43 tabel**).
+  * [src/db/seed.ts](../src/db/seed.ts) diperluas untuk ikut mengisi `bast_documents`, `bast_items`, `tickets`, `ticket_activities`, `kb_articles`, `stock_counts`, dan `stock_count_items`.
+* **Unit Tests & Verifikasi:**
+  * Penambahan [tests/kb.test.ts](../tests/kb.test.ts) dan [tests/stock-counts.test.ts](../tests/stock-counts.test.ts) — total **8 test files, 21 tests lulus** via `npm.cmd run test`, plus `typecheck`, `eslint`, dan `next build` (577 halaman) exit 0.
+
 ---
 
 ## 3. Catatan Kondisi Saat Ini & Langkah Lanjut
-1. **UI Prototype masih pakai `localStorage`:** Halaman ITAM, Consumables, Components, Licenses, BAST, Service Tickets, dan Master/IAM saat ini masih membaca/menulis ke `localStorage` browser (`MOCK_*` / `INITIAL_*`). Data real di PostgreSQL sudah punya skema + migrasi + `seed.ts`.
+1. **UI Prototype masih pakai `localStorage`:** Halaman ITAM, Consumables, Components, Licenses, BAST, Service Tickets, Knowledge Base, Stock Opname, dan Master/IAM saat ini membaca/menulis ke `localStorage` browser (`MOCK_*` / `INITIAL_*`). Skema DB 43 tabel + migrasi + `seed.ts` sudah siap.
 2. **Menjalankan PostgreSQL Lokal (setelah membuka Docker Desktop):**
    ```powershell
    npm.cmd run db:up
@@ -100,5 +114,4 @@
    npm.cmd run db:seed
    ```
 3. **Target Pekerjaan Berikutnya:**
-   * UI modul **Knowledge Base (`/kb`)** atau **Stock Opname (`/stock-counts`)**.
-   * Atau migrasi backend Server Actions / Query dari `localStorage` ke PostgreSQL + Drizzle ORM (`withDbContext()`).
+   * Migrasi backend Server Actions / Query di masing-masing modul dari `localStorage` ke PostgreSQL + Drizzle ORM (`withDbContext()` + `better-auth` + `@casl/ability`).
