@@ -30,9 +30,10 @@ services:
       - pg_data:/var/lib/postgresql/data
 
   minio:
-    image: minio/minio:latest
+    image: cgr.dev/chainguard/minio:latest
     container_name: nextjs_itsm_s3
     restart: unless-stopped
+    user: "0:0"
     command: server /data --console-address ":9001"
     ports:
       - "9000:9000"

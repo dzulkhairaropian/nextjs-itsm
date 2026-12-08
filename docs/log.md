@@ -115,3 +115,19 @@
    ```
 3. **Target Pekerjaan Berikutnya:**
    * Migrasi backend Server Actions / Query di masing-masing modul dari `localStorage` ke PostgreSQL + Drizzle ORM (`withDbContext()` + `better-auth` + `@casl/ability`).
+
+---
+
+### H. Live Docker Stack, PostgreSQL RLS, ITAM & Master DB Hydration, RBAC Sidebar & BAST PDF/MinIO/Mailpit *(Terbaru)*
+* **Docker Stack & Database Lokal:**
+  * [docker-compose.yml](../docker-compose.yml) & [08-LOCAL-SETUP-AND-ENV.md](./08-LOCAL-SETUP-AND-ENV.md): Memperbarui image MinIO ke `cgr.dev/chainguard/minio:latest` (`user: "0:0"`) dan menyalakan `postgres:16-alpine`, `minio`, dan `mailpit` secara lokal.
+  * `npm.cmd run db:bootstrap`, `db:migrate` (**44 tabel** termasuk `audit_events` + `drizzle/0002_majestic_night_nurse.sql`), `db:rls` (`public.rls_entity_matches` `SECURITY DEFINER`, 25 `FORCE ROW LEVEL SECURITY` policies, & trigger append-only `trg_audit_events_immutable`), `db:seed` (entitas, roles, 3 akun Better Auth credential, master data, ITAM, BAST, ITSM, KB, Stock Opname), & `db:verify` lulus.
+* **Auth Session, RBAC Sidebar & Multi-Entity Scope Guard:**
+  * [session.ts](../src/core/auth/session.ts), [ability-context.tsx](../src/components/ability-context.tsx), [workspace-shell-guard.tsx](../src/components/layout/workspace-shell-guard.tsx), & [dashboard-shell.tsx](../src/components/layout/dashboard-shell.tsx): `getCurrentActor()` memetakan session `better-auth` ke izin CASL dari `user_role_assignments` + RLS scope `GRPA` vs `DB/ABC/DEF`, memblokir akun `employee` dari admin workspace, dan menyaring menu sidebar secara dinamis berdasarkan `can(...)`.
+* **Hydration PostgreSQL & Server Actions untuk IT Assets & Master Data:**
+  * [itam/queries.ts](../src/modules/itam/queries.ts), [asset-store.ts](../src/modules/itam/asset-store.ts), [itam-db-hydrator.tsx](../src/modules/itam/components/itam-db-hydrator.tsx), & [itam/ui-actions.ts](../src/modules/itam/ui-actions.ts): Auto-hidrasi aset dari PostgreSQL saat login `better-auth` dan sinkronisasi aksi Create, Checkout, Check-in, serta Soft Delete langsung ke PostgreSQL (tetap kompatibel dengan Demo Mode).
+  * [master/queries.ts](../src/modules/master/queries.ts), [master-store.ts](../src/modules/master/master-store.ts), [master-db-hydrator.tsx](../src/modules/master/components/master-db-hydrator.tsx): Auto-hidrasi Master Data dari PostgreSQL di `/c/[companyCode]/master/*`.
+* **BAST Atomic Service, PDF Generator, MinIO S3 & Mailpit Email:**
+  * [bast.service.ts](../src/modules/bast/bast.service.ts) & [validation.ts](../src/modules/bast/validation.ts): Transaksi atomik `issueBastInDb` dan `signOrRejectBastInDb` (`FOR UPDATE` anti-double-rollback, Same-Entity Invariant, validasi PNG/stroke anti-SVG SEC-04).
+  * [bast-pdf-document.tsx](../src/modules/bast/bast-pdf-document.tsx) & `/api/pdf/bast/[id]` ([route.ts](../src/app/api/pdf/bast/[id]/route.ts)): Render PDF A4 via `@react-pdf/renderer`, opsional arsip ke MinIO S3 ([s3.ts](../src/lib/s3.ts)), dan integrasi Mailpit SMTP ([mailer.ts](../src/lib/mailer.ts)) pada reset password Better Auth & notifikasi BAST.
+  * Target berikutnya: memoles tampilan & alur **User Portal (`/portal`)** sebelum ekspansi backend modul lain.

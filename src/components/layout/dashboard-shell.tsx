@@ -70,6 +70,7 @@ import type { DemoAccountProfile } from "@/modules/iam/demo-session";
 type SidebarSubItem = {
   label: string;
   path: string;
+  requiredPermission?: string;
 };
 
 type SidebarNavItem = {
@@ -79,6 +80,7 @@ type SidebarNavItem = {
   matchPrefix?: string;
   icon: React.ComponentType;
   phaseNote?: string;
+  requiredPermission?: string;
   subItems?: SidebarSubItem[];
 };
 
@@ -102,11 +104,12 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
         path: "/assets",
         matchPrefix: "/assets",
         icon: LaptopIcon,
+        requiredPermission: "assets:read",
         subItems: [
           { label: "Inventory", path: "/assets" },
           { label: "Replacements Planner", path: "/assets/replacements" },
           { label: "Transactions", path: "/assets/transactions" },
-          { label: "Transfers", path: "/assets/transfers" },
+          { label: "Transfers", path: "/assets/transfers", requiredPermission: "assets:transfer" },
         ],
       },
       {
@@ -114,6 +117,7 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
         path: "/consumables",
         matchPrefix: "/consumables",
         icon: PackageIcon,
+        requiredPermission: "consumables:read",
         subItems: [
           { label: "Stock Inventory", path: "/consumables" },
           { label: "Low-Stock Alerts", path: "/consumables/low-stock" },
@@ -125,6 +129,7 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
         path: "/components",
         matchPrefix: "/components",
         icon: CpuIcon,
+        requiredPermission: "components:read",
         subItems: [
           { label: "Parts Inventory", path: "/components" },
           { label: "Installed Parts", path: "/components/installations" },
@@ -135,6 +140,7 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
         path: "/licenses",
         matchPrefix: "/licenses",
         icon: KeyRoundIcon,
+        requiredPermission: "licenses:read",
         subItems: [
           { label: "License Pools", path: "/licenses" },
           { label: "Expiring & Renewals", path: "/licenses/expiring" },
@@ -150,9 +156,10 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
         path: "/bast",
         matchPrefix: "/bast",
         icon: FileCheck2Icon,
+        requiredPermission: "bast:read",
         subItems: [
           { label: "BAST Ledger", path: "/bast" },
-          { label: "New Unified BAST", path: "/bast/new" },
+          { label: "New Unified BAST", path: "/bast/new", requiredPermission: "bast:write" },
         ],
       },
       {
@@ -202,11 +209,12 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
         path: "/master",
         matchPrefix: "/master",
         icon: SettingsIcon,
+        requiredPermission: "master:read",
         subItems: [
           { label: "Organization", path: "/master" },
           { label: "Item Catalog", path: "/master/catalog" },
           { label: "Statuses & Rules", path: "/master/rules" },
-          { label: "IAM & RBAC", path: "/master/iam" },
+          { label: "IAM & RBAC", path: "/master/iam", requiredPermission: "iam:manage" },
         ],
       },
     ],
@@ -226,7 +234,7 @@ export function DashboardShell({
   const tenantHref = useTenantHref();
   const normalizedPathname = stripTenantPrefix(pathname);
   const { branding } = useBranding();
-  const { roleName, previewRoleSlug, setPreviewRoleSlug } = useAppAbility();
+  const { roleName, previewRoleSlug, setPreviewRoleSlug, can } = useAppAbility();
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({
     "IT Assets": true,
     Consumables: true,
@@ -266,16 +274,29 @@ export function DashboardShell({
         </SidebarHeader>
 
         <SidebarContent>
-          {SIDEBAR_GROUPS.map((group) => (
+          {SIDEBAR_GROUPS.map((group) => {
+            const visibleItems = group.items.filter(
+              (item) =>
+                !item.requiredPermission ||
+                can(item.requiredPermission, tenant.scopeCode),
+            );
+            if (visibleItems.length === 0) return null;
+
+            return (
             <SidebarGroup key={group.label}>
               <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {group.items.map((item) => {
+                  {visibleItems.map((item) => {
+                    const visibleSubItems = item.subItems?.filter(
+                      (sub) =>
+                        !sub.requiredPermission ||
+                        can(sub.requiredPermission, tenant.scopeCode),
+                    );
                     const Icon = item.icon;
                     const prefix = item.matchPrefix ?? item.path ?? "";
                     const isSubRoute =
-                      item.subItems !== undefined &&
+                      visibleSubItems !== undefined &&
                       prefix.length > 0 &&
                       normalizedPathname.startsWith(prefix);
                     const isActive = item.path
@@ -286,11 +307,11 @@ export function DashboardShell({
                           )
                       : false;
 
-                    if (item.subItems && item.path) {
+                    if (visibleSubItems && visibleSubItems.length > 0 && item.path) {
                       const isExpanded =
                         Boolean(openMenus[item.label]) || isSubRoute;
                       const dedicatedChildPaths = new Set(
-                        item.subItems
+                        visibleSubItems
                           .filter((sub) => sub.path !== item.path)
                           .map((sub) => sub.path),
                       );
@@ -327,7 +348,7 @@ export function DashboardShell({
                           </SidebarMenuAction>
                           {isExpanded ? (
                             <SidebarMenuSub>
-                              {item.subItems.map((sub) => {
+                              {visibleSubItems.map((sub) => {
                                 const subActive =
                                   sub.path === item.path
                                     ? normalizedPathname === item.path ||
@@ -393,7 +414,8 @@ export function DashboardShell({
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
-          ))}
+            );
+          })}
         </SidebarContent>
 
         <SidebarFooter className="border-t border-sidebar-border p-2">

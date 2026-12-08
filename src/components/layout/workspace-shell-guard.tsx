@@ -5,7 +5,8 @@ import { AbilityProvider } from "@/components/ability-context";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { TenantProvider } from "@/components/tenant-context";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getDemoSession } from "@/modules/iam/demo-session";
+import { actorToSessionProfile, getCurrentActor } from "@/core/auth/session";
+import { isGroupScopeCode } from "@/lib/design-system";
 
 function WorkspaceShellSkeleton() {
   return (
@@ -27,14 +28,39 @@ async function AuthenticatedWorkspaceInner({
   scopeCode: string;
   children: React.ReactNode;
 }) {
-  const session = await getDemoSession();
-  if (!session || session.role !== "admin") {
+  const actor = await getCurrentActor();
+  if (!actor) {
     redirect("/login");
   }
 
+  if (actor.roleSlug === "employee") {
+    redirect("/portal");
+  }
+
+  const wantsGroup = isGroupScopeCode(scopeCode);
+  const canAccessScope = wantsGroup
+    ? actor.allowedPaths.includes("grpa")
+    : actor.allowedPaths.includes("grpa") ||
+      actor.allowedEntityCodes.includes(scopeCode.toUpperCase());
+
+  if (!canAccessScope) {
+    const safeHome =
+      actor.homeEntityCode === "GRPA" ? "DB" : actor.homeEntityCode;
+    redirect(`/c/${safeHome}/dashboard`);
+  }
+
+  const session = actorToSessionProfile(actor);
+
   return (
     <TenantProvider scopeCode={scopeCode}>
-      <AbilityProvider sessionRole={session.role} sessionEmail={session.email}>
+      <AbilityProvider
+        sessionRole={session.role}
+        sessionEmail={session.email}
+        actorPermissions={Array.from(actor.permissions)}
+        actorRoleSlug={actor.roleSlug}
+        actorRoleName={actor.roleLabel}
+        authSource={actor.authSource}
+      >
         <DashboardShell session={session}>{children}</DashboardShell>
       </AbilityProvider>
     </TenantProvider>

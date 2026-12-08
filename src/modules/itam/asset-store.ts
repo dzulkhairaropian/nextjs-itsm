@@ -187,6 +187,12 @@ export function createAssetsInStore(newAssets: AssetRecord[]): void {
   writeSnapshot([...newAssets, ...current]);
 }
 
+export function hydrateAssetsFromServer(records: AssetRecord[]): void {
+  const nextJson = JSON.stringify(records);
+  if (nextJson === cachedRawJson) return;
+  writeSnapshot(records);
+}
+
 export type AssetEditPatch = {
   entityCode: AssetRecord["entityCode"];
   entityName: string;

@@ -95,6 +95,15 @@ export function useMasterDataset(): MasterDataset {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
+export function hydrateMasterFromServer(serverDataset: MasterDataset) {
+  const nextJson = JSON.stringify(serverDataset);
+  if (hasHydrated && JSON.stringify(cachedDataset) === nextJson) {
+    return;
+  }
+  hasHydrated = true;
+  writeToStorage(serverDataset);
+}
+
 export function updateMasterCollection<K extends keyof MasterDataset>(
   key: K,
   updater: (current: MasterDataset[K]) => MasterDataset[K],

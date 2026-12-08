@@ -35,9 +35,9 @@ import {
 } from "@/modules/consumables/consumable-store";
 import type { ConsumableRecord } from "@/modules/consumables/mock-consumables";
 
-export const BAST_STORAGE_KEY = "itsm_bast_docs_v1";
+import { validateBastSignaturePayload } from "@/modules/bast/validation";
 
-const MAX_SIGNATURE_PNG_BYTES = 200 * 1024; // 200 KB cap per SEC-04
+export const BAST_STORAGE_KEY = "itsm_bast_docs_v1";
 
 const listeners = new Set<() => void>();
 let cachedRawJson: string | null = null;
@@ -143,42 +143,7 @@ export function validateSignaturePayload(input: {
   strokes: SignatureStroke[];
   pngDataUrl?: string | null;
 }): { ok: boolean; error?: string } {
-  const hasStrokes =
-    Array.isArray(input.strokes) &&
-    input.strokes.some((stroke) => Array.isArray(stroke) && stroke.length >= 2);
-
-  if (!hasStrokes && !input.pngDataUrl) {
-    return { ok: false, error: "Please draw a signature before submitting." };
-  }
-
-  if (input.pngDataUrl) {
-    const trimmed = input.pngDataUrl.trim();
-    if (
-      trimmed.toLowerCase().includes("image/svg") ||
-      trimmed.toLowerCase().includes("<svg")
-    ) {
-      return {
-        ok: false,
-        error: "SVG signatures are blocked for security (SEC-04). Use PNG or stroke coordinates.",
-      };
-    }
-    if (!trimmed.startsWith("data:image/png;base64,")) {
-      return {
-        ok: false,
-        error: "Signature image must be a valid PNG data URL.",
-      };
-    }
-    const b64Part = trimmed.slice("data:image/png;base64,".length);
-    const approxBytes = Math.ceil((b64Part.length * 3) / 4);
-    if (approxBytes > MAX_SIGNATURE_PNG_BYTES) {
-      return {
-        ok: false,
-        error: "Signature PNG exceeds the 200 KB maximum payload size.",
-      };
-    }
-  }
-
-  return { ok: true };
+  return validateBastSignaturePayload(input);
 }
 
 export interface IssueBastInput {

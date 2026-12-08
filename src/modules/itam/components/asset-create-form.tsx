@@ -68,6 +68,7 @@ import {
   updateAssetInStore,
   useAssets,
 } from "@/modules/itam/asset-store";
+import { createAssetsFromUiAction } from "@/modules/itam/ui-actions";
 import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import {
   ASSET_STATUS_MAP,
@@ -344,7 +345,7 @@ export function AssetCreateForm({
     setSerialNumber(`dummy_sn_${token}`);
   }
 
-  function handleSave(actionType: "save" | "another" | "draft") {
+  async function handleSave(actionType: "save" | "another" | "draft") {
     const isSingle = mode === "edit" || intakeMode === "single";
     if (isSingle && !serialNumber.trim() && actionType !== "draft") {
       toast.error("Serial Number (S/N) is required", {
@@ -472,7 +473,45 @@ export function AssetCreateForm({
       },
     );
 
+    const dbRes = await createAssetsFromUiAction({
+      entityCode,
+      productCode,
+      departmentCode: deptCode,
+      locationName,
+      statusCode: effectiveStatusCode,
+      purchaseDate,
+      purchaseCostIdr: parsedCost,
+      warrantyMonths: 36,
+      specs: {
+        processor,
+        memory,
+        storage,
+        os: osName,
+      },
+      items: recordsToCreate.map((rec) => ({
+        serialNumber: rec.serialNumber,
+        notes: rec.notes,
+      })),
+    });
+
+    if (!dbRes.ok) {
+      toast.error("Failed to save asset to PostgreSQL", {
+        description: dbRes.error,
+      });
+      return;
+    }
+
+    if (dbRes.persisted) {
+      recordsToCreate.forEach((rec, idx) => {
+        if (dbRes.assetIds[idx]) rec.id = dbRes.assetIds[idx];
+        if (dbRes.assetTags[idx]) rec.assetTag = dbRes.assetTags[idx];
+      });
+    }
+
     createAssetsInStore(recordsToCreate);
+    if (dbRes.persisted) {
+      router.refresh();
+    }
 
     const label =
       actionType === "draft"

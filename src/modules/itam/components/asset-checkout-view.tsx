@@ -70,6 +70,7 @@ import {
   getTodayIsoDate,
   useAssets,
 } from "@/modules/itam/asset-store";
+import { checkoutAssetFromUiAction } from "@/modules/itam/ui-actions";
 import type { AssetRecord } from "@/modules/itam/mock-assets";
 import { cn } from "@/lib/utils";
 import { AssetStatusBadge, CodeTagBadge } from "./asset-badges";
@@ -242,7 +243,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
     });
   }
 
-  function handleConfirmCheckout(e: React.FormEvent) {
+  async function handleConfirmCheckout(e: React.FormEvent) {
     e.preventDefault();
     if (!isDeployable) {
       toast.error("Asset is not deployable", {
@@ -279,11 +280,29 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
       ? `${notes.trim()} · Verified: ${checklistLabels.join(", ")}`
       : notes.trim();
 
+    const dbRes = await checkoutAssetFromUiAction({
+      assetIdOrTag: asset.id,
+      recipientEmail: recipientEmail.trim() || undefined,
+      recipientName: recipientName.trim(),
+      departmentCode: deptCode,
+      locationName,
+      notes: combinedNotes || undefined,
+    });
+
+    if (!dbRes.ok) {
+      toast.error("PostgreSQL Checkout Failed", {
+        description: dbRes.error,
+      });
+      return;
+    }
+
+    const effectiveBastNumber = dbRes.persisted ? dbRes.bastNumber : previewBast;
+
     for (const bundle of selectedBundles) {
       issueConsumableInStore(bundle.item.id, {
         quantity: bundle.qty,
         recipient: `${recipientName.trim()} (${deptCode})`,
-        referenceNo: previewBast,
+        referenceNo: effectiveBastNumber,
         notes: `Bundled with ${asset.assetTag} checkout.`,
       });
     }
@@ -296,7 +315,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
       departmentCode: deptCode,
       departmentName: selectedDeptName,
       locationName,
-      bastNumber: previewBast,
+      bastNumber: effectiveBastNumber,
       notes: combinedNotes,
       nextDeviceName: syncDeviceName ? nextDeviceName : null,
       supervisorName,
@@ -304,6 +323,9 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
       expectedReturnDate: expectedReturnDate.trim() || null,
       bundledSummary: bundledSummary || null,
     });
+    if (dbRes.persisted) {
+      router.refresh();
+    }
 
     const extraItems: BastLineItem[] = selectedBundles.map((b) => ({
       itemCode: b.item.sku,
@@ -314,12 +336,12 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
     }));
 
     toast.success(`Checked out ${asset.assetTag}`, {
-      description: `Handed over to ${recipientName.trim()} (${previewBast}).`,
+      description: `Handed over to ${recipientName.trim()} (${effectiveBastNumber}).`,
       action: {
         label: "Download BAST",
         onClick: () =>
           void downloadBastDocument({
-            bastNumber: previewBast,
+            bastNumber: effectiveBastNumber,
             docTypeLabel: isTemporaryLoan
               ? "Loan Handover BAST"
               : "Checkout Handover BAST",

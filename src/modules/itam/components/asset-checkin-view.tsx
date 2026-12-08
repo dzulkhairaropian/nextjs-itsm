@@ -60,6 +60,7 @@ import {
   getTodayIsoDate,
   useAssets,
 } from "@/modules/itam/asset-store";
+import { checkinAssetFromUiAction } from "@/modules/itam/ui-actions";
 import type { AssetRecord } from "@/modules/itam/mock-assets";
 import { cn } from "@/lib/utils";
 import { AssetStatusBadge, CodeTagBadge } from "./asset-badges";
@@ -174,7 +175,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
     }
   }
 
-  function handleConfirmCheckin(e: React.FormEvent) {
+  async function handleConfirmCheckin(e: React.FormEvent) {
     e.preventDefault();
     if (!isDeployed) {
       toast.error("Asset is not currently checked out", {
@@ -189,6 +190,20 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
     const fullNotes = inspectionSummary.length
       ? `${notes.trim()} · Inspection: ${inspectionSummary.join(", ")}`
       : notes.trim();
+
+    const dbRes = await checkinAssetFromUiAction({
+      assetIdOrTag: asset.id,
+      returnLocationName: returnLocation,
+      nextStatusCode,
+      notes: fullNotes || undefined,
+    });
+
+    if (!dbRes.ok) {
+      toast.error("PostgreSQL Check-in Failed", {
+        description: dbRes.error,
+      });
+      return;
+    }
 
     const deptObj = DEPT_POOLS.find((d) => d.code === returnDeptPool);
     const returnDeptCode =
@@ -214,6 +229,9 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
             }
           : null,
     });
+    if (dbRes.persisted) {
+      router.refresh();
+    }
 
     toast.success(`Checked in ${asset.assetTag}`, {
       description: `Returned by ${previousHolder} to ${returnLocation} (${issuedBast}).`,

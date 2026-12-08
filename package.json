@@ -10,7 +10,9 @@
     "db:down": "docker compose down",
     "db:bootstrap": "tsx src/db/bootstrap.ts",
     "db:check": "tsx src/db/bootstrap.ts --check-only",
+    "db:rls": "tsx src/db/rls.ts",
     "db:seed": "tsx src/db/seed.ts",
+    "db:verify": "tsx src/db/verify-phase1.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
@@ -20,7 +22,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1186.0",
+    "@aws-sdk/s3-request-presigner": "^3.1186.0",
     "@casl/ability": "^7.1.4",
+    "@react-pdf/renderer": "^4.9.2",
     "@tanstack/react-table": "^8.21.3",
     "better-auth": "^1.7.30",
     "bwip-js": "^4.11.4",
@@ -34,6 +39,7 @@
     "lucide-react": "^1.88.0",
     "next": "16.5.0",
     "next-themes": "^0.4.6",
+    "nodemailer": "^10.6.4",
     "nuqs": "^2.10.3",
     "pg": "^8.23.1",
     "qrcode": "^1.5.4",
@@ -49,6 +55,7 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",

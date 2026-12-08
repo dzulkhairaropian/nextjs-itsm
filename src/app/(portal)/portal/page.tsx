@@ -12,8 +12,8 @@ import { AppHeaderActions } from "@/components/layout/app-header-actions";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { actorToSessionProfile, getCurrentActor } from "@/core/auth/session";
 import { PortalBastOverview } from "@/modules/bast/components/portal-bast-overview";
-import { getDemoSession } from "@/modules/iam/demo-session";
 import { PortalTicketsPanel } from "@/modules/itsm/components/portal-tickets-panel";
 import { PortalKbPanel } from "@/modules/kb/components/portal-kb-panel";
 
@@ -38,10 +38,11 @@ function PortalSkeleton() {
 }
 
 async function PortalContent() {
-  const session = await getDemoSession();
-  if (!session) {
+  const actor = await getCurrentActor();
+  if (!actor) {
     redirect("/login");
   }
+  const session = actorToSessionProfile(actor);
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">

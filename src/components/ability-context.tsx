@@ -43,10 +43,18 @@ const AbilityContext = createContext<AbilityContextValue>({
 export function AbilityProvider({
   sessionRole,
   sessionEmail,
+  actorPermissions,
+  actorRoleSlug,
+  actorRoleName,
+  authSource = "demo",
   children,
 }: {
   sessionRole: "admin" | "user";
   sessionEmail?: string;
+  actorPermissions?: string[];
+  actorRoleSlug?: string;
+  actorRoleName?: string;
+  authSource?: "better-auth" | "demo";
   children: React.ReactNode;
 }) {
   const iam = useIamDataset();
@@ -64,6 +72,7 @@ export function AbilityProvider({
 
   const effectiveRoleSlug =
     previewRoleSlug ??
+    (authSource === "better-auth" && actorRoleSlug ? actorRoleSlug : undefined) ??
     matchedUser?.roleSlug ??
     (sessionRole === "admin" ? "super_admin" : "employee");
 
@@ -73,17 +82,32 @@ export function AbilityProvider({
       iam.roles[0] ?? {
         id: "fallback",
         slug: effectiveRoleSlug,
-        name: effectiveRoleSlug,
+        name: actorRoleName ?? effectiveRoleSlug,
         description: "",
         isSystem: true,
-        permissions: [],
+        permissions: actorPermissions ?? [],
       },
-    [effectiveRoleSlug, iam.roles],
+    [actorPermissions, actorRoleName, effectiveRoleSlug, iam.roles],
   );
 
+  const resolvedPermissions = useMemo(() => {
+    if (
+      !previewRoleSlug &&
+      authSource === "better-auth" &&
+      actorPermissions &&
+      actorPermissions.length > 0
+    ) {
+      return actorPermissions;
+    }
+    return activeRole.permissions;
+  }, [activeRole.permissions, actorPermissions, authSource, previewRoleSlug]);
+
   const ability = useMemo(
-    () => buildAbility(activeRole.permissions),
-    [activeRole.permissions],
+    () =>
+      buildAbility(resolvedPermissions, {
+        isSuperAdmin: effectiveRoleSlug === "super_admin",
+      }),
+    [effectiveRoleSlug, resolvedPermissions],
   );
 
   const can = useCallback(
@@ -96,14 +120,27 @@ export function AbilityProvider({
     () => ({
       ability,
       roleSlug: activeRole.slug,
-      roleName: activeRole.name,
-      permissions: activeRole.permissions,
+      roleName:
+        !previewRoleSlug && authSource === "better-auth" && actorRoleName
+          ? actorRoleName
+          : activeRole.name,
+      permissions: resolvedPermissions,
       availableRoles: iam.roles,
       previewRoleSlug,
       setPreviewRoleSlug,
       can,
     }),
-    [ability, activeRole, can, iam.roles, previewRoleSlug],
+    [
+      ability,
+      activeRole.name,
+      activeRole.slug,
+      actorRoleName,
+      authSource,
+      can,
+      iam.roles,
+      previewRoleSlug,
+      resolvedPermissions,
+    ],
   );
 
   return (

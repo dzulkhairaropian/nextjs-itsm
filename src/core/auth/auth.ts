@@ -5,6 +5,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 
 import { getDb } from "@/db";
+import { sendPasswordResetEmail } from "@/lib/mailer";
 import {
   authAccount,
   authSession,
@@ -51,9 +52,15 @@ function createBetterAuthInstance() {
       enabled: true,
       minPasswordLength: 12,
       async sendResetPassword({ user, url }) {
-        // Mailpit / Nodemailer transport can be hooked here when SMTP is wired in Phase 0.5+.
-        if (process.env.NODE_ENV !== "production") {
-          console.info(`[better-auth] Password reset link generated for ${user.email}: ${url}`);
+        const result = await sendPasswordResetEmail({
+          to: user.email,
+          name: user.name,
+          resetUrl: url,
+        });
+        if (!result.ok && process.env.NODE_ENV !== "production") {
+          console.info(
+            `[better-auth] Password reset link generated for ${user.email}: ${url} (Mailpit skipped: ${result.error})`,
+          );
         }
       },
     },

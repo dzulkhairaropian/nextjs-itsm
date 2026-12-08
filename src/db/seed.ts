@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { hashPassword } from "better-auth/crypto";
 import { encryptSecret } from "../lib/crypto";
 import { MOCK_BAST_DOCUMENTS } from "../modules/bast/mock-bast";
 import { MOCK_COMPONENTS } from "../modules/components/mock-components";
@@ -13,6 +14,9 @@ import {
   assetDefinitions,
   assetModels,
   assets,
+  auditEvents,
+  authAccount,
+  authUser,
   bastDocuments,
   bastItems,
   categories,
@@ -1025,8 +1029,75 @@ async function seed() {
         .onConflictDoNothing();
     }
 
+    // 15. Seed Better Auth Credential Accounts (dev password: DiastikaITSM#2026)
+    const defaultPasswordHash = await hashPassword("DiastikaITSM#2026");
+    const authSeedAccounts = [
+      {
+        id: seedUuid("auth-user:alex"),
+        name: "Alex Pratama",
+        email: "admin@group-a.local",
+      },
+      {
+        id: seedUuid("auth-user:dina"),
+        name: "Dina Kusuma",
+        email: "dina.kusuma@pt-db.local",
+      },
+      {
+        id: seedUuid("auth-user:rafi"),
+        name: "Rafi Pratama",
+        email: "rafi.pratama@pt-db.local",
+      },
+    ];
+
+    await db
+      .insert(authUser)
+      .values(
+        authSeedAccounts.map((acc) => ({
+          id: acc.id,
+          name: acc.name,
+          email: acc.email,
+          emailVerified: true,
+        })),
+      )
+      .onConflictDoNothing();
+
+    await db
+      .insert(authAccount)
+      .values(
+        authSeedAccounts.map((acc) => ({
+          id: seedUuid(`auth-account:${acc.email}`),
+          accountId: acc.id,
+          providerId: "credential",
+          userId: acc.id,
+          password: defaultPasswordHash,
+        })),
+      )
+      .onConflictDoNothing();
+
+    // 16. Baseline Audit Ledger entry
+    await db
+      .insert(auditEvents)
+      .values([
+        {
+          id: seedUuid("audit:baseline"),
+          entityId: entityIdByCode.get("GRPA")!,
+          actorUserId: seedUuid("user:alex"),
+          source: "cli",
+          actionType: "seed.initialized",
+          itemType: "entity",
+          itemId: entityIdByCode.get("GRPA")!,
+          diffMeta: {
+            assets: assetRows.length,
+            consumables: consumableRows.length,
+            components: componentRows.length,
+            licenses: licenseRows.length,
+          },
+        },
+      ])
+      .onConflictDoNothing();
+
     console.log(
-      `✓ Seed complete: ${entityRows.length} entities, ${userRows.length} users, ${assetRows.length} assets, ${consumableRows.length} consumables, ${componentRows.length} components, ${licenseRows.length} licenses, ${bastRows.length} BASTs, ${ticketRows.length} tickets, ${kbRows.length} KB articles, ${opnameRows.length} stock counts.`,
+      `✓ Seed complete: ${entityRows.length} entities, ${userRows.length} users (+ ${authSeedAccounts.length} Better Auth accounts), ${assetRows.length} assets, ${consumableRows.length} consumables, ${componentRows.length} components, ${licenseRows.length} licenses, ${bastRows.length} BASTs, ${ticketRows.length} tickets, ${kbRows.length} KB articles, ${opnameRows.length} stock counts.`,
     );
   } finally {
     await pool.end();

@@ -14,3 +14,4 @@ export * from "@/modules/bast/schema";
 export * from "@/modules/itsm/schema";
 export * from "@/modules/kb/schema";
 export * from "@/modules/stock-counts/schema";
+export * from "@/modules/audit/schema";

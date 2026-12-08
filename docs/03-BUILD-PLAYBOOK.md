@@ -10,13 +10,11 @@ Gunakan checklist ini secara berurutan agar pengembangan dengan Next.js + Postgr
 **Tujuan:** Project Next.js berjalan lokal di Laragon/Docker dengan tema Pastel Light/Dark, Auth, Multi-Entity Switcher, serta database PostgreSQL RLS.
 *(Panduan setup lengkap ada di [08-LOCAL-SETUP-AND-ENV.md](./08-LOCAL-SETUP-AND-ENV.md) dan blueprint kode inti di [09-MODULE-BLUEPRINTS.md](./09-MODULE-BLUEPRINTS.md).)*
 
-- [x] **0.1 Init Project & UI Foundation:** Next.js `16.5.0` (App Router, `cacheComponents: true`), Tailwind CSS v4, `shadcn/ui` (`radix-nova`), `@tanstack/react-table` v8, `recharts`, `qrcode`, `zod`, `next-themes`, `lucide-react`, `sonner` terpasang. Tema **Pastel Light & Twilight Dark** (`src/app/globals.css`) dan **Appearance & Branding Settings** (`/settings/appearance`, `src/lib/branding.ts`) aktif. *(Paket backend `drizzle-orm`, `drizzle-kit`, `pg`, `better-auth`, `@casl/ability`, `nuqs` dipasang saat masuk 0.2/0.5).*
-- [ ] **0.2 Database & RLS Role Setup:** Jalankan Docker Compose (`postgres:16-alpine`, `minio`, `mailpit`), aktifkan ekstensi (`pgcrypto`, `ltree`, `pg_trgm`, `btree_gist`), dan buat role non-superuser `app_runtime` agar `FORCE ROW LEVEL SECURITY` aktif penuh.
-- [ ] **0.3 Core & Schema Org/IAM:** Buat `src/core/scope.ts`, `src/core/module-registry.ts`, `src/core/event-bus.ts`, `src/modules/org/schema.ts`, dan `src/modules/iam/schema.ts`.
-- [ ] **0.4 Seeder Baseline:** Buat `src/db/seed.ts` berisi `Group A` (`GRPA`) → `PT ABC`, `PT DEF`, `PT DB`, Departments (`FAT`, `IT`, `HRD`), Roles, Statuses (dengan `icon` + `color_tone` + behavioral flags), Priorities, dan Numbering Rules.
-- [~] **0.5 Auth, Layout & Entity Switcher:**
-  - **Sudah Selesai (UI & Demo Session):** Halaman `/login`, `/forgot-password`, `/reset-password`, `/sso/callback` (2-kolom pastel split), HMAC Demo Session (`src/modules/iam/demo-session.ts`), collapsible icon sidebar (`DashboardShell`), header notifications & profile dropdown (`AppHeaderActions`), `/dashboard` (`DashboardOverview`), `/portal` preview, & `/settings/appearance`.
-  - **Pending Backend:** Hubungkan Better Auth + `requireActor()` + `FORCE ROW LEVEL SECURITY` fail-closed (`NULLIF`) + dropdown switcher Group/PT server-validated.
+- [x] **0.1 Init Project & UI Foundation:** Next.js `16.5.0` (App Router, `cacheComponents: true`), Tailwind CSS v4, `shadcn/ui` (`radix-nova`), `@tanstack/react-table` v8, `recharts`, `qrcode`, `bwip-js`, `exceljs`, `zod`, `next-themes`, `lucide-react`, `sonner`, `drizzle-orm`, `drizzle-kit`, `pg`, `better-auth`, `@casl/ability`, `nuqs`, `vitest` terpasang. Tema **Pastel Light & Twilight Dark** dan **Appearance & Branding Settings** (`/settings/appearance`) aktif.
+- [x] **0.2 Database & RLS Role Setup:** `docker-compose.yml` (`postgres:16-alpine`, `cgr.dev/chainguard/minio`, `mailpit`), `docker/postgres/init/01-init.sql`, `docker/postgres/rls-policies.sql`, `src/db/bootstrap.ts`, dan `src/db/rls.ts` (`npm run db:rls`) sudah aktif dan terverifikasi (`FORCE ROW LEVEL SECURITY` + `public.rls_entity_matches`).
+- [x] **0.3 Core & Schema Org/IAM (+ Full 44 Tables):** `src/core/scope.ts`, `src/core/module-registry.ts`, `src/core/event-bus.ts`, serta 44 tabel Drizzle schema modular (`org`, `iam`, `auth-schema`, `master`, `itam`, `consumables`, `components`, `licenses`, `bast`, `itsm`, `kb`, `stock-counts`, `audit`) + migrasi SQL `drizzle/0000`–`0002` aktif di PostgreSQL lokal.
+- [x] **0.4 Seeder Baseline:** `src/db/seed.ts` lengkap (Group A → PT ABC/DEF/DB, Departments, Roles, Better Auth accounts, Statuses, Priorities, Numbering Rules, ITAM, Consumables, Components, Licenses, BAST, Tickets, KB, Stock Opname, & baseline `audit_events`) telah dieksekusi (`npm run db:seed`) & terverifikasi via `npm run db:verify`.
+- [x] **0.5 Auth, Layout & Entity Switcher:** Auth split UI, Demo Session, Better Auth + CASL (`src/core/auth/auth.ts`, `session.ts`, `ability.ts`), `AbilityProvider`, `WorkspaceShellGuard` (pembatasan scope entitas + blokir `employee`), `DashboardShell` (filter menu RBAC dinamis), `CommandSearch`, & Workspace routing `/g/dashboard` + `/c/[companyCode]/*` berjalan di PostgreSQL lokal & Demo Mode.
 - **Done Criteria:** Login berhasil, pindah konteks `Group A` ↔ `PT DB` tervalidasi server-side; `npm.cmd run typecheck`, `npm.cmd run lint`, & `npm.cmd run build` lulus; query tanpa `withDbContext()` atau lintas-PT mengembalikan 0 baris.
 
 ---
@@ -25,19 +23,10 @@ Gunakan checklist ini secara berurutan agar pengembangan dengan Next.js + Postgr
 **Tujuan:** Admin bisa mengelola Master Data dan seluruh lifecycle IT Assets lengkap.
 
 - [ ] **1.1 Master Data CRUD:** Buat modul `src/modules/master/` untuk `Products` (dengan `product_code`), `Statuses` (dengan behavioral flags, tanpa `pgEnum`), `Priorities`, `Brands`, `Vendors`, `Categories`, `Custom Fieldsets`.
-- [ ] **1.2 Numbering Engine:** Buat `src/modules/numbering/numbering.service.ts` + UI `/admin/master/numbering`.
-  - Uji unit test pola `{ENTITY_CODE}/{PRODUCT_CODE}/{YYMMDD}/{SEQ:3}` → `DB/NB/261207/007`.
-  - Uji pola `{ENTITY_CODE}{PRODUCT_CODE}{DEPT_CODE}-{SEQ:3}` → `DBNBFAT-001`.
+- [x] **1.2 Numbering Engine:** Core service `src/modules/numbering/numbering.service.ts` (atomic `INSERT ... ON CONFLICT ... RETURNING`, `toSafeFilename()`, `sanitizeCodeToken()`) + unit test `tests/numbering.test.ts` terhubung penuh ke Server Actions ITAM & BAST DB.
 - [~] **1.3 Core IT Assets UI & Lifecycle Workflows:**
-  - **Sudah Selesai (UI & Client Store `src/modules/itam/asset-store.ts`):**
-    - `/assets` (**Inventory**): TanStack Table v8, Status Board, Quick Inspect Sheet, QR Label Dialog (`qrcode`), Delete `<AlertDialog>`, Formula-Safe CSV Export, & 4-tile KPI strip (`ItamKpiCard`).
-    - `/assets/replacements` (**Replacements Planner**): Prediksi refresh usia/garansi (`3/4/5 Years`), estimasi CapEx, **Order Replacement** (`?clone=`), & **Retire Asset**.
-    - `/assets/transactions` (**Transactions Ledger**): Stream event Custody (`Handover`, `Return`, `Transfer`, `Audit`) + `Maintenance`, quick Checkout/Check-in modal, & CSV export.
-    - `/assets/transfers` (**Transfers**): Pengajuan & konfirmasi relokasi lokasi/departemen/lintas-PT yang mengupdate placement aset & audit log.
-    - `/assets/new` & `/assets/[id]/edit` (**Intake & Edit**): Single/Bulk Receive preview tag atomik, `?clone=`, tombol **Randomize S/N (`dummy_sn_...`)**, & Live QR card.
-    - `/assets/[id]` (**Asset Detail**): 6 tab (Overview, Custody & BAST, Maintenance & TCO, Components, Tickets, Audit Trail) + modal Checkout/Check-in/Log Maintenance + **Mark Audited Today**.
-  - **Pending Backend:** Ganti `localStorage` client store dengan Server Actions + Drizzle PostgreSQL (server-side pagination/filter & `SELECT ... FOR UPDATE`).
-- [ ] **1.4 Audit Ledger (`audit_events`):** Pasang trigger append-only PostgreSQL + helper `recordAuditEvent(tx, ...)`.
+  - **Sudah Selesai (UI, Client Store & PostgreSQL Sync):** `/assets`, `/assets/replacements`, `/assets/transactions`, `/assets/transfers`, `/assets/new`, `/assets/[id]/edit`, `/assets/[id]` kini terhidrasi otomatis dari PostgreSQL saat login Better Auth (`loadWorkspaceAssetsForCurrentActor` + `ItamDbHydrator`) dan aksi Create/Checkout/Check-in/Delete tersinkronisasi ke DB via `src/modules/itam/ui-actions.ts` sambil menjaga Demo Mode (`localStorage`).
+- [x] **1.4 Audit Ledger (`audit_events`):** Skema `src/modules/audit/schema.ts`, helper `recordAuditEvent(tx, ...)` di `src/modules/audit/audit.service.ts`, serta trigger append-only PostgreSQL `trg_audit_events_immutable` aktif di PostgreSQL lokal dan terverifikasi (`db:verify`).
 - **Done Criteria:** Daftar 10 laptop di `PT DB` menghasilkan 10 tag unik berurutan tanpa duplikat di PostgreSQL dan QR label bisa dicetak.
 
 ---
@@ -48,7 +37,7 @@ Gunakan checklist ini secara berurutan agar pengembangan dengan Next.js + Postgr
 - [ ] **2.1 Pools & Inventory:** Implementasi `Consumables` (stok, `unit`, `min_amt`, low-stock alert), `Accessories`, `Components`, `Licenses & Seats` (product key terenkripsi), dan `Predefined Kits`.
 - [ ] **2.2 Custody & Transfer Engine:** `custody.service.ts` dengan `SELECT ... FOR UPDATE` untuk checkout/checkin & `AssetTransfer` di level database.
 - [ ] **2.3 BAST Wizard & Transaksi Atomik:** Implementasi `/bast/new` yang mendukung penambahan **multiple Assets + Consumables** dalam 1 dokumen.
-- [ ] **2.4 Signature Pad & PDF Generator:** Implementasi halaman tanda tangan digital (`/portal/bast/[id]`) dengan verifikasi `received_by_id`, payload JSON stroke / PNG (bukan SVG), state lock `FOR UPDATE` anti-double-rollback, + Route Handler `/api/pdf/bast/[id]` via `@react-pdf/renderer` (kop logo dari object key internal, bukan URL bebas) dan QR `/verify/[token]` data-minimized.
+- [x] **2.4 Signature Pad & PDF Generator:** Halaman tanda tangan digital (`/portal/bast/[id]`), validasi signature SEC-04 (`src/modules/bast/validation.ts` anti-SVG + 200KB PNG), `bast.service.ts` (`issueBastInDb` & `signOrRejectBastInDb` dengan `FOR UPDATE` anti-double-rollback), MinIO S3 (`src/lib/s3.ts`), Mailpit SMTP (`src/lib/mailer.ts`), & Route Handler `/api/pdf/bast/[id]` via `@react-pdf/renderer` selesai diimplementasikan.
 - **Done Criteria:** Satu BAST berisi 1 Laptop (`DB/NB/261207/007` / `DBNBFAT-001`) + 1 Mouse + 1 Tas diterbitkan, stok consumable berkurang atomik, ditandatangani user yang sah, dan penolakan paralel tidak pernah menggandakan stok.
 
 ---

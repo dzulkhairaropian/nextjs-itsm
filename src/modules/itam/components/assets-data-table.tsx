@@ -46,6 +46,7 @@ import {
 import { toast } from "sonner";
 
 import { useCan } from "@/components/ability-context";
+import { deleteAssetFromUiAction } from "@/modules/itam/ui-actions";
 import { ExportMenuButton } from "@/components/ds/export-menu-button";
 import { KpiMetricCard } from "@/components/ds/module-section-header";
 import { useTenantHref, useTenantScope } from "@/components/tenant-context";
@@ -499,14 +500,26 @@ export function AssetsDataTable() {
 
   const selectedCount = table.getFilteredSelectedRowModel().rows.length;
 
-  function confirmDeleteAsset() {
+  async function confirmDeleteAsset() {
     if (!deleteTarget) return;
     const removedTag = deleteTarget.assetTag;
+    const dbRes = await deleteAssetFromUiAction({
+      assetIdOrTag: deleteTarget.id,
+    });
+    if (!dbRes.ok) {
+      toast.error("PostgreSQL Delete Failed", {
+        description: dbRes.error,
+      });
+      return;
+    }
     deleteAssetInStore(deleteTarget.id);
     if (inspectAssetId === deleteTarget.id) {
       setInspectAssetId(null);
     }
     setDeleteTarget(null);
+    if (dbRes.persisted) {
+      router.refresh();
+    }
     toast.success(`Removed ${removedTag} from Asset Registry.`);
   }
 

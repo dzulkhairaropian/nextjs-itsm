@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { getBetterAuth, isAuthBackendConfigured } from "@/core/auth/auth";
+import { resolveActorFromDatabase } from "@/core/auth/session";
 import {
   clearDemoSession,
   isDemoLoginEnabled,
@@ -80,7 +81,23 @@ export async function loginAction(
   }
 
   if (signedIn) {
-    redirect(safeRedirect);
+    let targetRedirect = safeRedirect;
+    try {
+      const actor = await resolveActorFromDatabase(
+        parsed.data.email,
+        parsed.data.email,
+      );
+      if (actor?.roleSlug === "employee" && safeRedirect === "/dashboard") {
+        targetRedirect = "/portal";
+      } else if (actor && safeRedirect === "/dashboard") {
+        targetRedirect = actor.allowedPaths.includes("grpa")
+          ? "/g/dashboard"
+          : `/c/${actor.homeEntityCode === "GRPA" ? "DB" : actor.homeEntityCode}/dashboard`;
+      }
+    } catch {
+      // Fallback to requested safeRedirect if actor resolution encounters a transient error
+    }
+    redirect(targetRedirect);
   }
 
   return {
