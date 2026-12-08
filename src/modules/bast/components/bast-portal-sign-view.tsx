@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeftIcon,
   CheckCircle2Icon,
+  DownloadIcon,
   FileCheck2Icon,
   LaptopIcon,
   PackageIcon,
@@ -40,6 +42,7 @@ import {
   signOrRejectBastInStore,
   useBastDocuments,
 } from "@/modules/bast/bast-store";
+import { transitionBastFromUiAction } from "@/modules/bast/ui-actions";
 import type { SignatureStroke } from "@/modules/bast/mock-bast";
 import type { DemoAccountProfile } from "@/modules/iam/demo-session";
 import { BastStatusBadge, BastTypeBadge } from "./bast-badges";
@@ -52,6 +55,7 @@ export function BastPortalSignView({
   bastId: string;
   session: DemoAccountProfile;
 }) {
+  const router = useRouter();
   const docs = useBastDocuments();
   const doc = docs.find(
     (d) =>
@@ -92,38 +96,66 @@ export function BastPortalSignView({
   const isAdminWitness = session.role === "admin";
   const canSign = isDesignatedRecipient || isAdminWitness;
 
-  function handleConfirmSign() {
+  async function handleConfirmSign() {
     if (!doc) return;
+    const dbRes = await transitionBastFromUiAction({
+      bastIdOrNumber: doc.id,
+      decision: "signed",
+      signature: signatureData,
+    });
+    if (!dbRes.ok) {
+      toast.error("Unable to sign handover note", { description: dbRes.error });
+      return;
+    }
+
     const res = signOrRejectBastInStore(doc.id, "signed", {
       actorEmail: session.email,
       actorName: session.name,
       isAdminWitness,
       signature: signatureData,
     });
-    if (!res.ok) {
+    if (!dbRes.persisted && !res.ok) {
       toast.error("Unable to sign handover note", { description: res.error });
       return;
     }
+    if (dbRes.persisted) {
+      router.refresh();
+    }
     toast.success(`Signed ${doc.bastNumber}`, {
-      description: "Digital handover signature saved and verified.",
+      description: dbRes.persisted
+        ? "Digital signature archived to MinIO & locked in PostgreSQL."
+        : "Digital handover signature saved and verified.",
     });
   }
 
-  function handleConfirmReject() {
+  async function handleConfirmReject() {
     if (!doc) return;
     if (!rejectReason.trim()) {
       toast.error("Enter a rejection reason.");
       return;
     }
+    const dbRes = await transitionBastFromUiAction({
+      bastIdOrNumber: doc.id,
+      decision: "rejected",
+      reason: rejectReason,
+    });
+    if (!dbRes.ok) {
+      toast.error("Unable to reject handover note", { description: dbRes.error });
+      return;
+    }
+
     const res = signOrRejectBastInStore(doc.id, "rejected", {
       actorEmail: session.email,
       actorName: session.name,
       isAdminWitness,
       reason: rejectReason,
     });
-    if (!res.ok) {
+    if (!dbRes.persisted && !res.ok) {
       toast.error("Unable to reject handover note", { description: res.error });
       return;
+    }
+    if (dbRes.persisted) {
+      router.refresh();
     }
     toast.success(`Rejected ${doc.bastNumber}`, {
       description: "Assigned items & consumable stock rolled back safely.",
@@ -142,13 +174,25 @@ export function BastPortalSignView({
             </Link>
           </Button>
         </div>
-        {isAdminWitness ? (
+        <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" asChild>
-            <Link href={`/c/${doc.entityCode}/bast/${doc.id}`}>
-              View in Admin Console
-            </Link>
+            <a
+              href={`/api/pdf/bast/${encodeURIComponent(doc.id)}?download=1`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <DownloadIcon data-icon="inline-start" />
+              Download PDF
+            </a>
           </Button>
-        ) : null}
+          {isAdminWitness ? (
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`/c/${doc.entityCode}/bast/${doc.id}`}>
+                View in Admin Console
+              </Link>
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       <Card className="overflow-hidden">

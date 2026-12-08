@@ -118,6 +118,14 @@ export function useBastDocuments(): BastDocumentRecord[] {
   return useSyncExternalStore(subscribe, readSnapshot, getServerSnapshot);
 }
 
+export function hydrateBastsFromServer(serverDocs: BastDocumentRecord[]) {
+  const nextJson = JSON.stringify(serverDocs);
+  if (cachedRawJson === nextJson) {
+    return;
+  }
+  writeSnapshot(serverDocs);
+}
+
 export function getNextBastDocNumber(
   docs: BastDocumentRecord[],
   entityCode: "DB" | "ABC" | "DEF",

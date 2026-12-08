@@ -52,7 +52,7 @@ export type IssueBastInput = z.infer<typeof issueBastSchema>;
 
 export const signOrRejectBastSchema = z.object({
   bastId: z.string().uuid(),
-  decision: z.enum(["signed", "rejected"]),
+  decision: z.enum(["signed", "rejected", "void"]),
   reason: z.string().trim().max(1000).optional(),
   signature: z
     .object({
@@ -95,7 +95,12 @@ export async function issueBastInDb(
       throw new Error("Target entity not found or outside RLS scope.");
     }
 
-    assertPermission(actor.ability, "bast:write", entityRow.code);
+    if (
+      !canPermission(actor.ability, "bast:issue", entityRow.code) &&
+      !canPermission(actor.ability, "bast:write", entityRow.code)
+    ) {
+      assertPermission(actor.ability, "bast:issue", entityRow.code);
+    }
 
     const [recipient] = await tx
       .select()
@@ -403,9 +408,14 @@ export async function signOrRejectBastInDb(
     }
 
     const isRecipient = bastDoc.receivedById === actor.userId;
-    const isAdminWitness = canPermission(actor.ability, "bast:write", entityRow.code);
+    const isAdminWitness =
+      canPermission(actor.ability, "bast:issue", entityRow.code) ||
+      canPermission(actor.ability, "bast:write", entityRow.code);
     if (!isRecipient && !isAdminWitness) {
-      throw new Error("Only the designated recipient or an IT witness may sign or reject this BAST.");
+      throw new Error("Only the designated recipient or an IT witness may transition this handover note.");
+    }
+    if (input.decision === "void" && !isAdminWitness) {
+      throw new Error("Only authorized IT staff may void a pending handover note.");
     }
 
     if (input.decision === "signed") {
@@ -539,11 +549,14 @@ export async function signOrRejectBastInDb(
       }
     }
 
+    const isVoid = input.decision === "void";
     const [updatedDoc] = await tx
       .update(bastDocuments)
       .set({
-        statusCode: "REJECTED",
-        rejectedReason: input.reason?.trim() || "Rejected by recipient",
+        statusCode: isVoid ? "VOID" : "REJECTED",
+        rejectedReason:
+          input.reason?.trim() ||
+          (isVoid ? "Voided by IT Admin" : "Rejected by recipient"),
       })
       .where(eq(bastDocuments.id, bastDoc.id))
       .returning();
@@ -551,7 +564,7 @@ export async function signOrRejectBastInDb(
     await recordAuditEvent(tx, {
       entityId: entityRow.id,
       actorUserId: actor.userId,
-      actionType: "bast.rejected",
+      actionType: isVoid ? "bast.voided" : "bast.rejected",
       itemType: "bast",
       itemId: bastDoc.id,
       diffMeta: {
@@ -561,7 +574,7 @@ export async function signOrRejectBastInDb(
       },
     });
 
-    return { updatedDoc, decision: "rejected" as const };
+    return { updatedDoc, decision: input.decision };
   });
 
   if (txResult.decision === "signed") {

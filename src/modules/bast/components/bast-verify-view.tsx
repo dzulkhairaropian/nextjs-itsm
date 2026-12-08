@@ -23,11 +23,18 @@ import {
   getPublicBastVerificationSummary,
   useBastDocuments,
 } from "@/modules/bast/bast-store";
+import type { PublicBastVerificationSummary } from "@/modules/bast/queries";
 import { BastStatusBadge } from "./bast-badges";
 
-export function BastVerifyView({ token }: { token: string }) {
+export function BastVerifyView({
+  token,
+  serverSummary = null,
+}: {
+  token: string;
+  serverSummary?: PublicBastVerificationSummary | null;
+}) {
   const docs = useBastDocuments();
-  const summary = getPublicBastVerificationSummary(docs, token);
+  const summary = serverSummary ?? getPublicBastVerificationSummary(docs, token);
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col justify-center px-4 py-10">

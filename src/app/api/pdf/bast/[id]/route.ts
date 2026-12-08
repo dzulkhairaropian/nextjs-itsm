@@ -39,11 +39,9 @@ export async function GET(
     }
 
     const isRecipient = dbData.doc.receivedById === actor.userId;
-    const canReadBast = canPermission(
-      actor.ability,
-      "bast:read",
-      dbData.entityCode,
-    );
+    const canReadBast =
+      canPermission(actor.ability, "bast:read", dbData.entityCode) ||
+      canPermission(actor.ability, "bast:issue", dbData.entityCode);
     if (!isRecipient && !canReadBast) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }

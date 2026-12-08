@@ -83,7 +83,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { downloadBastDocument } from "@/modules/bast/bast-document-export";
 import {
   exportBastsToCsv,
   exportBastsToXlsx,
@@ -91,6 +90,7 @@ import {
   useBastDocuments,
   voidBastInStore,
 } from "@/modules/bast/bast-store";
+import { transitionBastFromUiAction } from "@/modules/bast/ui-actions";
 import {
   BAST_DOC_TYPE_META,
   type BastDocTypeCode,
@@ -305,7 +305,6 @@ export function BastLedgerView() {
         header: () => <span className="sr-only">Actions</span>,
         cell: ({ row }) => {
           const doc = row.original;
-          const firstItem = doc.items[0];
           return (
             <div
               className="flex items-center justify-end gap-1"
@@ -360,33 +359,11 @@ export function BastLedgerView() {
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onSelect={() => {
-                        if (!firstItem) return;
-                        void downloadBastDocument({
-                          bastNumber: doc.bastNumber,
-                          docTypeLabel: BAST_DOC_TYPE_META[doc.docType].label,
-                          date: doc.issuedAt,
-                          entityCode: doc.entityCode,
-                          entityName: doc.entityName,
-                          actor: doc.issuedByName,
-                          recipientOrTarget: `${doc.receivedByName} (${doc.departmentCode})`,
-                          supervisorName: doc.supervisorName,
-                          itemCode: firstItem.primaryCode,
-                          secondaryCode: firstItem.secondaryCode,
-                          itemName: firstItem.name,
-                          serialOrUnit: firstItem.serialOrUnit,
-                          qtyLabel: firstItem.unitLabel,
-                          extraItems: doc.items.slice(1).map((item) => ({
-                            itemCode: item.primaryCode,
-                            secondaryCode: item.secondaryCode,
-                            itemName: item.name,
-                            serialOrUnit: item.serialOrUnit,
-                            qtyLabel: item.unitLabel,
-                          })),
-                          notes: doc.notes,
-                          verificationToken: doc.verificationToken,
-                          signedAt: doc.signedAt,
-                          signaturePngDataUrl: doc.signature?.pngDataUrl,
-                        });
+                        window.open(
+                          `/api/pdf/bast/${encodeURIComponent(doc.id)}?download=1&archive=1`,
+                          "_blank",
+                          "noopener,noreferrer",
+                        );
                       }}
                     >
                       <FileCheck2Icon />
@@ -429,16 +406,30 @@ export function BastLedgerView() {
 
   const isModified = docs !== MOCK_BAST_DOCUMENTS;
 
-  function confirmVoid() {
+  async function confirmVoid() {
     if (!voidTarget) return;
+    const dbRes = await transitionBastFromUiAction({
+      bastIdOrNumber: voidTarget.id,
+      decision: "void",
+      reason: "Voided by IT Admin from Handover Ledger.",
+    });
+    if (!dbRes.ok) {
+      toast.error(dbRes.error);
+      setVoidTarget(null);
+      return;
+    }
+
     const res = voidBastInStore(voidTarget.id, {
       actorEmail: "admin@group-a.local",
       actorName: "Alex Pratama",
       reason: "Voided by IT Admin from Handover Ledger.",
     });
-    if (!res.ok) {
+    if (!dbRes.persisted && !res.ok) {
       toast.error(res.error);
     } else {
+      if (dbRes.persisted) {
+        router.refresh();
+      }
       toast.success(`Voided ${voidTarget.bastNumber}`, {
         description: "Linked asset custody & consumable stock rolled back safely.",
       });

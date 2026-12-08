@@ -6,6 +6,10 @@ import { PortalShell } from "@/components/layout/portal-shell";
 import { TenantProvider } from "@/components/tenant-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { actorToSessionProfile, getCurrentActor } from "@/core/auth/session";
+import { BastDbHydrator } from "@/modules/bast/components/bast-db-hydrator";
+import { loadWorkspaceBastsForCurrentActor } from "@/modules/bast/queries";
+import { ItamDbHydrator } from "@/modules/itam/components/itam-db-hydrator";
+import { loadWorkspaceAssetsForCurrentActor } from "@/modules/itam/queries";
 
 function PortalShellSkeleton() {
   return (
@@ -39,6 +43,14 @@ async function AuthenticatedPortalInner({
   const scopeCode =
     actor.homeEntityCode === "GRPA" ? "GRPA" : actor.homeEntityCode;
 
+  const [dbBasts, dbAssets] =
+    actor.authSource === "better-auth"
+      ? await Promise.all([
+          loadWorkspaceBastsForCurrentActor(scopeCode),
+          loadWorkspaceAssetsForCurrentActor(scopeCode),
+        ])
+      : [null, null];
+
   return (
     <TenantProvider scopeCode={scopeCode}>
       <AbilityProvider
@@ -49,6 +61,8 @@ async function AuthenticatedPortalInner({
         actorRoleName={actor.roleLabel}
         authSource={actor.authSource}
       >
+        <BastDbHydrator basts={dbBasts} />
+        <ItamDbHydrator assets={dbAssets} />
         <PortalShell session={session} authSource={actor.authSource}>
           {children}
         </PortalShell>

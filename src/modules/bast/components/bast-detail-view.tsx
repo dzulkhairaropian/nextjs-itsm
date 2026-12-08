@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeftIcon,
   BanIcon,
@@ -59,13 +60,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { downloadBastDocument } from "@/modules/bast/bast-document-export";
 import {
   signOrRejectBastInStore,
   voidBastInStore,
 } from "@/modules/bast/bast-store";
+import { transitionBastFromUiAction } from "@/modules/bast/ui-actions";
 import {
-  BAST_DOC_TYPE_META,
   type BastDocumentRecord,
   type SignatureStroke,
 } from "@/modules/bast/mock-bast";
@@ -73,6 +73,7 @@ import { BastStatusBadge, BastTypeBadge } from "./bast-badges";
 import { SignaturePad, SignaturePreviewCanvas } from "./signature-pad";
 
 export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
+  const router = useRouter();
   const tenantHref = useTenantHref();
   const canManageBast = useCan("assets:checkout", doc.entityCode);
   const [qrDataUrl, setQrDataUrl] = useState("");
@@ -107,69 +108,73 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
     };
   }, [doc.verificationToken]);
 
-  const firstItem = doc.items[0];
-
   function handleDownloadA4() {
-    if (!firstItem) return;
-    void downloadBastDocument({
-      bastNumber: doc.bastNumber,
-      docTypeLabel: BAST_DOC_TYPE_META[doc.docType].label,
-      date: doc.issuedAt,
-      entityCode: doc.entityCode,
-      entityName: doc.entityName,
-      actor: doc.issuedByName,
-      recipientOrTarget: `${doc.receivedByName} (${doc.departmentCode})`,
-      supervisorName: doc.supervisorName,
-      itemCode: firstItem.primaryCode,
-      secondaryCode: firstItem.secondaryCode,
-      itemName: firstItem.name,
-      serialOrUnit: firstItem.serialOrUnit,
-      qtyLabel: firstItem.unitLabel,
-      extraItems: doc.items.slice(1).map((item) => ({
-        itemCode: item.primaryCode,
-        secondaryCode: item.secondaryCode,
-        itemName: item.name,
-        serialOrUnit: item.serialOrUnit,
-        qtyLabel: item.unitLabel,
-      })),
-      notes: doc.notes,
-      verificationToken: doc.verificationToken,
-      signedAt: doc.signedAt,
-      signaturePngDataUrl: doc.signature?.pngDataUrl,
-    });
+    window.open(
+      `/api/pdf/bast/${encodeURIComponent(doc.id)}?download=1&archive=1`,
+      "_blank",
+      "noopener,noreferrer",
+    );
   }
 
-  function handleWitnessSign() {
+  async function handleWitnessSign() {
+    const dbRes = await transitionBastFromUiAction({
+      bastIdOrNumber: doc.id,
+      decision: "signed",
+      signature: signatureData,
+    });
+    if (!dbRes.ok) {
+      toast.error(dbRes.error);
+      return;
+    }
+
     const res = signOrRejectBastInStore(doc.id, "signed", {
       actorEmail: doc.receivedByEmail,
       actorName: `${doc.receivedByName} (In-Person Witnessed)`,
       isAdminWitness: true,
       signature: signatureData,
     });
-    if (!res.ok) {
+    if (!dbRes.persisted && !res.ok) {
       toast.error(res.error);
       return;
     }
+    if (dbRes.persisted) {
+      router.refresh();
+    }
     toast.success(`Signed ${doc.bastNumber}`, {
-      description: "Digital signature recorded and document locked.",
+      description: dbRes.persisted
+        ? "Digital signature archived to MinIO & locked in PostgreSQL."
+        : "Digital signature recorded and document locked.",
     });
     setWitnessSignOpen(false);
   }
 
-  function handleReject() {
+  async function handleReject() {
     if (!rejectReason.trim()) {
       toast.error("Please provide a rejection reason.");
       return;
     }
+    const dbRes = await transitionBastFromUiAction({
+      bastIdOrNumber: doc.id,
+      decision: "rejected",
+      reason: rejectReason,
+    });
+    if (!dbRes.ok) {
+      toast.error(dbRes.error);
+      return;
+    }
+
     const res = signOrRejectBastInStore(doc.id, "rejected", {
       actorEmail: "admin@group-a.local",
       actorName: "Alex Pratama",
       isAdminWitness: true,
       reason: rejectReason,
     });
-    if (!res.ok) {
+    if (!dbRes.persisted && !res.ok) {
       toast.error(res.error);
       return;
+    }
+    if (dbRes.persisted) {
+      router.refresh();
     }
     toast.success(`Rejected ${doc.bastNumber}`, {
       description: "Assets & consumables rolled back atomically.",
@@ -178,15 +183,28 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
     setRejectReason("");
   }
 
-  function handleVoid() {
+  async function handleVoid() {
+    const dbRes = await transitionBastFromUiAction({
+      bastIdOrNumber: doc.id,
+      decision: "void",
+      reason: "Voided by IT Admin from Handover Note Detail.",
+    });
+    if (!dbRes.ok) {
+      toast.error(dbRes.error);
+      return;
+    }
+
     const res = voidBastInStore(doc.id, {
       actorEmail: "admin@group-a.local",
       actorName: "Alex Pratama",
       reason: "Voided by IT Admin from Handover Note Detail.",
     });
-    if (!res.ok) {
+    if (!dbRes.persisted && !res.ok) {
       toast.error(res.error);
       return;
+    }
+    if (dbRes.persisted) {
+      router.refresh();
     }
     toast.success(`Voided ${doc.bastNumber}`, {
       description: "Linked asset custody & consumable stock rolled back.",

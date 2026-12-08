@@ -48,6 +48,7 @@ import {
   issueUnifiedBastInStore,
   useBastDocuments,
 } from "@/modules/bast/bast-store";
+import { issueBastFromUiAction } from "@/modules/bast/ui-actions";
 import {
   BAST_DOC_TYPE_META,
   type BastDocTypeCode,
@@ -245,15 +246,43 @@ export function BastNewWizard() {
     setPendingConsumableQty(1);
   }
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!selectedIamUser) {
       toast.error("Select a valid recipient employee.");
       return;
     }
+    if (selectedAssetIds.length === 0 && consumableCart.length === 0) {
+      toast.error("Select at least one asset or consumable item.");
+      return;
+    }
     const deptName =
       entityDepartments.find((d) => d.code === departmentCode)?.name ??
       departmentCode;
+
+    const dbRes = await issueBastFromUiAction({
+      entityCode,
+      docType,
+      departmentCode,
+      receivedByEmail: selectedIamUser.email,
+      receivedByName: selectedIamUser.fullName,
+      notes,
+      assetIdentifiers: selectedAssetIds,
+      consumableSelections: consumableCart.map((c) => {
+        const found = consumables.find((item) => item.id === c.consumableId);
+        return {
+          skuOrId: found?.sku ?? c.consumableId,
+          qty: c.qty,
+        };
+      }),
+      inPersonSignature: signInPersonNow ? signatureData : null,
+      notifyByEmail: !signInPersonNow,
+    });
+
+    if (!dbRes.ok) {
+      toast.error("Cannot issue handover note", { description: dbRes.error });
+      return;
+    }
 
     const result = issueUnifiedBastInStore(
       {
@@ -280,25 +309,42 @@ export function BastNewWizard() {
       consumables,
     );
 
-    if (!result.ok) {
+    if (!dbRes.persisted && !result.ok) {
       toast.error("Cannot issue handover note", { description: result.error });
       return;
     }
 
-    if (sourceTicket) {
+    if (sourceTicket && result.ok) {
       linkBastToTicketInStore(
         sourceTicket.id,
-        result.doc.id,
-        result.doc.bastNumber,
+        dbRes.persisted ? dbRes.bastId : result.doc.id,
+        dbRes.persisted ? dbRes.bastNumber : result.doc.bastNumber,
       );
     }
 
-    toast.success(`Issued ${result.doc.bastNumber}`, {
+    const issuedNumber = dbRes.persisted
+      ? dbRes.bastNumber
+      : result.ok
+        ? result.doc.bastNumber
+        : previewBastNumber;
+    const targetBastId = dbRes.persisted
+      ? dbRes.bastId
+      : result.ok
+        ? result.doc.id
+        : "";
+
+    toast.success(`Issued ${issuedNumber}`, {
       description: signInPersonNow
         ? "Signed in-person and custody/stock updated atomically."
-        : "Queued in Employee Portal for digital signature.",
+        : dbRes.persisted
+          ? "Saved to PostgreSQL and notification queued in Mailpit."
+          : "Queued in Employee Portal for digital signature.",
     });
-    router.push(tenantHref(`/bast/${result.doc.id}`));
+
+    if (dbRes.persisted) {
+      router.refresh();
+    }
+    router.push(tenantHref(`/bast/${targetBastId}`));
   }
 
   return (
