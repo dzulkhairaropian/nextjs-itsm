@@ -5,13 +5,17 @@ import { InfoIcon } from "lucide-react";
 import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getCurrentActor } from "@/core/auth/session";
 import { getTenantEntity } from "@/lib/design-system";
-import { getDemoSession } from "@/modules/iam/demo-session";
+import { BastDbHydrator } from "@/modules/bast/components/bast-db-hydrator";
+import { loadWorkspaceBastsForCurrentActor } from "@/modules/bast/queries";
+import { ItamDbHydrator } from "@/modules/itam/components/itam-db-hydrator";
+import { loadWorkspaceAssetsForCurrentActor } from "@/modules/itam/queries";
 
 export const metadata: Metadata = {
-  title: "Company Fleet Operations | ITSM & ITAM Platform",
+  title: "Company Operations Command Center | ITSM & ITAM Platform",
   description:
-    "Company-scoped Admin Console overview for hardware deployment, lifecycle, and service operations.",
+    "Unified company-scoped dashboard across IT Assets, Consumables, Components, Licenses, Handover Notes, and Service Desk.",
 };
 
 async function CompanyDashboardSection({
@@ -19,15 +23,21 @@ async function CompanyDashboardSection({
 }: {
   params: Promise<{ companyCode: string }>;
 }) {
-  const [{ companyCode }, session] = await Promise.all([
+  const [{ companyCode }, actor] = await Promise.all([
     params,
-    getDemoSession(),
+    getCurrentActor(),
+  ]);
+  const [dbAssets, dbBasts] = await Promise.all([
+    loadWorkspaceAssetsForCurrentActor(companyCode),
+    loadWorkspaceBastsForCurrentActor(companyCode),
   ]);
   const entity = getTenantEntity(companyCode);
-  const userEmail = session?.email ?? "admin@group-a.local";
+  const userEmail = actor?.email ?? "admin@group-a.local";
 
   return (
     <>
+      <ItamDbHydrator assets={dbAssets} />
+      <BastDbHydrator basts={dbBasts} />
       <Alert>
         <InfoIcon />
         <AlertTitle>

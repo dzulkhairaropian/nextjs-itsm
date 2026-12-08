@@ -6,6 +6,10 @@ import { GroupDashboardView } from "@/components/dashboard/group-dashboard-view"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentActor } from "@/core/auth/session";
+import { BastDbHydrator } from "@/modules/bast/components/bast-db-hydrator";
+import { loadWorkspaceBastsForCurrentActor } from "@/modules/bast/queries";
+import { ItamDbHydrator } from "@/modules/itam/components/itam-db-hydrator";
+import { loadWorkspaceAssetsForCurrentActor } from "@/modules/itam/queries";
 
 export const metadata: Metadata = {
   title: "Group Operations | ITSM & ITAM Platform",
@@ -14,11 +18,17 @@ export const metadata: Metadata = {
 };
 
 async function GroupDashboardSection() {
-  const actor = await getCurrentActor();
+  const [actor, dbAssets, dbBasts] = await Promise.all([
+    getCurrentActor(),
+    loadWorkspaceAssetsForCurrentActor("GRPA"),
+    loadWorkspaceBastsForCurrentActor("GRPA"),
+  ]);
   const userEmail = actor?.email ?? "admin@group-a.local";
 
   return (
     <>
+      <ItamDbHydrator assets={dbAssets} />
+      <BastDbHydrator basts={dbBasts} />
       <Alert>
         <InfoIcon />
         <AlertTitle>Group A Consolidated Workspace (/g/dashboard)</AlertTitle>

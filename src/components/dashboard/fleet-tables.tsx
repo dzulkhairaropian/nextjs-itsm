@@ -6,11 +6,13 @@ import {
   ArrowUpRightIcon,
   FileCheck2Icon,
   FlameIcon,
+  KeyRoundIcon,
   MinusIcon,
+  PackageIcon,
   PenToolIcon,
 } from "lucide-react";
 
-import { useTenantHref } from "@/components/tenant-context";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,83 +33,100 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AssetStatusBadge } from "@/modules/itam/components/asset-badges";
-import { ASSET_STATUS_MAP } from "@/modules/itam/mock-assets";
-import { RECENT_CHECKOUTS } from "./fleet-mock-data";
+import { getComponentRemainingQty } from "@/modules/components/mock-components";
+import {
+  getAllocatedSeatsCount,
+  getLicenseExpirationState,
+} from "@/modules/licenses/mock-licenses";
+import {
+  type DashboardScopeCode,
+  useLiveDashboardMetrics,
+} from "./use-live-dashboard-metrics";
 
-const PENDING_BAST_QUEUE = [
-  {
-    code: "BAST/DB/HO/2612/0001",
-    company: "DB",
-    recipient: "Dina Kusuma",
-    summary: "1 Notebook, 2 Consumables",
-    status: "Pending Signature",
-  },
-  {
-    code: "BAST/DB/RET/2612/0002",
-    company: "DB",
-    recipient: "IT Storage Room A",
-    summary: "1 ThinkPad X1 Return",
-    status: "Pending Signature",
-  },
-  {
-    code: "BAST/ABC/HO/2612/0004",
-    company: "ABC",
-    recipient: "Nadia Permata",
-    summary: "2 Monitors, 1 Dock",
-    status: "Signed",
-  },
-  {
-    code: "BAST/DEF/CON/2612/0003",
-    company: "DEF",
-    recipient: "Rizky Darmawan",
-    summary: "5 Wireless Mice, 3 Hubs",
-    status: "Signed",
-  },
-] as const;
+function TicketPriorityCell({ code, label }: { code: string; label: string }) {
+  if (code === "P1_CRIT") {
+    return (
+      <Badge
+        variant="outline"
+        className="border-(--status-rose-border) bg-(--status-rose-bg) text-(--status-rose-fg)"
+      >
+        <FlameIcon data-icon="inline-start" />
+        {label}
+      </Badge>
+    );
+  }
+  if (code === "P2_HIGH") {
+    return (
+      <Badge
+        variant="outline"
+        className="border-(--status-amber-border) bg-(--status-amber-bg) text-(--status-amber-fg)"
+      >
+        <MinusIcon data-icon="inline-start" />
+        {label}
+      </Badge>
+    );
+  }
+  return (
+    <Badge
+      variant="outline"
+      className="border-(--status-sky-border) bg-(--status-sky-bg) text-(--status-sky-fg)"
+    >
+      <MinusIcon data-icon="inline-start" />
+      {label}
+    </Badge>
+  );
+}
 
-const OPEN_TICKET_QUEUE = [
-  {
-    code: "TKT/DB/2612/0001",
-    subject: "Onboarding Kit (FAT Dept)",
-    priority: "Medium",
-    sla: "4h 20m left",
-  },
-  {
-    code: "TKT/ABC/2612/0014",
-    subject: "Core Switch Port Flapping",
-    priority: "Critical",
-    sla: "42m left",
-  },
-  {
-    code: "TKT/DB/2612/0004",
-    subject: "Display flickering on Vivobook Pro 14",
-    priority: "High",
-    sla: "Paused (Vendor)",
-  },
-  {
-    code: "TKT/DEF/2612/0009",
-    subject: "Warehouse Printer Jamming",
-    priority: "Medium",
-    sla: "3h 10m left",
-  },
-] as const;
-
-export function WorkspaceOperationsQueueCard() {
-  const [tab, setTab] = useState<"bast" | "tickets" | "checkouts">("bast");
+/**
+ * Live unified operational action queue pulling real-time tickets, handover
+ * notes, low stock/renewals, and recent asset custody movements.
+ */
+export function WorkspaceOperationsQueueCard({
+  scopeCode,
+}: {
+  scopeCode?: DashboardScopeCode;
+}) {
+  const [tab, setTab] = useState<"tickets" | "bast" | "stock" | "assets">(
+    "tickets",
+  );
+  const tenant = useTenantScope();
   const tenantHref = useTenantHref();
+  const resolvedScope =
+    scopeCode ??
+    ((tenant.isGroupMode ? "GRPA" : tenant.companyCode ?? "DB") as DashboardScopeCode);
+  const metrics = useLiveDashboardMetrics(resolvedScope);
+
+  const ticketRows = (
+    metrics.openTickets.length > 0 ? metrics.openTickets : metrics.ticketsWithSla
+  ).slice(0, 5);
+  const bastRows = [...metrics.pendingBasts, ...metrics.signedBasts].slice(0, 5);
+  const stockRenewalCount =
+    metrics.lowStockConsumables.length +
+    metrics.lowStockComponents.length +
+    metrics.expiringLicenses.length;
 
   return (
     <Card className="min-w-0 lg:col-span-7">
       <CardHeader>
-        <CardTitle>Action Queue</CardTitle>
+        <CardTitle>Live Action Queue</CardTitle>
         <CardDescription>
-          Handover notes awaiting confirmation, active SLA tickets, and recent
-          checkouts
+          Real-time service desk tickets, pending handovers, stock alerts, and
+          custody updates
         </CardDescription>
         <CardAction>
           <Button variant="outline" size="sm" asChild>
-            <Link href={tenantHref("/assets")}>
-              Browse Assets
+            <Link
+              href={tenantHref(
+                tab === "tickets"
+                  ? "/tickets"
+                  : tab === "bast"
+                    ? "/bast"
+                    : tab === "stock"
+                      ? "/consumables/low-stock"
+                      : "/assets",
+              )}
+            >
+              View Module
               <ArrowUpRightIcon data-icon="inline-end" />
             </Link>
           </Button>
@@ -117,21 +136,79 @@ export function WorkspaceOperationsQueueCard() {
         <Tabs
           value={tab}
           onValueChange={(next) =>
-            setTab(next as "bast" | "tickets" | "checkouts")
+            setTab(next as "tickets" | "bast" | "stock" | "assets")
           }
           className="flex flex-col gap-4"
         >
-          <TabsList className="flex flex-wrap">
-            <TabsTrigger value="bast">
-              Handover Notes ({PENDING_BAST_QUEUE.length})
-            </TabsTrigger>
+          <TabsList className="flex h-auto flex-wrap justify-start gap-1">
             <TabsTrigger value="tickets">
-              Service Tickets ({OPEN_TICKET_QUEUE.length})
+              Service Tickets ({metrics.openTickets.length})
             </TabsTrigger>
-            <TabsTrigger value="checkouts">
-              Recent Checkouts ({RECENT_CHECKOUTS.length})
+            <TabsTrigger value="bast">
+              Handover Notes ({metrics.pendingBasts.length} pending)
+            </TabsTrigger>
+            <TabsTrigger value="stock">
+              Stock &amp; Renewals ({stockRenewalCount})
+            </TabsTrigger>
+            <TabsTrigger value="assets">
+              Recent Assets ({metrics.recentAssets.length})
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="tickets">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="text-xs font-medium">Ticket</TableHead>
+                  <TableHead className="text-xs font-medium">Subject</TableHead>
+                  <TableHead className="text-xs font-medium">Priority</TableHead>
+                  <TableHead className="text-xs font-medium">SLA</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {ticketRows.length > 0 ? (
+                  ticketRows.map(({ ticket, sla }) => (
+                    <TableRow key={ticket.id}>
+                      <TableCell className="font-mono text-[13px] font-medium tabular-nums">
+                        <Link
+                          href={tenantHref(`/tickets/${ticket.id}`)}
+                          className="text-primary hover:underline"
+                        >
+                          {ticket.ticketCode}
+                        </Link>
+                      </TableCell>
+                      <TableCell className="max-w-xs truncate text-[13px]">
+                        {ticket.subject}
+                      </TableCell>
+                      <TableCell>
+                        <TicketPriorityCell
+                          code={ticket.priority.code}
+                          label={ticket.priority.name}
+                        />
+                      </TableCell>
+                      <TableCell className="font-mono text-xs tabular-nums text-muted-foreground">
+                        {sla.slaState}
+                        {!ticket.status.isResolved &&
+                        !ticket.status.isPaused &&
+                        sla.ttrRemainingMinutes > 0
+                          ? ` · ${Math.floor(sla.ttrRemainingMinutes / 60)}h ${sla.ttrRemainingMinutes % 60}m`
+                          : ""}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell
+                      colSpan={4}
+                      className="h-20 text-center text-xs text-muted-foreground"
+                    >
+                      No open tickets in this scope.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </TabsContent>
 
           <TabsContent value="bast">
             <Table>
@@ -146,121 +223,195 @@ export function WorkspaceOperationsQueueCard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {PENDING_BAST_QUEUE.map((row) => (
-                  <TableRow key={row.code}>
-                    <TableCell className="font-mono text-[13px] font-medium tabular-nums">
-                      {row.code}
-                    </TableCell>
-                    <TableCell className="text-[13px]">
-                      {row.recipient}
-                    </TableCell>
-                    <TableCell className="text-[13px] text-muted-foreground">
-                      {row.summary}
-                    </TableCell>
-                    <TableCell>
-                      {row.status === "Signed" ? (
-                        <Badge
-                          variant="outline"
-                          className="border-(--status-emerald-border) bg-(--status-emerald-bg) text-(--status-emerald-fg)"
+                {bastRows.length > 0 ? (
+                  bastRows.map((row) => (
+                    <TableRow key={row.id}>
+                      <TableCell className="font-mono text-[13px] font-medium tabular-nums">
+                        <Link
+                          href={tenantHref(`/bast/${row.id}`)}
+                          className="text-primary hover:underline"
                         >
-                          <FileCheck2Icon data-icon="inline-start" />
-                          Signed
-                        </Badge>
-                      ) : (
-                        <Badge
-                          variant="outline"
-                          className="border-(--status-amber-border) bg-(--status-amber-bg) text-(--status-amber-fg)"
-                        >
-                          <PenToolIcon data-icon="inline-start" />
-                          Pending
-                        </Badge>
-                      )}
+                          {row.bastNumber}
+                        </Link>
+                      </TableCell>
+                      <TableCell className="text-[13px]">
+                        {row.receivedByName}
+                      </TableCell>
+                      <TableCell className="text-[13px] text-muted-foreground">
+                        {row.items.length} item{row.items.length > 1 ? "s" : ""} (
+                        {row.items[0]?.name ?? row.docType})
+                      </TableCell>
+                      <TableCell>
+                        {row.status.isSigned ? (
+                          <Badge
+                            variant="outline"
+                            className="border-(--status-emerald-border) bg-(--status-emerald-bg) text-(--status-emerald-fg)"
+                          >
+                            <FileCheck2Icon data-icon="inline-start" />
+                            Signed
+                          </Badge>
+                        ) : (
+                          <Badge
+                            variant="outline"
+                            className="border-(--status-amber-border) bg-(--status-amber-bg) text-(--status-amber-fg)"
+                          >
+                            <PenToolIcon data-icon="inline-start" />
+                            {row.status.label}
+                          </Badge>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell
+                      colSpan={4}
+                      className="h-20 text-center text-xs text-muted-foreground"
+                    >
+                      No handover notes recorded yet.
                     </TableCell>
                   </TableRow>
-                ))}
+                )}
               </TableBody>
             </Table>
           </TabsContent>
 
-          <TabsContent value="tickets">
+          <TabsContent value="stock">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-xs font-medium">Ticket</TableHead>
-                  <TableHead className="text-xs font-medium">Subject</TableHead>
-                  <TableHead className="text-xs font-medium">Priority</TableHead>
-                  <TableHead className="text-xs font-medium">SLA</TableHead>
+                  <TableHead className="text-xs font-medium">Type</TableHead>
+                  <TableHead className="text-xs font-medium">Item</TableHead>
+                  <TableHead className="text-xs font-medium">Entity</TableHead>
+                  <TableHead className="text-xs font-medium">
+                    Condition
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {OPEN_TICKET_QUEUE.map((row) => (
-                  <TableRow key={row.code}>
-                    <TableCell className="font-mono text-[13px] font-medium tabular-nums">
-                      {row.code}
-                    </TableCell>
-                    <TableCell className="text-[13px]">{row.subject}</TableCell>
+                {metrics.lowStockConsumables.slice(0, 3).map((c) => (
+                  <TableRow key={`con-${c.id}`}>
                     <TableCell>
-                      {row.priority === "Critical" ? (
-                        <Badge
-                          variant="outline"
-                          className="border-(--status-rose-border) bg-(--status-rose-bg) text-(--status-rose-fg)"
-                        >
-                          <FlameIcon data-icon="inline-start" />
-                          Critical
-                        </Badge>
-                      ) : row.priority === "High" ? (
-                        <Badge
-                          variant="outline"
-                          className="border-(--status-amber-border) bg-(--status-amber-bg) text-(--status-amber-fg)"
-                        >
-                          <MinusIcon data-icon="inline-start" />
-                          High
-                        </Badge>
-                      ) : (
-                        <Badge
-                          variant="outline"
-                          className="border-(--status-sky-border) bg-(--status-sky-bg) text-(--status-sky-fg)"
-                        >
-                          <MinusIcon data-icon="inline-start" />
-                          Medium
-                        </Badge>
-                      )}
+                      <Badge variant="outline" className="gap-1">
+                        <PackageIcon className="size-3" />
+                        Consumable
+                      </Badge>
                     </TableCell>
-                    <TableCell className="font-mono text-xs tabular-nums text-muted-foreground">
-                      {row.sla}
+                    <TableCell className="text-[13px] font-medium">
+                      <Link
+                        href={tenantHref(`/consumables/${c.id}`)}
+                        className="text-primary hover:underline"
+                      >
+                        {c.name}
+                      </Link>
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {c.entityCode}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-(--status-amber-fg) tabular-nums">
+                      {c.qtyAvailable} / min {c.minAmt} {c.unit}
                     </TableCell>
                   </TableRow>
                 ))}
+                {metrics.lowStockComponents.slice(0, 2).map((cmp) => (
+                  <TableRow key={`cmp-${cmp.id}`}>
+                    <TableCell>
+                      <Badge variant="outline">Component</Badge>
+                    </TableCell>
+                    <TableCell className="text-[13px] font-medium">
+                      <Link
+                        href={tenantHref(`/components/${cmp.id}`)}
+                        className="text-primary hover:underline"
+                      >
+                        {cmp.name}
+                      </Link>
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {cmp.entityCode}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-(--status-amber-fg) tabular-nums">
+                      {getComponentRemainingQty(cmp)} spare / min {cmp.minAmt}
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {metrics.expiringLicenses.slice(0, 3).map((lic) => (
+                  <TableRow key={`lic-${lic.id}`}>
+                    <TableCell>
+                      <Badge variant="outline" className="gap-1">
+                        <KeyRoundIcon className="size-3" />
+                        License
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-[13px] font-medium">
+                      <Link
+                        href={tenantHref(`/licenses/${lic.id}`)}
+                        className="text-primary hover:underline"
+                      >
+                        {lic.name}
+                      </Link>
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {lic.entityCode}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-(--status-rose-fg) tabular-nums">
+                      {getLicenseExpirationState(lic.expirationDate)} ·{" "}
+                      {getAllocatedSeatsCount(lic)}/{lic.totalSeats} seats
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {stockRenewalCount === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={4}
+                      className="h-20 text-center text-xs text-muted-foreground"
+                    >
+                      All consumable stocks, spare parts, and licenses are
+                      healthy.
+                    </TableCell>
+                  </TableRow>
+                ) : null}
               </TableBody>
             </Table>
           </TabsContent>
 
-          <TabsContent value="checkouts">
+          <TabsContent value="assets">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead className="text-xs font-medium">Asset</TableHead>
                   <TableHead className="text-xs font-medium">Model</TableHead>
                   <TableHead className="text-xs font-medium">Status</TableHead>
-                  <TableHead className="text-xs font-medium">User</TableHead>
-                  <TableHead className="text-xs font-medium">Date</TableHead>
+                  <TableHead className="text-xs font-medium">
+                    Holder / Previous
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {RECENT_CHECKOUTS.map((row) => (
-                  <TableRow key={row.assetTag}>
+                {metrics.recentAssets.map(({ asset, prevHolder }) => (
+                  <TableRow key={asset.id}>
                     <TableCell className="font-mono text-[13px] font-medium tabular-nums">
-                      {row.assetTag}
+                      <Link
+                        href={tenantHref(`/assets/${asset.id}`)}
+                        className="text-primary hover:underline"
+                      >
+                        {asset.assetTag}
+                      </Link>
                     </TableCell>
                     <TableCell className="text-[13px] text-muted-foreground">
-                      {row.brand} {row.model}
+                      {asset.brand} {asset.productName}
                     </TableCell>
                     <TableCell>
-                      <AssetStatusBadge status={ASSET_STATUS_MAP.DEPLOYED} />
+                      <AssetStatusBadge status={asset.status} />
                     </TableCell>
-                    <TableCell className="text-[13px]">{row.user}</TableCell>
-                    <TableCell className="font-mono text-xs tabular-nums text-muted-foreground">
-                      {row.date}
+                    <TableCell className="text-[13px]">
+                      <div className="flex flex-col">
+                        <span>{asset.assignedUser ?? asset.locationName}</span>
+                        {prevHolder ? (
+                          <span className="text-[11px] text-primary">
+                            Prev: {prevHolder.name}
+                          </span>
+                        ) : null}
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}

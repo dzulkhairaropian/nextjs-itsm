@@ -42,8 +42,6 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ACTIVITY_HUB_DATA,
-  DEPARTMENT_ALLOCATION_DATA,
-  type FleetMetricSummary,
   INFLOW_USAGE_DATA,
   type TimeWindowKey,
 } from "./fleet-mock-data";
@@ -242,10 +240,19 @@ export function WorkspaceThroughputCard() {
   );
 }
 
+export interface AssetHealthSummaryInput {
+  deployed: number;
+  ready: number;
+  service: number;
+  attention: number;
+  allocationPercent: number;
+  departmentBreakdown: Array<{ department: string; units: number }>;
+}
+
 export function AssetHealthOverviewCard({
   summary,
 }: {
-  summary: FleetMetricSummary;
+  summary: AssetHealthSummaryInput;
 }) {
   const statusSlices = [
     {
@@ -269,20 +276,18 @@ export function AssetHealthOverviewCard({
     {
       status: "attention",
       label: "Broken & Retired",
-      count: summary.broken + summary.retired,
+      count: summary.attention,
       fill: "var(--color-attention)",
     },
   ];
 
-  const maxDept = Math.max(
-    ...DEPARTMENT_ALLOCATION_DATA.map((d) => d.units),
-    1,
-  );
+  const topDepts = summary.departmentBreakdown.slice(0, 4);
+  const maxDept = Math.max(...topDepts.map((d) => d.units), 1);
 
   return (
     <Card className="min-w-0 lg:col-span-5">
       <CardHeader>
-        <CardTitle>Asset Readiness & Cost Centers</CardTitle>
+        <CardTitle>Asset Readiness &amp; Cost Centers</CardTitle>
         <CardDescription>
           Live allocation health across top departments
         </CardDescription>
@@ -345,24 +350,32 @@ export function AssetHealthOverviewCard({
         <Separator />
 
         <div className="flex flex-col gap-2.5">
-          {DEPARTMENT_ALLOCATION_DATA.slice(0, 4).map((dept) => (
-            <div key={dept.department} className="flex flex-col gap-1">
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="truncate text-muted-foreground">
-                  {dept.department}
-                </span>
-                <span className="font-mono font-medium tabular-nums text-foreground">
-                  {dept.units}
-                </span>
+          {topDepts.length > 0 ? (
+            topDepts.map((dept) => (
+              <div key={dept.department} className="flex flex-col gap-1">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="truncate text-muted-foreground">
+                    {dept.department}
+                  </span>
+                  <span className="font-mono font-medium tabular-nums text-foreground">
+                    {dept.units}
+                  </span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full bg-chart-1"
+                    style={{
+                      width: `${Math.round((dept.units / maxDept) * 100)}%`,
+                    }}
+                  />
+                </div>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full rounded-full bg-chart-1"
-                  style={{ width: `${Math.round((dept.units / maxDept) * 100)}%` }}
-                />
-              </div>
-            </div>
-          ))}
+            ))
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              No department allocations recorded in this scope.
+            </p>
+          )}
         </div>
       </CardContent>
     </Card>
