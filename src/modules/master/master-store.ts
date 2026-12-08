@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import {
+  deriveCategoryCode,
   INITIAL_MASTER_DATASET,
   type MasterDataset,
 } from "./mock-master";
@@ -32,7 +33,12 @@ function readFromStorage(): MasterDataset {
         parsed.assetDefinitions ?? INITIAL_MASTER_DATASET.assetDefinitions,
       productModels:
         parsed.productModels ?? INITIAL_MASTER_DATASET.productModels,
-      categories: parsed.categories ?? INITIAL_MASTER_DATASET.categories,
+      categories: (
+        parsed.categories ?? INITIAL_MASTER_DATASET.categories
+      ).map((cat) => ({
+        ...cat,
+        code: cat.code || deriveCategoryCode(cat.name),
+      })),
       brands: parsed.brands ?? INITIAL_MASTER_DATASET.brands,
       vendors: parsed.vendors ?? INITIAL_MASTER_DATASET.vendors,
       statusLabels: parsed.statusLabels ?? INITIAL_MASTER_DATASET.statusLabels,

@@ -53,6 +53,8 @@ async function resolveBetterAuthContext(scopeCode?: string) {
 const createFromUiSchema = z.object({
   entityCode: z.string().trim().min(1),
   productCode: z.string().trim().min(1),
+  modelId: z.string().trim().optional(),
+  productName: z.string().trim().optional(),
   departmentCode: z.string().trim().optional(),
   locationName: z.string().trim().optional(),
   statusCode: z.string().trim().default("RTD"),
@@ -103,11 +105,28 @@ export async function createAssetsFromUiAction(
       assertAllowedEntity(ctx.actor, entityRow.id);
       assertPermission(ctx.actor.ability, "assets:write", entityRow.code);
 
-      let [modelRow] = await tx
-        .select()
-        .from(assetModels)
-        .where(eq(assetModels.productCode, parsed.productCode.toUpperCase()))
-        .limit(1);
+      let [modelRow] =
+        parsed.modelId && UUID_REGEX.test(parsed.modelId)
+          ? await tx
+              .select()
+              .from(assetModels)
+              .where(eq(assetModels.id, parsed.modelId))
+              .limit(1)
+          : [];
+      if (!modelRow && parsed.productName) {
+        [modelRow] = await tx
+          .select()
+          .from(assetModels)
+          .where(ilike(assetModels.name, parsed.productName))
+          .limit(1);
+      }
+      if (!modelRow) {
+        [modelRow] = await tx
+          .select()
+          .from(assetModels)
+          .where(eq(assetModels.productCode, parsed.productCode.toUpperCase()))
+          .limit(1);
+      }
       if (!modelRow) {
         [modelRow] = await tx.select().from(assetModels).limit(1);
       }

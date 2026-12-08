@@ -8,7 +8,10 @@ import { type ActorContext, withDbContext } from "@/core/scope";
 import { isGroupScopeCode } from "@/lib/design-system";
 import type { StatusTone } from "@/modules/itam/mock-assets";
 import { users } from "@/modules/iam/schema";
-import type { MasterDataset } from "@/modules/master/mock-master";
+import {
+  deriveCategoryCode,
+  type MasterDataset,
+} from "@/modules/master/mock-master";
 import {
   assetDefinitions,
   assetModels,
@@ -240,6 +243,7 @@ export async function loadMasterDatasetForCurrentActor(
         })),
         categories: categoryRows.map((c) => ({
           id: c.id,
+          code: c.code || deriveCategoryCode(c.name),
           name: c.name,
           categoryType:
             c.categoryType === "consumable" ||

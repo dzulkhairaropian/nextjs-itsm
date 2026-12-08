@@ -70,65 +70,14 @@ import {
 } from "@/modules/itam/asset-store";
 import { createAssetsFromUiAction } from "@/modules/itam/ui-actions";
 import { useTenantHref, useTenantScope } from "@/components/tenant-context";
+import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
 import {
   ASSET_STATUS_MAP,
   type AssetRecord,
   type AssetStatusDef,
 } from "@/modules/itam/mock-assets";
+import { useMasterDataset } from "@/modules/master/master-store";
 import { AssetCreatePreviewSidebar } from "./asset-create-preview-sidebar";
-
-const ENTITY_OPTIONS = [
-  { code: "DB", name: "PT Daya Buana (DB)" },
-  { code: "ABC", name: "PT ABC (ABC)" },
-  { code: "DEF", name: "PT DEF (DEF)" },
-];
-
-const PRODUCT_OPTIONS = [
-  {
-    code: "NB",
-    name: "Lenovo ThinkPad L14 Gen 4",
-    brand: "Lenovo",
-    category: "Notebook",
-    defaultCost: "18500000",
-  },
-  {
-    code: "PC",
-    name: "Dell OptiPlex 7010 SFF",
-    brand: "Dell",
-    category: "Desktop",
-    defaultCost: "14200000",
-  },
-  {
-    code: "MON",
-    name: "Dell P2422H 24-inch IPS",
-    brand: "Dell",
-    category: "Monitor",
-    defaultCost: "3250000",
-  },
-  {
-    code: "PR",
-    name: "Epson DotMatrix LX-300+II",
-    brand: "Epson",
-    category: "Printer",
-    defaultCost: "3450000",
-  },
-];
-
-const DEPT_OPTIONS = [
-  { code: "FAT", name: "Finance, Accounting & Tax (FAT)" },
-  { code: "IT", name: "Information Technology (IT)" },
-  { code: "TS", name: "Technical Support (TS)" },
-  { code: "SCL", name: "Supply Chain & Logistics (SCL)" },
-  { code: "SLS", name: "Sales (SLS)" },
-];
-
-const LOCATION_OPTIONS = [
-  "Jakarta HQ - Floor 4",
-  "Jakarta HQ - Floor 2",
-  "IT Storage Room A",
-  "PT ABC - Floor 7",
-  "Surabaya Plant - Server Desk",
-];
 
 const OS_OPTIONS = [
   "Windows 11 Pro 24H2",
@@ -138,19 +87,17 @@ const OS_OPTIONS = [
   "Embedded Firmware",
 ];
 
-const VENDOR_OPTIONS = [
-  "PT Bhinneka Mentari Dimensi",
-  "PT Ingram Micro Indonesia",
-  "PT Astra Graphia",
-  "Direct OEM Procurement",
-];
+const DEFAULT_COST_BY_CODE: Record<string, string> = {
+  NB: "18500000",
+  PC: "14200000",
+  MON: "3250000",
+  PRN: "3450000",
+  PR: "3450000",
+  SVR: "42000000",
+  NET: "12500000",
+};
 
-const DEPRECIATION_OPTIONS = [
-  "Straight-Line 4 Years (IT Notebook)",
-  "Straight-Line 5 Years (Desktop / Server)",
-  "Straight-Line 3 Years (Peripherals)",
-  "Non-Depreciable",
-];
+const GENERIC_MODEL_SENTINEL = "__generic_category_model__";
 
 export function AssetCreateForm({
   mode = "create",
@@ -164,18 +111,57 @@ export function AssetCreateForm({
   const tenantHref = useTenantHref();
   const searchParams = useSearchParams();
   const existingAssets = useAssets();
+  const masterData = useMasterDataset();
   const cloneId = mode === "create" ? searchParams.get("clone") : null;
   const clonedAsset = cloneId
     ? existingAssets.find((a) => a.id === cloneId) ?? null
     : null;
   const seedAsset = editAsset ?? clonedAsset;
 
+  const entityOptions = useMemo(() => {
+    const companies = masterData.entities.filter(
+      (e) => e.entityKind !== "group" && e.isActive,
+    );
+    return companies.length > 0 ? companies : masterData.entities;
+  }, [masterData.entities]);
+
+  const assetCategories = useMemo(() => {
+    const filtered = masterData.categories.filter(
+      (c) => c.categoryType === "asset",
+    );
+    return filtered.length > 0 ? filtered : masterData.categories;
+  }, [masterData.categories]);
+
+  const initialCategoryName =
+    seedAsset?.category ??
+    (seedAsset?.productCode
+      ? assetCategories.find(
+          (c) => c.code.toUpperCase() === seedAsset.productCode.toUpperCase(),
+        )?.name
+      : undefined) ??
+    assetCategories[0]?.name ??
+    "Notebook";
+
   const [intakeMode, setIntakeMode] = useState<"single" | "bulk">("single");
   const [entityCode, setEntityCode] = useState<string>(
     seedAsset?.entityCode ?? tenant.companyCode ?? "DB",
   );
+  const [categoryName, setCategoryName] = useState<string>(initialCategoryName);
+  const [selectedModelId, setSelectedModelId] = useState<string>(() => {
+    if (seedAsset) {
+      const match = masterData.productModels.find(
+        (m) =>
+          m.name.toLowerCase() === seedAsset.productName.toLowerCase() ||
+          m.productCode.toUpperCase() === seedAsset.productCode.toUpperCase(),
+      );
+      if (match) return match.id;
+    }
+    return masterData.productModels[0]?.id ?? GENERIC_MODEL_SENTINEL;
+  });
   const [productCode, setProductCode] = useState<string>(
-    seedAsset?.productCode ?? "NB",
+    seedAsset?.productCode ??
+      assetCategories.find((c) => c.name === initialCategoryName)?.code ??
+      "NB",
   );
   const [statusCode, setStatusCode] = useState<AssetStatusDef["code"]>(
     editAsset
@@ -213,7 +199,9 @@ export function AssetCreateForm({
   const [osName, setOsName] = useState(
     seedAsset?.specs.os ?? "Windows 11 Pro 24H2",
   );
-  const [vendorName, setVendorName] = useState(VENDOR_OPTIONS[0]);
+  const [vendorName, setVendorName] = useState(
+    masterData.vendors[0]?.name ?? "PT Bhinneka Mentari Dimensi",
+  );
   const [windowsKey, setWindowsKey] = useState("");
   const [officeKey, setOfficeKey] = useState("");
   const [showWinKey, setShowWinKey] = useState(false);
@@ -230,14 +218,121 @@ export function AssetCreateForm({
   const [purchaseCost, setPurchaseCost] = useState(
     seedAsset ? String(seedAsset.purchaseCostIdr) : "18500000",
   );
-  const [depreciationProfile, setDepreciationProfile] = useState(
-    DEPRECIATION_OPTIONS[0],
-  );
+  const [depreciationProfile, setDepreciationProfile] = useState(() => {
+    const first = masterData.depreciationRules[0];
+    return first ? `${first.name} (${first.months} mo)` : "Non-Depreciable";
+  });
   const [warrantyExpiry, setWarrantyExpiry] = useState(
     editAsset?.warrantyUntil ?? "2029-12-07",
   );
 
   const [previewQrUrl, setPreviewQrUrl] = useState("");
+
+  const activeCategory = useMemo(
+    () =>
+      assetCategories.find(
+        (c) => c.name.toLowerCase() === categoryName.toLowerCase(),
+      ) ?? assetCategories[0],
+    [assetCategories, categoryName],
+  );
+  const effectiveCategoryName = activeCategory?.name ?? categoryName;
+
+  const modelsForCategory = useMemo(() => {
+    const catCode = activeCategory?.code.toUpperCase();
+    return masterData.productModels.filter(
+      (m) =>
+        m.category.toLowerCase() === effectiveCategoryName.toLowerCase() ||
+        (catCode && m.productCode.toUpperCase() === catCode),
+    );
+  }, [activeCategory?.code, effectiveCategoryName, masterData.productModels]);
+
+  const selectedModelRecord = useMemo(
+    () =>
+      modelsForCategory.find((m) => m.id === selectedModelId) ??
+      modelsForCategory[0] ??
+      null,
+    [modelsForCategory, selectedModelId],
+  );
+
+  const effectiveModelSelectValue =
+    selectedModelRecord?.id ?? GENERIC_MODEL_SENTINEL;
+  const effectiveProductCode = (
+    selectedModelRecord?.productCode ??
+    activeCategory?.code ??
+    productCode
+  ).toUpperCase();
+
+  const resolvedProduct = useMemo(
+    () =>
+      selectedModelRecord
+        ? {
+            id: selectedModelRecord.id,
+            code: selectedModelRecord.productCode,
+            name: selectedModelRecord.name,
+            brand: selectedModelRecord.brand,
+            category: selectedModelRecord.category,
+          }
+        : {
+            id: undefined as string | undefined,
+            code: effectiveProductCode,
+            name: `${effectiveCategoryName} (Standard)`,
+            brand: masterData.brands[0]?.name ?? "Generic",
+            category: effectiveCategoryName,
+          },
+    [
+      effectiveCategoryName,
+      effectiveProductCode,
+      masterData.brands,
+      selectedModelRecord,
+    ],
+  );
+
+  const deptOptions = useMemo(() => {
+    const scoped = masterData.departments.filter(
+      (d) => d.entityCode === entityCode,
+    );
+    return scoped.length > 0 ? scoped : masterData.departments;
+  }, [entityCode, masterData.departments]);
+
+  const effectiveDeptCode = useMemo(() => {
+    if (deptOptions.some((d) => d.code === deptCode)) return deptCode;
+    return deptOptions[0]?.code ?? "IT";
+  }, [deptCode, deptOptions]);
+
+  const locationOptions = useMemo(() => {
+    const scopedNames = Array.from(
+      new Set(
+        masterData.locations
+          .filter(
+            (l) =>
+              l.isRecursive ||
+              l.entityCode === entityCode ||
+              l.entityCode === "GRPA",
+          )
+          .map((l) => l.name),
+      ),
+    );
+    if (scopedNames.length === 0) return [locationName];
+    return scopedNames.includes(locationName)
+      ? scopedNames
+      : [locationName, ...scopedNames];
+  }, [entityCode, locationName, masterData.locations]);
+
+  const vendorOptions = useMemo(() => {
+    const names = Array.from(new Set(masterData.vendors.map((v) => v.name)));
+    if (names.length === 0) return [vendorName];
+    return names.includes(vendorName) ? names : [vendorName, ...names];
+  }, [masterData.vendors, vendorName]);
+
+  const depreciationOptions = useMemo(() => {
+    const names = [
+      ...masterData.depreciationRules.map((r) => `${r.name} (${r.months} mo)`),
+      "Non-Depreciable",
+    ];
+    return names.includes(depreciationProfile)
+      ? names
+      : [depreciationProfile, ...names];
+  }, [depreciationProfile, masterData.depreciationRules]);
 
   const safeQty =
     mode === "edit" || intakeMode === "single"
@@ -247,43 +342,81 @@ export function AssetCreateForm({
   const baseSeq = getNextTagSequence(
     existingAssets,
     entityCode,
-    productCode,
+    effectiveProductCode,
     dateStamp,
   );
   const devBaseSeq = getNextDeviceSequence(
     existingAssets,
     entityCode,
-    productCode,
-    deptCode,
+    effectiveProductCode,
+    effectiveDeptCode,
   );
 
-  const selectedProduct =
-    PRODUCT_OPTIONS.find((p) => p.code === productCode) ?? PRODUCT_OPTIONS[0];
   const selectedStatus = ASSET_STATUS_MAP[statusCode] ?? ASSET_STATUS_MAP.RTD;
-
-  const locationOptions = useMemo(
-    () =>
-      LOCATION_OPTIONS.includes(locationName)
-        ? LOCATION_OPTIONS
-        : [locationName, ...LOCATION_OPTIONS],
-    [locationName],
-  );
 
   const osOptions = useMemo(
     () => (OS_OPTIONS.includes(osName) ? OS_OPTIONS : [osName, ...OS_OPTIONS]),
     [osName],
   );
 
+  function handleEntityChange(nextEntity: string) {
+    setEntityCode(nextEntity);
+    const nextDepts = masterData.departments.filter(
+      (d) => d.entityCode === nextEntity,
+    );
+    if (nextDepts.length > 0 && !nextDepts.some((d) => d.code === deptCode)) {
+      setDeptCode(nextDepts[0].code);
+    }
+  }
+
+  function handleCategoryChange(nextCategoryName: string) {
+    setCategoryName(nextCategoryName);
+    const catObj = assetCategories.find((c) => c.name === nextCategoryName);
+    const catCode = catObj?.code.toUpperCase() ?? "NB";
+    const matchingModels = masterData.productModels.filter(
+      (m) =>
+        m.category.toLowerCase() === nextCategoryName.toLowerCase() ||
+        m.productCode.toUpperCase() === catCode,
+    );
+    if (matchingModels.length > 0) {
+      const firstModel = matchingModels[0];
+      setSelectedModelId(firstModel.id);
+      setProductCode(firstModel.productCode.toUpperCase());
+      if (mode === "create" && DEFAULT_COST_BY_CODE[firstModel.productCode]) {
+        setPurchaseCost(DEFAULT_COST_BY_CODE[firstModel.productCode]);
+      }
+    } else {
+      setSelectedModelId(GENERIC_MODEL_SENTINEL);
+      setProductCode(catCode);
+      if (mode === "create" && DEFAULT_COST_BY_CODE[catCode]) {
+        setPurchaseCost(DEFAULT_COST_BY_CODE[catCode]);
+      }
+    }
+  }
+
+  function handleModelChange(nextModelId: string) {
+    setSelectedModelId(nextModelId);
+    const model = masterData.productModels.find((m) => m.id === nextModelId);
+    if (model) {
+      const nextCode = model.productCode.toUpperCase();
+      setProductCode(nextCode);
+      setCategoryName(model.category);
+      if (mode === "create" && DEFAULT_COST_BY_CODE[nextCode]) {
+        setPurchaseCost(DEFAULT_COST_BY_CODE[nextCode]);
+      }
+    }
+  }
+
   const previews = useMemo(() => {
     const startSeq = String(baseSeq).padStart(3, "0");
     const endSeq = String(baseSeq + safeQty - 1).padStart(3, "0");
-    const firstTag = `${entityCode}/${productCode}/${dateStamp}/${startSeq}`;
-    const lastTag = `${entityCode}/${productCode}/${dateStamp}/${endSeq}`;
+    const firstTag = `${entityCode}/${effectiveProductCode}/${dateStamp}/${startSeq}`;
+    const lastTag = `${entityCode}/${effectiveProductCode}/${dateStamp}/${endSeq}`;
 
     const devStart = String(devBaseSeq).padStart(3, "0");
     const devEnd = String(devBaseSeq + safeQty - 1).padStart(3, "0");
-    const firstDevice = `${entityCode}${productCode}${deptCode}-${devStart}`;
-    const lastDevice = `${entityCode}${productCode}${deptCode}-${devEnd}`;
+    const firstDevice = `${entityCode}${effectiveProductCode}${effectiveDeptCode}-${devStart}`;
+    const lastDevice = `${entityCode}${effectiveProductCode}${effectiveDeptCode}-${devEnd}`;
 
     return {
       tagRange: safeQty === 1 ? firstTag : `${firstTag} to ${lastTag}`,
@@ -297,13 +430,13 @@ export function AssetCreateForm({
   }, [
     baseSeq,
     dateStamp,
-    deptCode,
     devBaseSeq,
+    effectiveDeptCode,
+    effectiveProductCode,
     entityCode,
     manualDevice,
     manualTag,
     overrideManual,
-    productCode,
     safeQty,
   ]);
 
@@ -355,24 +488,31 @@ export function AssetCreateForm({
     }
 
     const entityObj =
-      ENTITY_OPTIONS.find((e) => e.code === entityCode) ?? ENTITY_OPTIONS[0];
+      entityOptions.find((e) => e.code === entityCode) ?? entityOptions[0];
     const deptObj =
-      DEPT_OPTIONS.find((d) => d.code === deptCode) ?? DEPT_OPTIONS[0];
-    const cleanDeptName = deptObj.name.replace(/\s*\([^)]*\)\s*$/, "");
+      deptOptions.find((d) => d.code === effectiveDeptCode) ?? deptOptions[0];
+    const cleanEntityName = (entityObj?.name ?? entityCode).replace(
+      /\s*\([^)]*\)\s*$/,
+      "",
+    );
+    const cleanDeptName = (deptObj?.name ?? effectiveDeptCode).replace(
+      /\s*\([^)]*\)\s*$/,
+      "",
+    );
 
     if (mode === "edit" && editAsset) {
       updateAssetInStore(editAsset.id, {
         entityCode: entityCode as AssetRecord["entityCode"],
-        entityName: entityObj.name.replace(/\s*\([^)]*\)\s*$/, ""),
-        productCode,
-        productName: selectedProduct.name,
-        brand: selectedProduct.brand,
-        category: selectedProduct.category as AssetRecord["category"],
+        entityName: cleanEntityName,
+        productCode: effectiveProductCode,
+        productName: resolvedProduct.name,
+        brand: resolvedProduct.brand,
+        category: resolvedProduct.category as AssetRecord["category"],
         statusCode,
         serialNumber: serialNumber.trim() || editAsset.serialNumber,
         assetTag: previews.firstTag,
         deviceName: previews.firstDevice,
-        departmentCode: deptCode,
+        departmentCode: effectiveDeptCode,
         departmentName: cleanDeptName,
         locationName,
         notes: notes.trim() ? notes.trim() : null,
@@ -405,8 +545,8 @@ export function AssetCreateForm({
       (_, idx) => {
         const tagSeq = String(baseSeq + idx).padStart(3, "0");
         const devSeq = String(devBaseSeq + idx).padStart(3, "0");
-        const generatedTag = `${entityCode}/${productCode}/${dateStamp}/${tagSeq}`;
-        const generatedDevice = `${entityCode}${productCode}${deptCode}-${devSeq}`;
+        const generatedTag = `${entityCode}/${effectiveProductCode}/${dateStamp}/${tagSeq}`;
+        const generatedDevice = `${entityCode}${effectiveProductCode}${effectiveDeptCode}-${devSeq}`;
         const finalTag =
           safeQty === 1 && overrideManual && manualTag.trim()
             ? manualTag.trim()
@@ -428,12 +568,12 @@ export function AssetCreateForm({
           deviceName: finalDevice,
           serialNumber: finalSerial,
           entityCode: entityCode as AssetRecord["entityCode"],
-          entityName: entityObj.name.replace(/\s*\([^)]*\)\s*$/, ""),
-          productCode,
-          productName: selectedProduct.name,
-          category: selectedProduct.category as AssetRecord["category"],
-          brand: selectedProduct.brand,
-          departmentCode: deptCode,
+          entityName: cleanEntityName,
+          productCode: effectiveProductCode,
+          productName: resolvedProduct.name,
+          category: resolvedProduct.category as AssetRecord["category"],
+          brand: resolvedProduct.brand,
+          departmentCode: effectiveDeptCode,
           departmentName: cleanDeptName,
           locationName,
           assignedUser: null,
@@ -466,7 +606,7 @@ export function AssetCreateForm({
                   : "Asset registered",
               actor: "Admin Demo",
               timestamp,
-              detail: `Registered ${finalTag} (${selectedProduct.name}) at ${locationName} via ${vendorName}.`,
+              detail: `Registered ${finalTag} (${resolvedProduct.name}) at ${locationName} via ${vendorName}.`,
             },
           ],
         };
@@ -475,8 +615,10 @@ export function AssetCreateForm({
 
     const dbRes = await createAssetsFromUiAction({
       entityCode,
-      productCode,
-      departmentCode: deptCode,
+      productCode: effectiveProductCode,
+      modelId: resolvedProduct.id,
+      productName: resolvedProduct.name,
+      departmentCode: effectiveDeptCode,
       locationName,
       statusCode: effectiveStatusCode,
       purchaseDate,
@@ -655,42 +797,16 @@ export function AssetCreateForm({
                     <FieldLabel htmlFor="create-entity">
                       Company Entity
                     </FieldLabel>
-                    <Select value={entityCode} onValueChange={setEntityCode}>
+                    <Select
+                      value={entityCode}
+                      onValueChange={handleEntityChange}
+                    >
                       <SelectTrigger id="create-entity">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
-                          {ENTITY_OPTIONS.map((opt) => (
-                            <SelectItem key={opt.code} value={opt.code}>
-                              {opt.name}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                  </Field>
-
-                  <Field>
-                    <FieldLabel htmlFor="create-product">
-                      Product Model
-                    </FieldLabel>
-                    <Select
-                      value={productCode}
-                      onValueChange={(val) => {
-                        setProductCode(val);
-                        const found = PRODUCT_OPTIONS.find(
-                          (p) => p.code === val,
-                        );
-                        if (found) setPurchaseCost(found.defaultCost);
-                      }}
-                    >
-                      <SelectTrigger id="create-product">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          {PRODUCT_OPTIONS.map((opt) => (
+                          {entityOptions.map((opt) => (
                             <SelectItem key={opt.code} value={opt.code}>
                               {opt.name} ({opt.code})
                             </SelectItem>
@@ -699,9 +815,7 @@ export function AssetCreateForm({
                       </SelectContent>
                     </Select>
                   </Field>
-                </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
                   <Field>
                     <FieldLabel htmlFor="create-status">
                       Initial Status
@@ -735,27 +849,93 @@ export function AssetCreateForm({
                       </SelectContent>
                     </Select>
                   </Field>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field>
+                    <div className="flex items-center justify-between gap-2">
+                      <FieldLabel htmlFor="create-category">
+                        Asset Category
+                      </FieldLabel>
+                      <CodeTagBadge code={activeCategory?.code ?? effectiveProductCode} />
+                    </div>
+                    <Select
+                      value={effectiveCategoryName}
+                      onValueChange={handleCategoryChange}
+                    >
+                      <SelectTrigger id="create-category">
+                        <SelectValue placeholder="Select category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          {assetCategories.map((cat) => (
+                            <SelectItem key={cat.id} value={cat.name}>
+                              [{cat.code}] {cat.name}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                    <FieldDescription>
+                      Modular category code drives automatic Asset Tag &amp; Device prefix.
+                    </FieldDescription>
+                  </Field>
 
                   <Field>
+                    <FieldLabel htmlFor="create-product">
+                      Product Model
+                    </FieldLabel>
+                    <Select
+                      value={effectiveModelSelectValue}
+                      onValueChange={handleModelChange}
+                    >
+                      <SelectTrigger id="create-product">
+                        <SelectValue placeholder="Select product model" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          {modelsForCategory.length > 0 ? (
+                            modelsForCategory.map((opt) => (
+                              <SelectItem key={opt.id} value={opt.id}>
+                                {opt.name} · {opt.brand} ({opt.productCode})
+                              </SelectItem>
+                            ))
+                          ) : (
+                            <SelectItem value={GENERIC_MODEL_SENTINEL}>
+                              {effectiveCategoryName} (Standard · {effectiveProductCode})
+                            </SelectItem>
+                          )}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                    <FieldDescription>
+                      Filtered from Master Data → Catalog for [{activeCategory?.code ?? effectiveProductCode}] {effectiveCategoryName}.
+                    </FieldDescription>
+                  </Field>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field>
                     <FieldLabel htmlFor="create-dept">Department</FieldLabel>
-                    <Select value={deptCode} onValueChange={setDeptCode}>
+                    <Select
+                      value={effectiveDeptCode}
+                      onValueChange={setDeptCode}
+                    >
                       <SelectTrigger id="create-dept">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
-                          {DEPT_OPTIONS.map((opt) => (
+                          {deptOptions.map((opt) => (
                             <SelectItem key={opt.code} value={opt.code}>
-                              {opt.name}
+                              {opt.name} ({opt.code})
                             </SelectItem>
                           ))}
                         </SelectGroup>
                       </SelectContent>
                     </Select>
                   </Field>
-                </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
                   <Field>
                     <FieldLabel htmlFor="create-location">
                       Physical Location
@@ -778,57 +958,57 @@ export function AssetCreateForm({
                       </SelectContent>
                     </Select>
                   </Field>
-
-                  {intakeMode === "bulk" ? (
-                    <Field>
-                      <FieldLabel htmlFor="create-qty">
-                        Batch Quantity (Units)
-                      </FieldLabel>
-                      <Input
-                        id="create-qty"
-                        type="number"
-                        min={2}
-                        max={50}
-                        value={quantity}
-                        onChange={(e) => setQuantity(Number(e.target.value))}
-                        className="font-mono tabular-nums"
-                      />
-                      <FieldDescription>
-                        Allocates 2 to 50 sequential asset tags atomically.
-                      </FieldDescription>
-                    </Field>
-                  ) : (
-                    <Field>
-                      <FieldLabel htmlFor="create-serial">
-                        Serial Number (S/N)
-                      </FieldLabel>
-                      <InputGroup>
-                        <InputGroupInput
-                          id="create-serial"
-                          value={serialNumber}
-                          onChange={(e) => setSerialNumber(e.target.value)}
-                          placeholder="e.g. PF4K9X21 or dummy_sn_..."
-                          className="font-mono"
-                        />
-                        <InputGroupAddon align="inline-end">
-                          <InputGroupButton
-                            type="button"
-                            size="xs"
-                            variant="secondary"
-                            onClick={handleRandomizeSerial}
-                            aria-label="Randomize dummy serial number"
-                          >
-                            <ShuffleIcon />
-                            Randomize
-                          </InputGroupButton>
-                        </InputGroupAddon>
-                      </InputGroup>
-                      <FieldDescription>
-                        Generate a placeholder <code className="font-mono">dummy_sn_...</code> if hardware label is unreadable.
-                      </FieldDescription>
-                    </Field>
-                  )}
                 </div>
+
+                {intakeMode === "bulk" ? (
+                  <Field>
+                    <FieldLabel htmlFor="create-qty">
+                      Batch Quantity (Units)
+                    </FieldLabel>
+                    <Input
+                      id="create-qty"
+                      type="number"
+                      min={2}
+                      max={50}
+                      value={quantity}
+                      onChange={(e) => setQuantity(Number(e.target.value))}
+                      className="font-mono tabular-nums"
+                    />
+                    <FieldDescription>
+                      Allocates 2 to 50 sequential asset tags atomically.
+                    </FieldDescription>
+                  </Field>
+                ) : (
+                  <Field>
+                    <FieldLabel htmlFor="create-serial">
+                      Serial Number (S/N)
+                    </FieldLabel>
+                    <InputGroup>
+                      <InputGroupInput
+                        id="create-serial"
+                        value={serialNumber}
+                        onChange={(e) => setSerialNumber(e.target.value)}
+                        placeholder="e.g. PF4K9X21 or dummy_sn_..."
+                        className="font-mono"
+                      />
+                      <InputGroupAddon align="inline-end">
+                        <InputGroupButton
+                          type="button"
+                          size="xs"
+                          variant="secondary"
+                          onClick={handleRandomizeSerial}
+                          aria-label="Randomize dummy serial number"
+                        >
+                          <ShuffleIcon />
+                          Randomize
+                        </InputGroupButton>
+                      </InputGroupAddon>
+                    </InputGroup>
+                    <FieldDescription>
+                      Generate a placeholder <code className="font-mono">dummy_sn_...</code> if hardware label is unreadable.
+                    </FieldDescription>
+                  </Field>
+                )}
 
                 <Separator />
 
@@ -1076,7 +1256,7 @@ export function AssetCreateForm({
                       </SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
-                          {VENDOR_OPTIONS.map((v) => (
+                          {vendorOptions.map((v) => (
                             <SelectItem key={v} value={v}>
                               {v}
                             </SelectItem>
@@ -1099,7 +1279,7 @@ export function AssetCreateForm({
                       </SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
-                          {DEPRECIATION_OPTIONS.map((profile) => (
+                          {depreciationOptions.map((profile) => (
                             <SelectItem key={profile} value={profile}>
                               {profile}
                             </SelectItem>
@@ -1161,9 +1341,9 @@ export function AssetCreateForm({
         <AssetCreatePreviewSidebar
           mode={mode}
           editAsset={editAsset}
-          productName={selectedProduct.name}
-          productBrand={selectedProduct.brand}
-          productCategory={selectedProduct.category}
+          productName={resolvedProduct.name}
+          productBrand={resolvedProduct.brand}
+          productCategory={resolvedProduct.category}
           selectedStatus={selectedStatus}
           firstTag={previews.firstTag}
           firstDevice={previews.firstDevice}
@@ -1171,7 +1351,7 @@ export function AssetCreateForm({
           previewQrUrl={previewQrUrl}
           safeQty={safeQty}
           entityCode={entityCode}
-          deptCode={deptCode}
+          deptCode={effectiveDeptCode}
           locationName={locationName}
           totalValueIdr={parsedCost * safeQty}
           onSave={handleSave}

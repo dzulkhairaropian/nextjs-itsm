@@ -8,6 +8,7 @@ import { MOCK_ASSETS } from "../modules/itam/mock-assets";
 import { MOCK_SERVICE_TICKETS } from "../modules/itsm/mock-tickets";
 import { MOCK_KB_ARTICLES } from "../modules/kb/mock-kb";
 import { MOCK_LICENSES } from "../modules/licenses/mock-licenses";
+import { deriveCategoryCode } from "../modules/master/mock-master";
 import { MOCK_STOCK_COUNTS } from "../modules/stock-counts/mock-stock-counts";
 import { createCliAdminDb } from "./cli-client";
 import {
@@ -632,6 +633,7 @@ async function seed() {
     const categoryRows = categoryEntries.map((c) => ({
       id: seedUuid(`cat:${c.type}:${c.name}`),
       entityId: entityIdByCode.get("GRPA")!,
+      code: deriveCategoryCode(c.name),
       name: c.name,
       categoryType: c.type,
       isRecursive: true,

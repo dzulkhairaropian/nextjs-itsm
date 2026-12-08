@@ -50,6 +50,7 @@ export const categories = pgTable("categories", {
     .notNull()
     .references(() => entities.id, { onDelete: "cascade" }),
   isRecursive: boolean("is_recursive").notNull().default(true),
+  code: varchar("code", { length: 20 }).notNull().default("GEN"),
   name: varchar("name", { length: 150 }).notNull(),
   categoryType: varchar("category_type", { length: 40 }).notNull(),
   eulaText: text("eula_text"),

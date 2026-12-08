@@ -63,11 +63,49 @@ export type MasterProductModelRecord = {
 
 export type MasterCategoryRecord = {
   id: string;
+  code: string;
   name: string;
   categoryType: "asset" | "consumable" | "component" | "license" | "ticket";
   requireAcceptance: boolean;
   checkinEmail: boolean;
 };
+
+const KNOWN_CATEGORY_CODES: Record<string, string> = {
+  notebook: "NB",
+  desktop: "PC",
+  monitor: "MON",
+  printer: "PRN",
+  keyboard: "KEY",
+  server: "SVR",
+  networking: "NET",
+  peripherals: "PER",
+  "memory (ram)": "RAM",
+  "storage (ssd/nvme)": "SSD",
+  "productivity suite": "PRD",
+  "security & endpoint": "SEC",
+};
+
+/**
+ * Derive a short uppercase category prefix from a category name.
+ */
+export function deriveCategoryCode(name: string): string {
+  const normalized = name.trim().toLowerCase();
+  if (!normalized) return "GEN";
+  if (KNOWN_CATEGORY_CODES[normalized]) {
+    return KNOWN_CATEGORY_CODES[normalized];
+  }
+  const cleaned = name.replace(/[^A-Za-z0-9\s]/g, " ").trim();
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  if (words.length >= 2) {
+    return words
+      .slice(0, 4)
+      .map((w) => w[0])
+      .join("")
+      .toUpperCase();
+  }
+  const single = (words[0] ?? "GEN").replace(/[^A-Za-z0-9]/g, "");
+  return (single.slice(0, 3) || "GEN").toUpperCase();
+}
 
 export type MasterBrandRecord = {
   id: string;
@@ -434,14 +472,15 @@ export const INITIAL_MASTER_DATASET: MasterDataset = {
     },
   ],
   categories: [
-    { id: "cat-1", name: "Notebook", categoryType: "asset", requireAcceptance: true, checkinEmail: true },
-    { id: "cat-2", name: "Desktop", categoryType: "asset", requireAcceptance: true, checkinEmail: false },
-    { id: "cat-3", name: "Monitor", categoryType: "asset", requireAcceptance: false, checkinEmail: false },
-    { id: "cat-4", name: "Peripherals", categoryType: "consumable", requireAcceptance: false, checkinEmail: false },
-    { id: "cat-5", name: "Memory (RAM)", categoryType: "component", requireAcceptance: false, checkinEmail: false },
-    { id: "cat-6", name: "Storage (SSD/NVMe)", categoryType: "component", requireAcceptance: false, checkinEmail: false },
-    { id: "cat-7", name: "Productivity Suite", categoryType: "license", requireAcceptance: true, checkinEmail: false },
-    { id: "cat-8", name: "Security & Endpoint", categoryType: "license", requireAcceptance: false, checkinEmail: false },
+    { id: "cat-1", code: "NB", name: "Notebook", categoryType: "asset", requireAcceptance: true, checkinEmail: true },
+    { id: "cat-2", code: "PC", name: "Desktop", categoryType: "asset", requireAcceptance: true, checkinEmail: false },
+    { id: "cat-3", code: "MON", name: "Monitor", categoryType: "asset", requireAcceptance: false, checkinEmail: false },
+    { id: "cat-9", code: "PRN", name: "Printer", categoryType: "asset", requireAcceptance: false, checkinEmail: false },
+    { id: "cat-4", code: "PER", name: "Peripherals", categoryType: "consumable", requireAcceptance: false, checkinEmail: false },
+    { id: "cat-5", code: "RAM", name: "Memory (RAM)", categoryType: "component", requireAcceptance: false, checkinEmail: false },
+    { id: "cat-6", code: "SSD", name: "Storage (SSD/NVMe)", categoryType: "component", requireAcceptance: false, checkinEmail: false },
+    { id: "cat-7", code: "PRD", name: "Productivity Suite", categoryType: "license", requireAcceptance: true, checkinEmail: false },
+    { id: "cat-8", code: "SEC", name: "Security & Endpoint", categoryType: "license", requireAcceptance: false, checkinEmail: false },
   ],
   brands: [
     { id: "mfg-1", name: "Lenovo", supportUrl: "https://support.lenovo.com", supportEmail: "support-id@lenovo.com" },
@@ -450,6 +489,7 @@ export const INITIAL_MASTER_DATASET: MasterDataset = {
     { id: "mfg-4", name: "ASUS", supportUrl: "https://www.asus.com/id/support", supportEmail: "service@asus.co.id" },
     { id: "mfg-5", name: "Logitech", supportUrl: "https://support.logi.com", supportEmail: "b2b-id@logitech.com" },
     { id: "mfg-6", name: "Microsoft", supportUrl: "https://admin.microsoft.com", supportEmail: "csp-support@microsoft.com" },
+    { id: "mfg-7", name: "Epson", supportUrl: "https://www.epson.co.id/support", supportEmail: "support@epson.co.id" },
   ],
   vendors: [
     {

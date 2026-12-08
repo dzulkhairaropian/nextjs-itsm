@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { ItamDbHydrator } from "@/modules/itam/components/itam-db-hydrator";
 import { loadWorkspaceAssetsForCurrentActor } from "@/modules/itam/queries";
+import { MasterDbHydrator } from "@/modules/master/components/master-db-hydrator";
+import { loadMasterDatasetForCurrentActor } from "@/modules/master/queries";
 
 async function AssetsDbLoader({
   params,
@@ -10,11 +12,15 @@ async function AssetsDbLoader({
   children: React.ReactNode;
 }) {
   const { companyCode } = await params;
-  const dbAssets = await loadWorkspaceAssetsForCurrentActor(companyCode);
+  const [dbAssets, masterDataset] = await Promise.all([
+    loadWorkspaceAssetsForCurrentActor(companyCode),
+    loadMasterDatasetForCurrentActor(companyCode),
+  ]);
 
   return (
     <>
       <ItamDbHydrator assets={dbAssets} />
+      <MasterDbHydrator dataset={masterDataset} />
       {children}
     </>
   );
