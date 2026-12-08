@@ -1,17 +1,7 @@
 "use client";
 
-import {
-  AlertTriangleIcon,
-  ArrowDownRightIcon,
-  ArrowLeftRightIcon,
-  ArrowUpRightIcon,
-  CheckCircle2Icon,
-  ClipboardCheckIcon,
-  XCircleIcon,
-} from "lucide-react";
-
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { ToneBadge } from "@/components/ds/tone-badge";
+import type { StatusTone } from "@/lib/design-system";
 import {
   type ConsumableMovementType,
   getStockHealth,
@@ -19,18 +9,21 @@ import {
   type StockHealth,
 } from "@/modules/consumables/mock-consumables";
 
-const HEALTH_CLASS_MAP: Record<StockHealth, string> = {
-  healthy:
-    "border-(--status-emerald-border) bg-(--status-emerald-bg) text-(--status-emerald-fg)",
-  low: "border-(--status-amber-border) bg-(--status-amber-bg) text-(--status-amber-fg)",
-  out: "border-(--status-rose-border) bg-(--status-rose-bg) text-(--status-rose-fg)",
+const HEALTH_ICON_MAP: Record<StockHealth, string> = {
+  healthy: "check-circle-2",
+  low: "alert-triangle",
+  out: "x-circle",
 };
 
-function HealthPrefixIcon({ health }: { health: StockHealth }) {
-  if (health === "healthy") return <CheckCircle2Icon data-icon="inline-start" />;
-  if (health === "low") return <AlertTriangleIcon data-icon="inline-start" />;
-  return <XCircleIcon data-icon="inline-start" />;
-}
+const MOVEMENT_BADGE_META: Record<
+  ConsumableMovementType,
+  { tone: StatusTone; icon: string }
+> = {
+  Restock: { tone: "emerald", icon: "arrow-up" },
+  "Issue / BAST": { tone: "sky", icon: "arrow-down" },
+  Adjustment: { tone: "stone", icon: "check-circle-2" },
+  Transfer: { tone: "purple", icon: "arrow-left-right" },
+};
 
 export function ConsumableHealthBadge({
   qtyAvailable,
@@ -40,49 +33,17 @@ export function ConsumableHealthBadge({
   minAmt: number;
 }) {
   const health = getStockHealth(qtyAvailable, minAmt);
+  const meta = STOCK_HEALTH_META[health];
   return (
-    <Badge
-      variant="outline"
-      className={cn("gap-1.5", HEALTH_CLASS_MAP[health])}
-    >
-      <HealthPrefixIcon health={health} />
-      {STOCK_HEALTH_META[health].label}
-    </Badge>
+    <ToneBadge
+      label={meta.label}
+      tone={meta.tone}
+      icon={HEALTH_ICON_MAP[health]}
+    />
   );
-}
-
-const MOVEMENT_CLASS_MAP: Record<ConsumableMovementType, string> = {
-  Restock:
-    "border-(--status-emerald-border) bg-(--status-emerald-bg) text-(--status-emerald-fg)",
-  "Issue / BAST":
-    "border-(--status-sky-border) bg-(--status-sky-bg) text-(--status-sky-fg)",
-  Adjustment:
-    "border-(--status-stone-border) bg-(--status-stone-bg) text-(--status-stone-fg)",
-  Transfer:
-    "border-(--status-purple-border) bg-(--status-purple-bg) text-(--status-purple-fg)",
-};
-
-function MovementPrefixIcon({ type }: { type: ConsumableMovementType }) {
-  switch (type) {
-    case "Restock":
-      return <ArrowUpRightIcon data-icon="inline-start" />;
-    case "Issue / BAST":
-      return <ArrowDownRightIcon data-icon="inline-start" />;
-    case "Adjustment":
-      return <ClipboardCheckIcon data-icon="inline-start" />;
-    case "Transfer":
-      return <ArrowLeftRightIcon data-icon="inline-start" />;
-  }
 }
 
 export function MovementTypeBadge({ type }: { type: ConsumableMovementType }) {
-  return (
-    <Badge
-      variant="outline"
-      className={cn("gap-1.5", MOVEMENT_CLASS_MAP[type])}
-    >
-      <MovementPrefixIcon type={type} />
-      {type}
-    </Badge>
-  );
+  const meta = MOVEMENT_BADGE_META[type];
+  return <ToneBadge label={type} tone={meta.tone} icon={meta.icon} />;
 }

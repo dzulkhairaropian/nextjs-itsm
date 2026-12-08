@@ -1,11 +1,10 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangleIcon,
   CheckCircle2Icon,
-  DownloadIcon,
   PackagePlusIcon,
   ShoppingCartIcon,
   WalletIcon,
@@ -43,20 +42,25 @@ import {
   getStockHealth,
   getSuggestedReorderQty,
 } from "@/modules/consumables/mock-consumables";
+import { CodeChip } from "@/components/ds/code-chip";
+import { ExportMenuButton } from "@/components/ds/export-menu-button";
+import { KpiMetricCard } from "@/components/ds/module-section-header";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import {
   downloadFormulaSafeCsv,
+  downloadFormulaSafeXlsx,
   getTodayIsoDate,
 } from "@/modules/itam/asset-store";
-import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
-import { ItamKpiCard } from "@/modules/itam/components/itam-section-header";
 import { formatIdr } from "@/modules/itam/mock-assets";
 import { ConsumableHealthBadge } from "./consumable-badges";
 import { RestockConsumableDialog } from "./consumable-dialogs";
 import { ConsumableSectionHeader } from "./consumable-section-header";
 
 export function ConsumablesLowStockView() {
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
   const items = useConsumables();
-  const [entityFilter, setEntityFilter] = useState("all");
+  const [entityFilter, setEntityFilter] = useState(tenant.companyCode ?? "all");
   const [restockTarget, setRestockTarget] = useState<{
     item: ConsumableRecord;
     suggestedQty: number;
@@ -133,6 +137,44 @@ export function ConsumablesLowStockView() {
     toast.success(`Exported ${alertRows.length} reorder item(s)`);
   }
 
+  async function handleExportPurchaseRequestXlsx() {
+    await downloadFormulaSafeXlsx(
+      `consumables-reorder-request-${getTodayIsoDate()}.xlsx`,
+      {
+        sheetName: "Reorder Queue",
+        columns: [
+          { header: "Priority" },
+          { header: "SKU", isTextCode: true },
+          { header: "Item Code", isTextCode: true },
+          { header: "Item Name" },
+          { header: "Entity Code", isTextCode: true },
+          { header: "Entity" },
+          { header: "Location" },
+          { header: "On Hand", numFmt: "#,##0" },
+          { header: "Min Threshold", numFmt: "#,##0" },
+          { header: "Suggested Reorder Qty", numFmt: "#,##0" },
+          { header: "Unit" },
+          { header: "Est. Cost (IDR)", numFmt: "#,##0" },
+        ],
+        rows: alertRows.map((r) => [
+          r.health === "out" ? "CRITICAL (Out of Stock)" : "LOW STOCK",
+          r.item.sku,
+          r.item.itemCode,
+          r.item.name,
+          r.item.entityCode,
+          r.item.entityName,
+          r.item.locationName,
+          r.item.qtyAvailable,
+          r.item.minAmt,
+          r.suggestedQty,
+          r.item.unit,
+          r.estimatedCostIdr,
+        ]),
+      },
+    );
+    toast.success(`Exported ${alertRows.length} reorder item(s) to XLSX`);
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <ConsumableSectionHeader
@@ -140,36 +182,37 @@ export function ConsumablesLowStockView() {
         title="Low-Stock & Reorder Queue"
         description="Consumable SKUs at or below minimum warehouse thresholds with suggested replenishment quantities and CapEx/OpEx budget."
         actions={
-          <Button variant="outline" onClick={handleExportPurchaseRequest}>
-            <DownloadIcon data-icon="inline-start" />
-            Export Purchase Request
-          </Button>
+          <ExportMenuButton
+            label="Export Purchase Request"
+            onExportCsv={handleExportPurchaseRequest}
+            onExportXlsx={handleExportPurchaseRequestXlsx}
+          />
         }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <ItamKpiCard
+        <KpiMetricCard
           tone="blush"
           label="Out of Stock (Critical)"
           value={summary.outCount}
           hint="Zero units available for BAST"
           icon={<XCircleIcon className="size-4 text-(--status-rose-fg)" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="peach"
           label="Below Minimum Threshold"
           value={summary.lowCount}
           hint="qty_available <= min_amt"
           icon={<AlertTriangleIcon className="size-4 text-(--status-amber-fg)" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="lavender"
           label="Suggested Order Units"
           value={summary.totalOrderUnits}
           hint="Restores 2x safety stock buffer"
           icon={<ShoppingCartIcon className="size-4 text-primary" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="mint"
           label="Estimated Restock Cost"
           value={formatIdr(summary.totalBudgetIdr)}
@@ -224,12 +267,12 @@ export function ConsumablesLowStockView() {
                       <div className="flex flex-col gap-0.5">
                         <div className="flex items-center gap-2">
                           <Link
-                            href={`/consumables/${row.item.id}`}
+                            href={tenantHref(`/consumables/${row.item.id}`)}
                             className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
                           >
                             {row.item.sku}
                           </Link>
-                          <CodeTagBadge
+                          <CodeChip
                             code={row.item.itemCode}
                             copyable={false}
                           />

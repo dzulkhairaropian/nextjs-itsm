@@ -19,6 +19,7 @@ import { toast } from "sonner";
 
 import { BrandMarkIcon } from "@/components/brand-mark";
 import { useBranding } from "@/components/branding-provider";
+import { useTenantHref } from "@/components/tenant-context";
 import { Badge } from "@/components/ui/badge";
 import {
   Breadcrumb,
@@ -71,6 +72,7 @@ function emptySubscribe() {
 
 export function AppearanceSettingsView() {
   const { branding, updateBranding, resetBranding } = useBranding();
+  const tenantHref = useTenantHref();
   const { theme, setTheme, resolvedTheme } = useTheme();
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -127,7 +129,7 @@ export function AppearanceSettingsView() {
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/dashboard">Dashboard</Link>
+                <Link href={tenantHref("/dashboard")}>Dashboard</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -152,7 +154,7 @@ export function AppearanceSettingsView() {
           </div>
 
           <Button variant="outline" size="sm" asChild>
-            <Link href="/dashboard">
+            <Link href={tenantHref("/dashboard")}>
               <ArrowLeftIcon data-icon="inline-start" />
               Back to Dashboard
             </Link>

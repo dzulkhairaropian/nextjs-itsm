@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  AlertTriangleIcon,
-  CheckCircle2Icon,
-  CpuIcon,
-} from "lucide-react";
-
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { ToneBadge } from "@/components/ds/tone-badge";
 import {
   COMPONENT_HEALTH_META,
   type ComponentRecord,
@@ -15,29 +8,20 @@ import {
   getComponentHealth,
 } from "@/modules/components/mock-components";
 
-const HEALTH_CLASS_MAP: Record<ComponentStockHealth, string> = {
-  available:
-    "border-(--status-emerald-border) bg-(--status-emerald-bg) text-(--status-emerald-fg)",
-  low: "border-(--status-amber-border) bg-(--status-amber-bg) text-(--status-amber-fg)",
-  depleted:
-    "border-(--status-rose-border) bg-(--status-rose-bg) text-(--status-rose-fg)",
+const HEALTH_ICON_MAP: Record<ComponentStockHealth, string> = {
+  available: "check-circle-2",
+  low: "alert-triangle",
+  depleted: "cpu",
 };
-
-function HealthIcon({ health }: { health: ComponentStockHealth }) {
-  if (health === "available") return <CheckCircle2Icon data-icon="inline-start" />;
-  if (health === "low") return <AlertTriangleIcon data-icon="inline-start" />;
-  return <CpuIcon data-icon="inline-start" />;
-}
 
 export function ComponentHealthBadge({ item }: { item: ComponentRecord }) {
   const health = getComponentHealth(item);
+  const meta = COMPONENT_HEALTH_META[health];
   return (
-    <Badge
-      variant="outline"
-      className={cn("gap-1.5", HEALTH_CLASS_MAP[health])}
-    >
-      <HealthIcon health={health} />
-      {COMPONENT_HEALTH_META[health].label}
-    </Badge>
+    <ToneBadge
+      label={meta.label}
+      tone={meta.tone}
+      icon={HEALTH_ICON_MAP[health]}
+    />
   );
 }

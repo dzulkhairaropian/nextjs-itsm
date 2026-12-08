@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -45,7 +45,8 @@ import {
   getComponentInstalledQty,
   getComponentRemainingQty,
 } from "@/modules/components/mock-components";
-import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
+import { CodeChip } from "@/components/ds/code-chip";
+import { useTenantHref } from "@/components/tenant-context";
 import { formatIdr } from "@/modules/itam/mock-assets";
 import { ComponentHealthBadge } from "./component-badges";
 import {
@@ -54,6 +55,7 @@ import {
 } from "./component-dialogs";
 
 export function ComponentDetailView({ item }: { item: ComponentRecord }) {
+  const tenantHref = useTenantHref();
   const [installOpen, setInstallOpen] = useState(false);
   const [receiveOpen, setReceiveOpen] = useState(false);
 
@@ -69,13 +71,13 @@ export function ComponentDetailView({ item }: { item: ComponentRecord }) {
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/dashboard">Dashboard</Link>
+                <Link href={tenantHref("/dashboard")}>Dashboard</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/components">Components</Link>
+                <Link href={tenantHref("/components")}>Components</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -88,7 +90,7 @@ export function ComponentDetailView({ item }: { item: ComponentRecord }) {
         </Breadcrumb>
 
         <Button variant="ghost" size="sm" asChild>
-          <Link href="/components">
+          <Link href={tenantHref("/components")}>
             <ArrowLeftIcon data-icon="inline-start" />
             Back to Components
           </Link>
@@ -109,14 +111,14 @@ export function ComponentDetailView({ item }: { item: ComponentRecord }) {
                 <ComponentHealthBadge item={item} />
               </div>
               <p className="text-sm text-muted-foreground">
-                {item.manufacturer} · {item.category} · {item.entityName}
+                {item.manufacturer} Â· {item.category} Â· {item.entityName}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" asChild>
-              <Link href={`/components/${item.id}/edit`}>
+              <Link href={tenantHref(`/components/${item.id}/edit`)}>
                 <PencilIcon data-icon="inline-start" />
                 Edit
               </Link>
@@ -139,7 +141,7 @@ export function ComponentDetailView({ item }: { item: ComponentRecord }) {
           <div className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">Part Code</span>
             <div>
-              <CodeTagBadge code={item.partCode} />
+              <CodeChip code={item.partCode} />
             </div>
           </div>
           <div className="flex flex-col gap-1">
@@ -147,7 +149,7 @@ export function ComponentDetailView({ item }: { item: ComponentRecord }) {
               Model / Batch S/N
             </span>
             <div>
-              <CodeTagBadge code={item.serialOrBatch} />
+              <CodeChip code={item.serialOrBatch} />
             </div>
           </div>
           <div className="flex flex-col gap-1">
@@ -155,7 +157,7 @@ export function ComponentDetailView({ item }: { item: ComponentRecord }) {
               Remaining / Installed
             </span>
             <span className="font-mono text-sm font-bold text-foreground tabular-nums">
-              {remainingQty} spare · {installedQty} mounted (of {item.qtyTotal})
+              {remainingQty} spare Â· {installedQty} mounted (of {item.qtyTotal})
             </span>
           </div>
           <div className="flex flex-col gap-1">
@@ -198,12 +200,12 @@ export function ComponentDetailView({ item }: { item: ComponentRecord }) {
                         <div className="flex flex-col gap-1">
                           <div className="flex items-center gap-1.5">
                             <Link
-                              href={`/assets/${inst.assetId}`}
+                              href={tenantHref(`/assets/${inst.assetId}`)}
                               className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
                             >
                               {inst.assetTag}
                             </Link>
-                            <CodeTagBadge
+                            <CodeChip
                               code={inst.deviceName}
                               copyable={false}
                             />

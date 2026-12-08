@@ -1,13 +1,5 @@
-import type { Metadata } from "next";
+﻿import { redirect } from "next/navigation";
 
-import { ConsumablesInventoryView } from "@/modules/consumables/components/consumables-inventory-view";
-
-export const metadata: Metadata = {
-  title: "Consumables | ITSM & ITAM Platform",
-  description:
-    "Manage IT consumable SKUs, warehouse balances, minimum stock alerts, and rack QR labels.",
-};
-
-export default function ConsumablesPage() {
-  return <ConsumablesInventoryView />;
+export default function LegacyRouteRedirect() {
+  redirect("/c/DB/consumables");
 }

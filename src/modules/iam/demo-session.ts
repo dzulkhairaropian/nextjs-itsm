@@ -24,7 +24,7 @@ export const DEMO_ACCOUNTS: Record<DemoRole, DemoAccountProfile> = {
     roleLabel: "Group IT Admin",
     entityCode: "GRPA",
     entityName: "Group A (All Companies)",
-    landingPath: "/dashboard",
+    landingPath: "/g/dashboard",
   },
   user: {
     role: "user",

@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -90,6 +91,8 @@ export function AppHeaderActions({
     INITIAL_NOTIFICATIONS,
   );
   const [isLoggingOut, startLogoutTransition] = useTransition();
+  const tenantHref = useTenantHref();
+  const tenant = useTenantScope();
 
   const unreadCount = notifications.filter((n) => n.unread).length;
   const initials = getInitials(session.name);
@@ -227,7 +230,7 @@ export function AppHeaderActions({
           <DropdownMenuGroup>
             {session.role === "admin" ? (
               <DropdownMenuItem asChild>
-                <Link href="/dashboard">
+                <Link href={tenantHref("/dashboard")}>
                   <LayoutDashboardIcon />
                   Admin Console
                 </Link>
@@ -241,7 +244,7 @@ export function AppHeaderActions({
             </DropdownMenuItem>
             {session.role === "admin" ? (
               <DropdownMenuItem asChild>
-                <Link href="/settings/appearance">
+                <Link href={tenantHref("/settings/appearance")}>
                   <PaletteIcon />
                   Appearance & Branding
                 </Link>
@@ -260,8 +263,8 @@ export function AppHeaderActions({
             </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={() =>
-                toast.info(`Entity Scope: ${session.entityName}`, {
-                  description: `Active role: ${session.roleLabel} (${session.entityCode})`,
+                toast.info(`Entity Scope: ${tenant.entityName}`, {
+                  description: `Active route scope: ${tenant.scopeCode} (${session.roleLabel})`,
                 })
               }
             >

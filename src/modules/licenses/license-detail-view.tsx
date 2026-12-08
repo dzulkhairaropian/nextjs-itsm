@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -44,7 +44,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
+import { useCan } from "@/components/ability-context";
+import { CodeChip } from "@/components/ds/code-chip";
+import { useTenantHref } from "@/components/tenant-context";
 import { formatIdr } from "@/modules/itam/mock-assets";
 import {
   renewLicenseOneYearInStore,
@@ -60,7 +62,11 @@ import { LicenseExpirationBadge } from "./license-badges";
 import { AllocateSeatDialog } from "./license-dialogs";
 
 export function LicenseDetailView({ license }: { license: LicenseRecord }) {
-  const [revealKey, setRevealKey] = useState(false);
+  const tenantHref = useTenantHref();
+  const canViewKeysPerm = useCan("licenses:view_keys", license.entityCode);
+  const canWriteLicenses = useCan("licenses:write", license.entityCode);
+  const [revealKeyToggle, setRevealKeyToggle] = useState(false);
+  const revealKey = canViewKeysPerm && revealKeyToggle;
   const [allocateSeatId, setAllocateSeatId] = useState<string | undefined>(
     undefined,
   );
@@ -85,13 +91,13 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/dashboard">Dashboard</Link>
+                <Link href={tenantHref("/dashboard")}>Dashboard</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/licenses">Licenses &amp; Seats</Link>
+                <Link href={tenantHref("/licenses")}>Licenses &amp; Seats</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -104,7 +110,7 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
         </Breadcrumb>
 
         <Button variant="ghost" size="sm" asChild>
-          <Link href="/licenses">
+          <Link href={tenantHref("/licenses")}>
             <ArrowLeftIcon data-icon="inline-start" />
             Back to Licenses
           </Link>
@@ -127,7 +133,7 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
                 />
               </div>
               <p className="text-sm text-muted-foreground">
-                {license.manufacturer} · {license.category} ·{" "}
+                {license.manufacturer} Â· {license.category} Â·{" "}
                 {license.entityName}
               </p>
             </div>
@@ -135,7 +141,7 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
 
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" asChild>
-              <Link href={`/licenses/${license.id}/edit`}>
+              <Link href={tenantHref(`/licenses/${license.id}/edit`)}>
                 <PencilIcon data-icon="inline-start" />
                 Edit
               </Link>
@@ -153,7 +159,7 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
               </Button>
             ) : null}
             <Button
-              disabled={available <= 0}
+              disabled={available <= 0 || !canWriteLicenses}
               onClick={() => openAllocate(undefined)}
             >
               <KeyRoundIcon data-icon="inline-start" />
@@ -166,7 +172,7 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
           <div className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">License Code</span>
             <div>
-              <CodeTagBadge code={license.licenseCode} />
+              <CodeChip code={license.licenseCode} />
             </div>
           </div>
           <div className="flex flex-col gap-1">
@@ -174,7 +180,7 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
               Product Key (RBAC Guarded)
             </span>
             <div className="flex items-center gap-1.5">
-              <CodeTagBadge
+              <CodeChip
                 code={
                   revealKey
                     ? license.productKey
@@ -186,8 +192,20 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
                 type="button"
                 variant="ghost"
                 size="icon-xs"
+                disabled={!canViewKeysPerm}
                 aria-label={revealKey ? "Mask product key" : "Reveal product key"}
-                onClick={() => setRevealKey((p) => !p)}
+                title={
+                  canViewKeysPerm
+                    ? "Toggle product key visibility"
+                    : "Requires licenses:view_keys CASL permission"
+                }
+                onClick={() => {
+                  if (!canViewKeysPerm) {
+                    toast.error("Permission denied (CASL): licenses:view_keys");
+                    return;
+                  }
+                  setRevealKeyToggle((p) => !p);
+                }}
               >
                 {revealKey ? <EyeOffIcon /> : <EyeIcon />}
               </Button>
@@ -198,7 +216,7 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
               Seat Utilization
             </span>
             <span className="font-mono text-sm font-bold text-foreground tabular-nums">
-              {allocated} used · {available} open (of {license.totalSeats})
+              {allocated} used Â· {available} open (of {license.totalSeats})
             </span>
           </div>
           <div className="flex flex-col gap-1">
@@ -252,7 +270,7 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
                             {seat.assignedType === "asset" &&
                             seat.assignedTargetId ? (
                               <Link
-                                href={`/assets/${seat.assignedTargetId}`}
+                                href={tenantHref(`/assets/${seat.assignedTargetId}`)}
                                 className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
                               >
                                 {seat.assignedName}

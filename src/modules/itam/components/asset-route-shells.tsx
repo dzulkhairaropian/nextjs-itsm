@@ -1,16 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowLeftIcon, LaptopIcon } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { EmptyResourceState } from "@/components/ds/empty-resource-state";
+import { useTenantHref } from "@/components/tenant-context";
 import { useAssetById } from "@/modules/itam/asset-store";
 import { AssetCheckinView } from "./asset-checkin-view";
 import { AssetCheckoutView } from "./asset-checkout-view";
@@ -18,27 +9,16 @@ import { AssetCreateForm } from "./asset-create-form";
 import { AssetDetailView } from "./asset-detail-view";
 
 function AssetMissingState({ id }: { id: string }) {
+  const tenantHref = useTenantHref();
   return (
-    <Card className="mx-auto max-w-lg">
-      <CardHeader className="items-center text-center">
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-(--pastel-blush) text-foreground">
-          <LaptopIcon className="size-5" />
-        </span>
-        <CardTitle className="pt-2">Asset record not found</CardTitle>
-        <CardDescription>
-          No asset matching <code className="font-mono">{id}</code> exists in
-          the current inventory store.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex justify-center">
-        <Button asChild>
-          <Link href="/assets">
-            <ArrowLeftIcon data-icon="inline-start" />
-            Back to Asset Registry
-          </Link>
-        </Button>
-      </CardContent>
-    </Card>
+    <EmptyResourceState
+      title="Asset record not found"
+      id={id}
+      storeLabel="inventory store"
+      backHref={tenantHref("/assets")}
+      backLabel="Back to Asset Registry"
+      icon="laptop"
+    />
   );
 }
 

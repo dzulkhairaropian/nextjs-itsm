@@ -65,17 +65,33 @@
 ### D. Paket Tambahan yang Diinstall
 * **Database & CLI (`9d3fbca`):** `drizzle-orm`, `pg`, `dotenv`, `drizzle-kit`, `@types/pg`, `tsx`
 * **Auth, RBAC, Filter URL, Export, Barcode & Testing:**
-  * `better-auth` (`^1.7.30`)
-  * `@casl/ability` (`^7.1.4`)
-  * `nuqs` (`^2.10.3`)
-  * `exceljs` (`^4.4.0`) — Export `.xlsx` (mendukung format text `@` untuk kode/leading-zero)
-  * `bwip-js` (`^4.11.4`) — Generator barcode 1D/2D (Code128, DataMatrix, dll., melengkapi `qrcode`)
-  * `vitest` (`^4.1.12`) + script `"test": "vitest run"` di `package.json`
+  * `better-auth` (`^1.7.30`) — `src/core/auth/auth.ts`, `src/core/auth/auth-client.ts`, `src/core/auth/session.ts`, `src/modules/iam/auth-schema.ts`, `/api/auth/[...all]`, dan Server Actions (`loginAction`, `forgotPasswordAction`, `resetPasswordAction`).
+  * `@casl/ability` (`^7.1.4`) — `src/core/auth/ability.ts`, `src/components/ability-context.tsx`, enforcement `licenses:view_keys` / `*:write`, serta live CASL Role Preview di `/master/iam`.
+  * `nuqs` (`^2.10.3`) — URL query filters di IT Assets, Asset Transactions, Asset Transfers, Components, Consumables, dan Licenses.
+  * `exceljs` (`^4.4.0`) — `src/lib/export-tabular.ts` + `<ExportMenuButton />` untuk export `.xlsx` & `.csv` formula-safe dengan format text `@` pada kolom kode.
+  * `bwip-js` (`^4.11.4`) — `src/lib/barcode.ts` + `QrLabelDialog` multi-symbology (QR Code, Code 128, DataMatrix, Combo) + Zebra ZPL.
+  * `vitest` (`^4.1.12`) — `vitest.config.mts` + suite unit test di `tests/`.
+
+### E. Modul **Unified BAST Documents** (`/bast`, `/portal/bast/[id]`, `/verify/[token]`)
+* **Rute & UI:**
+  * `/bast` ([bast-ledger-view.tsx](../src/modules/bast/components/bast-ledger-view.tsx)): Ledger BAST dengan `nuqs` URL filter, TanStack Table v8, KPI strip, Export `.xlsx`/`.csv`, Download A4 BAST, serta aksi Void & Rollback.
+  * `/bast/new` ([bast-new-wizard.tsx](../src/modules/bast/components/bast-new-wizard.tsx)): **Unified BAST Builder** yang menggabungkan beberapa **IT Assets + Consumables** dalam 1 dokumen dengan validasi Same-Entity Invariant dan opsi tanda tangan langsung atau kirim ke Employee Portal.
+  * `/bast/[id]` & `/portal/bast/[id]` ([signature-pad.tsx](../src/modules/bast/components/signature-pad.tsx), [bast-portal-sign-view.tsx](../src/modules/bast/components/bast-portal-sign-view.tsx)): `<SignaturePad />` berbasis canvas (stroke JSON + PNG, menolak SVG), verifikasi principal penerima, dan guard anti-double-rollback saat Reject/Void.
+  * `/verify/[token]` ([bast-verify-view.tsx](../src/modules/bast/components/bast-verify-view.tsx)): Halaman verifikasi QR publik *data-minimized* (hanya menampilkan inisial penerima, tanpa email/PII).
+  * Menghubungkan **BAST Documents** ke sidebar `DashboardShell`, `CommandSearch`, dan kartu interaktif di `/portal`.
+
+### F. Modul **Service Desk Tickets & SLA Engine** (`/tickets`, `/tickets/sla`, `/tickets/new`, `/tickets/[id]`)
+* **Model & SLA Engine (`src/modules/itsm/`):**
+  * [mock-tickets.ts](../src/modules/itsm/mock-tickets.ts) & [ticket-store.ts](../src/modules/itsm/ticket-store.ts): Status Zero-Enum (`NEW`, `IN_PROGRESS`, `PENDING` dengan `isPaused: true`, `RESOLVED`, `CLOSED`), Priority SLA (`P1_CRIT`–`P4_LOW`), kalkulator `computeTicketSla()` yang menjeda clock otomatis saat status `PENDING`, pemisahan komentar publik vs *internal note* (`isPrivate: true`), dan export `.xlsx`/`.csv`.
+* **UI, Portal & Integrasi BAST:**
+  * `/tickets`, `/tickets/sla`, `/tickets/new`, `/tickets/[id]` beserta tombol **"Buat BAST dari Tiket"** yang otomatis mengisi penerima/entitas di `/bast/new?ticketId=...` dan menautkan nomor BAST kembali ke tiket.
+  * Portal karyawan (`/portal`) kini menampilkan panel **My Service Desk Tickets** + modal kirim tiket langsung ([portal-tickets-panel.tsx](../src/modules/itsm/components/portal-tickets-panel.tsx)).
+  * Terhubung ke sidebar `DashboardShell`, `CommandSearch` (`Ctrl+K`), dan suite unit test [tickets.test.ts](../tests/tickets.test.ts).
 
 ---
 
 ## 3. Catatan Kondisi Saat Ini & Langkah Lanjut
-1. **UI Prototype masih pakai `localStorage`:** Halaman ITAM, Consumables, Components, Licenses, dan Master/IAM saat ini masih membaca/menulis ke `localStorage` browser (`MOCK_*` / `INITIAL_*`). Data real di PostgreSQL sudah punya skema + migrasi + `seed.ts`.
+1. **UI Prototype masih pakai `localStorage`:** Halaman ITAM, Consumables, Components, Licenses, BAST, Service Tickets, dan Master/IAM saat ini masih membaca/menulis ke `localStorage` browser (`MOCK_*` / `INITIAL_*`). Data real di PostgreSQL sudah punya skema + migrasi + `seed.ts`.
 2. **Menjalankan PostgreSQL Lokal (setelah membuka Docker Desktop):**
    ```powershell
    npm.cmd run db:up
@@ -84,5 +100,5 @@
    npm.cmd run db:seed
    ```
 3. **Target Pekerjaan Berikutnya:**
-   * Menghubungkan `better-auth` + `@casl/ability` di `src/core/auth/` (menggantikan Demo Session) dan memigrasikan Server Actions / Query dari `localStorage` ke PostgreSQL + Drizzle ORM (`withDbContext()`).
-   * Atau melanjutkan UI modul **Service Tickets & Knowledge Base** (`/tickets`, `/kb`) / **Stock Opname** (`/stock-counts`).
+   * UI modul **Knowledge Base (`/kb`)** atau **Stock Opname (`/stock-counts`)**.
+   * Atau migrasi backend Server Actions / Query dari `localStorage` ke PostgreSQL + Drizzle ORM (`withDbContext()`).

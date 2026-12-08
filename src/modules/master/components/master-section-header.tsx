@@ -1,83 +1,45 @@
 "use client";
 
 import {
-  AlertOctagonIcon,
-  ArchiveIcon,
-  ArrowDownIcon,
-  ArrowUpIcon,
   Building2Icon,
-  CheckCircle2Icon,
-  CircleDotIcon,
-  FlameIcon,
   LayersIcon,
-  LockIcon,
-  MinusIcon,
-  PauseCircleIcon,
   RotateCcwIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
-  SparklesIcon,
-  UserCheckIcon,
-  WrenchIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
+
+import { ToneBadge } from "@/components/ds/tone-badge";
+import { useTenantHref } from "@/components/tenant-context";
 import { Button } from "@/components/ui/button";
-import type { StatusTone } from "@/modules/itam/mock-assets";
+import { stripTenantPrefix } from "@/lib/tenant-routes";
 import { cn } from "@/lib/utils";
+import type { StatusTone } from "@/modules/itam/mock-assets";
 
 const MASTER_NAV_ITEMS = [
   {
     label: "Organization",
-    href: "/master",
+    path: "/master",
     icon: Building2Icon,
     exact: true,
   },
   {
     label: "Item Catalog",
-    href: "/master/catalog",
+    path: "/master/catalog",
     icon: LayersIcon,
   },
   {
     label: "Statuses & Rules",
-    href: "/master/rules",
+    path: "/master/rules",
     icon: SlidersHorizontalIcon,
   },
   {
     label: "IAM & RBAC",
-    href: "/master/iam",
+    path: "/master/iam",
     icon: ShieldCheckIcon,
   },
 ];
-
-const TONE_CLASS_MAP: Record<StatusTone, string> = {
-  emerald:
-    "bg-(--status-emerald-bg) text-(--status-emerald-fg) border-(--status-emerald-border)",
-  sky: "bg-(--status-sky-bg) text-(--status-sky-fg) border-(--status-sky-border)",
-  amber:
-    "bg-(--status-amber-bg) text-(--status-amber-fg) border-(--status-amber-border)",
-  rose: "bg-(--status-rose-bg) text-(--status-rose-fg) border-(--status-rose-border)",
-  purple:
-    "bg-(--status-purple-bg) text-(--status-purple-fg) border-(--status-purple-border)",
-  stone:
-    "bg-(--status-stone-bg) text-(--status-stone-fg) border-(--status-stone-border)",
-};
-
-const ICON_MAP = {
-  "check-circle-2": CheckCircle2Icon,
-  "user-check": UserCheckIcon,
-  wrench: WrenchIcon,
-  "alert-octagon": AlertOctagonIcon,
-  archive: ArchiveIcon,
-  sparkles: SparklesIcon,
-  "pause-circle": PauseCircleIcon,
-  lock: LockIcon,
-  flame: FlameIcon,
-  "arrow-up": ArrowUpIcon,
-  minus: MinusIcon,
-  "arrow-down": ArrowDownIcon,
-} as const;
 
 export function MasterToneBadge({
   label,
@@ -88,16 +50,7 @@ export function MasterToneBadge({
   icon: string;
   tone: StatusTone;
 }) {
-  const Icon = ICON_MAP[icon as keyof typeof ICON_MAP] ?? CircleDotIcon;
-  return (
-    <Badge
-      variant="outline"
-      className={cn("gap-1.5 font-medium", TONE_CLASS_MAP[tone])}
-    >
-      <Icon className="size-3" data-icon="inline-start" />
-      {label}
-    </Badge>
-  );
+  return <ToneBadge label={label} icon={icon} tone={tone} />;
 }
 
 export function MasterSectionHeader({
@@ -112,6 +65,8 @@ export function MasterSectionHeader({
   actions?: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const normalizedPath = stripTenantPrefix(pathname);
+  const tenantHref = useTenantHref();
 
   return (
     <div className="flex flex-col gap-4 border-b border-border/70 pb-4">
@@ -140,12 +95,12 @@ export function MasterSectionHeader({
         {MASTER_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = item.exact
-            ? pathname === item.href
-            : pathname.startsWith(item.href);
+            ? normalizedPath === item.path
+            : normalizedPath.startsWith(item.path);
 
           return (
             <Button
-              key={item.href}
+              key={item.path}
               asChild
               size="sm"
               variant={active ? "default" : "ghost"}
@@ -154,7 +109,7 @@ export function MasterSectionHeader({
                 !active && "text-muted-foreground hover:text-foreground",
               )}
             >
-              <Link href={item.href}>
+              <Link href={tenantHref(item.path)}>
                 <Icon data-icon="inline-start" />
                 {item.label}
               </Link>

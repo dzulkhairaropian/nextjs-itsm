@@ -6,11 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import QRCode from "qrcode";
 import {
   ArrowLeftIcon,
-  CheckCircle2Icon,
-  CopyPlusIcon,
   EyeIcon,
   EyeOffIcon,
-  FileEditIcon,
   LaptopIcon,
   LayersIcon,
   ShuffleIcon,
@@ -31,7 +28,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -72,13 +68,13 @@ import {
   updateAssetInStore,
   useAssets,
 } from "@/modules/itam/asset-store";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import {
   ASSET_STATUS_MAP,
   type AssetRecord,
   type AssetStatusDef,
-  formatIdr,
 } from "@/modules/itam/mock-assets";
-import { AssetStatusBadge, CodeTagBadge } from "./asset-badges";
+import { AssetCreatePreviewSidebar } from "./asset-create-preview-sidebar";
 
 const ENTITY_OPTIONS = [
   { code: "DB", name: "PT Daya Buana (DB)" },
@@ -163,6 +159,8 @@ export function AssetCreateForm({
   editAsset?: AssetRecord;
 }) {
   const router = useRouter();
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
   const searchParams = useSearchParams();
   const existingAssets = useAssets();
   const cloneId = mode === "create" ? searchParams.get("clone") : null;
@@ -173,7 +171,7 @@ export function AssetCreateForm({
 
   const [intakeMode, setIntakeMode] = useState<"single" | "bulk">("single");
   const [entityCode, setEntityCode] = useState<string>(
-    seedAsset?.entityCode ?? "DB",
+    seedAsset?.entityCode ?? tenant.companyCode ?? "DB",
   );
   const [productCode, setProductCode] = useState<string>(
     seedAsset?.productCode ?? "NB",
@@ -390,7 +388,7 @@ export function AssetCreateForm({
       toast.success(`Updated ${previews.firstTag}`, {
         description: "Asset specifications and placement saved.",
       });
-      router.push(`/assets/${editAsset.id}`);
+      router.push(tenantHref(`/assets/${editAsset.id}`));
       return;
     }
 
@@ -500,9 +498,9 @@ export function AssetCreateForm({
     }
 
     if (safeQty === 1) {
-      router.push(`/assets/${recordsToCreate[0].id}`);
+      router.push(tenantHref(`/assets/${recordsToCreate[0].id}`));
     } else {
-      router.push("/assets");
+      router.push(tenantHref("/assets"));
     }
   }
 
@@ -513,13 +511,13 @@ export function AssetCreateForm({
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/dashboard">Dashboard</Link>
+                <Link href={tenantHref("/dashboard")}>Dashboard</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/assets">Asset Registry</Link>
+                <Link href={tenantHref("/assets")}>Asset Registry</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -527,7 +525,7 @@ export function AssetCreateForm({
               <>
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild>
-                    <Link href={`/assets/${editAsset.id}`}>
+                    <Link href={tenantHref(`/assets/${editAsset.id}`)}>
                       {editAsset.assetTag}
                     </Link>
                   </BreadcrumbLink>
@@ -546,7 +544,13 @@ export function AssetCreateForm({
         </Breadcrumb>
 
         <Button variant="ghost" size="sm" asChild>
-          <Link href={mode === "edit" && editAsset ? `/assets/${editAsset.id}` : "/assets"}>
+          <Link
+            href={
+              mode === "edit" && editAsset
+                ? tenantHref(`/assets/${editAsset.id}`)
+                : tenantHref("/assets")
+            }
+          >
             <ArrowLeftIcon data-icon="inline-start" />
             {mode === "edit" ? "Back to Asset Detail" : "Back to Inventory"}
           </Link>
@@ -1115,127 +1119,24 @@ export function AssetCreateForm({
           </Card>
         </div>
 
-        <aside className="flex flex-col gap-6 xl:sticky xl:top-20 xl:self-start">
-          <Card className="overflow-hidden pt-0">
-            <CardHeader className="border-b border-border bg-(--pastel-lavender) pt-4 pb-4">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <CardTitle className="truncate">
-                    {selectedProduct.name}
-                  </CardTitle>
-                  <CardDescription>
-                    {selectedProduct.brand} {selectedProduct.category}
-                  </CardDescription>
-                </div>
-                <AssetStatusBadge status={selectedStatus} />
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 pt-2">
-                <CodeTagBadge code={previews.firstTag} copyable={false} className="bg-card" />
-                <CodeTagBadge code={previews.firstDevice} copyable={false} className="bg-card" />
-              </div>
-            </CardHeader>
-
-            <CardContent className="flex flex-col gap-4 pt-4 text-xs">
-              <div className="flex items-center gap-3 rounded-xl border border-border bg-secondary p-3">
-                {previewQrUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={previewQrUrl}
-                    alt={`Live QR preview for ${previews.firstTag}`}
-                    className="size-16 shrink-0 rounded-md border border-border bg-card"
-                  />
-                ) : (
-                  <div className="size-16 shrink-0 rounded-md border border-border bg-muted" />
-                )}
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="font-medium text-foreground">
-                    Live Thermal QR Preview
-                  </span>
-                  <span className="truncate font-mono text-muted-foreground tabular-nums">
-                    {previews.tagRange}
-                  </span>
-                  <span className="truncate text-muted-foreground">
-                    {safeQty} unit{safeQty > 1 ? "s" : ""} queued
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-muted-foreground">Company</span>
-                  <span className="font-mono font-medium text-foreground">
-                    {entityCode}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-muted-foreground">Department</span>
-                  <span className="font-mono font-medium text-foreground">
-                    {deptCode}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-muted-foreground">Location</span>
-                  <span className="truncate text-foreground">
-                    {locationName}
-                  </span>
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between gap-2 text-sm">
-                  <span className="text-muted-foreground">Total Value</span>
-                  <span className="font-mono font-bold tabular-nums text-foreground">
-                    {formatIdr(parsedCost * safeQty)}
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-
-            <CardFooter className="flex flex-col gap-2">
-              <Button
-                type="button"
-                className="h-11 w-full"
-                onClick={() => handleSave("save")}
-              >
-                <CheckCircle2Icon data-icon="inline-start" />
-                {mode === "edit"
-                  ? "Save Changes"
-                  : `Save ${safeQty === 1 ? "Asset" : `${safeQty} Assets`}`}
-              </Button>
-              {mode === "create" ? (
-                <>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    className="w-full"
-                    onClick={() => handleSave("another")}
-                  >
-                    <CopyPlusIcon data-icon="inline-start" />
-                    Save &amp; Add Another
-                  </Button>
-                  <div className="grid w-full grid-cols-2 gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => handleSave("draft")}
-                    >
-                      <FileEditIcon data-icon="inline-start" />
-                      Save Draft
-                    </Button>
-                    <Button type="button" variant="ghost" asChild>
-                      <Link href="/assets">Cancel</Link>
-                    </Button>
-                  </div>
-                </>
-              ) : (
-                <Button type="button" variant="outline" className="w-full" asChild>
-                  <Link href={editAsset ? `/assets/${editAsset.id}` : "/assets"}>
-                    Cancel
-                  </Link>
-                </Button>
-              )}
-            </CardFooter>
-          </Card>
-        </aside>
+        <AssetCreatePreviewSidebar
+          mode={mode}
+          editAsset={editAsset}
+          productName={selectedProduct.name}
+          productBrand={selectedProduct.brand}
+          productCategory={selectedProduct.category}
+          selectedStatus={selectedStatus}
+          firstTag={previews.firstTag}
+          firstDevice={previews.firstDevice}
+          tagRange={previews.tagRange}
+          previewQrUrl={previewQrUrl}
+          safeQty={safeQty}
+          entityCode={entityCode}
+          deptCode={deptCode}
+          locationName={locationName}
+          totalValueIdr={parsedCost * safeQty}
+          onSave={handleSave}
+        />
       </div>
     </div>
   );

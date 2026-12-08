@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -55,8 +55,9 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { CodeChip } from "@/components/ds/code-chip";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import { getTodayIsoDate } from "@/modules/itam/asset-store";
-import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
 import { formatIdr } from "@/modules/itam/mock-assets";
 import {
   createLicenseInStore,
@@ -98,10 +99,12 @@ export function LicenseForm({
   editItem?: LicenseRecord;
 }) {
   const router = useRouter();
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
   const existing = useLicenses();
 
   const [entityCode, setEntityCode] = useState<LicenseRecord["entityCode"]>(
-    editItem?.entityCode ?? "DB",
+    editItem?.entityCode ?? tenant.companyCode ?? "DB",
   );
   const [category, setCategory] = useState<LicenseCategory>(
     editItem?.category ?? "Productivity Suite",
@@ -189,7 +192,7 @@ export function LicenseForm({
         notes: notes.trim() || null,
       });
       toast.success(`Updated ${effectiveCode}`);
-      router.push(`/licenses/${editItem.id}`);
+      router.push(tenantHref(`/licenses/${editItem.id}`));
       return;
     }
 
@@ -235,7 +238,7 @@ export function LicenseForm({
       setManualCode("");
       return;
     }
-    router.push(`/licenses/${record.id}`);
+    router.push(tenantHref(`/licenses/${record.id}`));
   }
 
   return (
@@ -245,13 +248,13 @@ export function LicenseForm({
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/dashboard">Dashboard</Link>
+                <Link href={tenantHref("/dashboard")}>Dashboard</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/licenses">Licenses &amp; Seats</Link>
+                <Link href={tenantHref("/licenses")}>Licenses &amp; Seats</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -267,8 +270,8 @@ export function LicenseForm({
           <Link
             href={
               mode === "edit" && editItem
-                ? `/licenses/${editItem.id}`
-                : "/licenses"
+                ? tenantHref(`/licenses/${editItem.id}`)
+                : tenantHref("/licenses")
             }
           >
             <ArrowLeftIcon data-icon="inline-start" />
@@ -578,13 +581,13 @@ export function LicenseForm({
                     {name.trim() || "Untitled License"}
                   </CardTitle>
                   <CardDescription>
-                    {manufacturer} · {category}
+                    {manufacturer} Â· {category}
                   </CardDescription>
                 </div>
                 <LicenseExpirationBadge expirationDate={effectiveExpiration} />
               </div>
               <div className="flex flex-wrap gap-1.5 pt-2">
-                <CodeTagBadge
+                <CodeChip
                   code={effectiveCode}
                   copyable={false}
                   className="bg-card"
@@ -639,8 +642,8 @@ export function LicenseForm({
                 <Link
                   href={
                     mode === "edit" && editItem
-                      ? `/licenses/${editItem.id}`
-                      : "/licenses"
+                      ? tenantHref(`/licenses/${editItem.id}`)
+                      : tenantHref("/licenses")
                   }
                 >
                   Cancel

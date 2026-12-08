@@ -52,6 +52,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { useTenantHref } from "@/components/tenant-context";
 import { downloadBastDocument } from "@/modules/bast/bast-document-export";
 import {
   checkinAssetInStore,
@@ -121,6 +122,7 @@ function getInitials(name: string): string {
 
 export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
   const router = useRouter();
+  const tenantHref = useTenantHref();
   const allAssets = useAssets();
   const previewReturnBast = getNextBastNumber(allAssets, asset.entityCode, "RT");
 
@@ -236,7 +238,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
       },
     });
 
-    router.push(`/assets/${asset.id}`);
+    router.push(tenantHref(`/assets/${asset.id}`));
   }
 
   return (
@@ -246,19 +248,19 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/dashboard">Dashboard</Link>
+                <Link href={tenantHref("/dashboard")}>Dashboard</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/assets">IT Assets</Link>
+                <Link href={tenantHref("/assets")}>IT Assets</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href={`/assets/${asset.id}`} className="font-mono">
+                <Link href={tenantHref(`/assets/${asset.id}`)} className="font-mono">
                   {asset.assetTag}
                 </Link>
               </BreadcrumbLink>
@@ -271,7 +273,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
         </Breadcrumb>
 
         <Button variant="ghost" size="sm" asChild>
-          <Link href={`/assets/${asset.id}`}>
+          <Link href={tenantHref(`/assets/${asset.id}`)}>
             <ArrowLeftIcon data-icon="inline-start" />
             Back to Asset
           </Link>
@@ -605,7 +607,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
                 Confirm &amp; Check-in Asset
               </Button>
               <Button type="button" variant="ghost" className="w-full" asChild>
-                <Link href={`/assets/${asset.id}`}>Cancel</Link>
+                <Link href={tenantHref(`/assets/${asset.id}`)}>Cancel</Link>
               </Button>
             </CardFooter>
           </Card>

@@ -1,10 +1,5 @@
-import { MasterRulesView } from "@/modules/master/components/master-rules-view";
+﻿import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "Statuses & Rules | Master Data | Diastika ITSM",
-  description: "Configure Zero-Enum statuses, SLA priorities, atomic numbering rules, and depreciation.",
-};
-
-export default function MasterRulesPage() {
-  return <MasterRulesView />;
+export default function LegacyRouteRedirect() {
+  redirect("/c/DB/master/rules");
 }

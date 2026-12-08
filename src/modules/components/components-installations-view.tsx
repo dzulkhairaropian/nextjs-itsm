@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   CpuIcon,
-  DownloadIcon,
   Layers3Icon,
   SearchIcon,
   UnlinkIcon,
@@ -41,18 +40,27 @@ import {
 } from "@/modules/components/component-store";
 import {
   downloadFormulaSafeCsv,
+  downloadFormulaSafeXlsx,
   getTodayIsoDate,
 } from "@/modules/itam/asset-store";
-import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
-import { ItamKpiCard } from "@/modules/itam/components/itam-section-header";
+import { CodeChip } from "@/components/ds/code-chip";
+import { ExportMenuButton } from "@/components/ds/export-menu-button";
+import { KpiMetricCard } from "@/components/ds/module-section-header";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import { ComponentSectionHeader } from "./component-section-header";
 
 export function ComponentsInstallationsView() {
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
   const components = useComponents();
   const [search, setSearch] = useState("");
 
   const rows = useMemo(() => {
-    const flat = components.flatMap((cmp) =>
+    const flat = components
+      .filter(
+        (cmp) => !tenant.companyCode || cmp.entityCode === tenant.companyCode,
+      )
+      .flatMap((cmp) =>
       cmp.installations.map((inst) => ({
         ...inst,
         componentId: cmp.id,
@@ -75,7 +83,7 @@ export function ComponentsInstallationsView() {
         );
       })
       .sort((a, b) => b.installedAt.localeCompare(a.installedAt));
-  }, [components, search]);
+  }, [components, search, tenant.companyCode]);
 
   const uniqueAssetsCount = useMemo(
     () => new Set(rows.map((r) => r.assetId)).size,
@@ -117,6 +125,40 @@ export function ComponentsInstallationsView() {
     toast.success(`Exported ${rows.length} installation record(s)`);
   }
 
+  async function handleExportXlsx() {
+    await downloadFormulaSafeXlsx(
+      `installed-components-${getTodayIsoDate()}.xlsx`,
+      {
+        sheetName: "Installed Parts",
+        columns: [
+          { header: "Install Date", isTextCode: true },
+          { header: "Part Code", isTextCode: true },
+          { header: "Component Name" },
+          { header: "Category" },
+          { header: "Qty", numFmt: "#,##0" },
+          { header: "Host Asset Tag", isTextCode: true },
+          { header: "Device Name", isTextCode: true },
+          { header: "Host Model" },
+          { header: "Technician" },
+          { header: "Notes" },
+        ],
+        rows: rows.map((r) => [
+          r.installedAt,
+          r.partCode,
+          r.componentName,
+          r.category,
+          r.quantity,
+          r.assetTag,
+          r.deviceName,
+          r.assetModel,
+          r.installedBy,
+          r.notes,
+        ]),
+      },
+    );
+    toast.success(`Exported ${rows.length} installation record(s) to XLSX`);
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <ComponentSectionHeader
@@ -124,29 +166,30 @@ export function ComponentsInstallationsView() {
         title="Installed Components Ledger"
         description="Track every RAM, SSD, battery, or replacement keyboard currently mounted inside parent IT assets."
         actions={
-          <Button variant="outline" onClick={handleExportCsv}>
-            <DownloadIcon data-icon="inline-start" />
-            Export CSV
-          </Button>
+          <ExportMenuButton
+            label="Export"
+            onExportCsv={handleExportCsv}
+            onExportXlsx={handleExportXlsx}
+          />
         }
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <ItamKpiCard
+        <KpiMetricCard
           tone="lavender"
           label="Active Installations"
           value={rows.length}
           hint="Component-to-asset links"
           icon={<Layers3Icon className="size-4 text-primary" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="mint"
           label="Mounted Units"
           value={totalInstalledQty}
           hint="Total parts inside host devices"
           icon={<CpuIcon className="size-4 text-(--status-emerald-fg)" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="peach"
           label="Host Assets Upgraded"
           value={uniqueAssetsCount}
@@ -208,7 +251,7 @@ export function ComponentsInstallationsView() {
                     <TableCell className="px-4 py-3">
                       <div className="flex flex-col gap-0.5">
                         <Link
-                          href={`/components/${r.componentId}`}
+                          href={tenantHref(`/components/${r.componentId}`)}
                           className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
                         >
                           {r.partCode}
@@ -223,12 +266,12 @@ export function ComponentsInstallationsView() {
                       <div className="flex flex-col gap-1">
                         <div className="flex items-center gap-1.5">
                           <Link
-                            href={`/assets/${r.assetId}`}
+                            href={tenantHref(`/assets/${r.assetId}`)}
                             className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
                           >
                             {r.assetTag}
                           </Link>
-                          <CodeTagBadge code={r.deviceName} copyable={false} />
+                          <CodeChip code={r.deviceName} copyable={false} />
                         </div>
                         <span className="text-xs text-muted-foreground">
                           {r.assetModel}

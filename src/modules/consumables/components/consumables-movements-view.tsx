@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -61,12 +61,15 @@ import type {
   ConsumableMovementType,
   ConsumableRecord,
 } from "@/modules/consumables/mock-consumables";
+import { CodeChip } from "@/components/ds/code-chip";
+import { ExportMenuButton } from "@/components/ds/export-menu-button";
+import { KpiMetricCard } from "@/components/ds/module-section-header";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import {
   downloadFormulaSafeCsv,
+  downloadFormulaSafeXlsx,
   getTodayIsoDate,
 } from "@/modules/itam/asset-store";
-import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
-import { ItamKpiCard } from "@/modules/itam/components/itam-section-header";
 import { MovementTypeBadge } from "./consumable-badges";
 import {
   IssueConsumableDialog,
@@ -77,9 +80,11 @@ import { ConsumableSectionHeader } from "./consumable-section-header";
 type MovementFilter = "all" | ConsumableMovementType;
 
 export function ConsumablesMovementsView() {
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
   const items = useConsumables();
   const [typeFilter, setTypeFilter] = useState<MovementFilter>("all");
-  const [entityFilter, setEntityFilter] = useState("all");
+  const [entityFilter, setEntityFilter] = useState(tenant.companyCode ?? "all");
   const [search, setSearch] = useState("");
   const [pickMode, setPickMode] = useState<"restock" | "issue" | null>(null);
   const [restockTarget, setRestockTarget] = useState<ConsumableRecord | null>(
@@ -172,6 +177,44 @@ export function ConsumablesMovementsView() {
     toast.success(`Exported ${filteredRows.length} movement record(s)`);
   }
 
+  async function handleExportXlsx() {
+    await downloadFormulaSafeXlsx(
+      `consumable-movements-${getTodayIsoDate()}.xlsx`,
+      {
+        sheetName: "Stock Movements",
+        columns: [
+          { header: "Date", isTextCode: true },
+          { header: "Type" },
+          { header: "Reference", isTextCode: true },
+          { header: "Entity Code", isTextCode: true },
+          { header: "SKU", isTextCode: true },
+          { header: "Item Name" },
+          { header: "Qty Change", numFmt: "#,##0" },
+          { header: "Balance After", numFmt: "#,##0" },
+          { header: "Unit" },
+          { header: "Recipient / Source" },
+          { header: "Actor" },
+          { header: "Notes" },
+        ],
+        rows: filteredRows.map((r) => [
+          r.date,
+          r.type,
+          r.referenceNo ?? "-",
+          r.entityCode,
+          r.sku,
+          r.name,
+          r.qtyDelta,
+          r.balanceAfter,
+          r.unit,
+          r.recipientOrSource,
+          r.actor,
+          r.notes,
+        ]),
+      },
+    );
+    toast.success(`Exported ${filteredRows.length} movement record(s) to XLSX`);
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <ConsumableSectionHeader
@@ -180,10 +223,11 @@ export function ConsumablesMovementsView() {
         description="Track every warehouse restock, BAST consumable depletion, and stock opname adjustment across Group A."
         actions={
           <>
-            <Button variant="outline" onClick={handleExportCsv}>
-              <DownloadIcon data-icon="inline-start" />
-              Export CSV
-            </Button>
+            <ExportMenuButton
+              label="Export"
+              onExportCsv={handleExportCsv}
+              onExportXlsx={handleExportXlsx}
+            />
             <Button variant="outline" onClick={() => setPickMode("restock")}>
               <PackagePlusIcon data-icon="inline-start" />
               Receive Stock
@@ -197,28 +241,28 @@ export function ConsumablesMovementsView() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <ItamKpiCard
+        <KpiMetricCard
           tone="lavender"
           label="Total Stock Events"
           value={counts.all}
           hint="Restocks, issues, & opname adjustments"
           icon={<ArrowLeftRightIcon className="size-4 text-primary" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="mint"
           label="Units Received (+)"
           value={`+${counts.unitsIn}`}
           hint={`${counts.restock} replenishment batches`}
           icon={<ArrowUpRightIcon className="size-4 text-(--status-emerald-fg)" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="peach"
           label="Units Issued (-)"
           value={`-${counts.unitsOut}`}
           hint={`${counts.issue} BAST / consumption issues`}
           icon={<ArrowDownRightIcon className="size-4 text-(--status-amber-fg)" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="blush"
           label="Opname Adjustments"
           value={counts.adjustment}
@@ -329,7 +373,7 @@ export function ConsumablesMovementsView() {
                     <TableCell className="px-4 py-3">
                       <div className="flex flex-col gap-0.5">
                         <Link
-                          href={`/consumables/${row.consumableId}`}
+                          href={tenantHref(`/consumables/${row.consumableId}`)}
                           className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
                         >
                           {row.sku}
@@ -342,7 +386,7 @@ export function ConsumablesMovementsView() {
 
                     <TableCell className="px-4 py-3">
                       {row.referenceNo ? (
-                        <CodeTagBadge code={row.referenceNo} />
+                        <CodeChip code={row.referenceNo} />
                       ) : (
                         <span className="text-xs text-muted-foreground">-</span>
                       )}

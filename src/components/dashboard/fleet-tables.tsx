@@ -10,6 +10,7 @@ import {
   PenToolIcon,
 } from "lucide-react";
 
+import { useTenantHref } from "@/components/tenant-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -93,6 +94,7 @@ const OPEN_TICKET_QUEUE = [
 
 export function WorkspaceOperationsQueueCard() {
   const [tab, setTab] = useState<"bast" | "tickets" | "checkouts">("bast");
+  const tenantHref = useTenantHref();
 
   return (
     <Card className="min-w-0 lg:col-span-7">
@@ -104,7 +106,7 @@ export function WorkspaceOperationsQueueCard() {
         </CardDescription>
         <CardAction>
           <Button variant="outline" size="sm" asChild>
-            <Link href="/assets">
+            <Link href={tenantHref("/assets")}>
               Browse Assets
               <ArrowUpRightIcon data-icon="inline-end" />
             </Link>

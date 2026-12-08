@@ -62,6 +62,7 @@ import {
   issueConsumableInStore,
   useConsumables,
 } from "@/modules/consumables/consumable-store";
+import { useTenantHref } from "@/components/tenant-context";
 import {
   checkoutAssetInStore,
   getNextBastNumber,
@@ -141,6 +142,7 @@ const HANDOVER_CHECKS = [
 
 export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
   const router = useRouter();
+  const tenantHref = useTenantHref();
   const allAssets = useAssets();
   const consumables = useConsumables();
   const previewBast = getNextBastNumber(allAssets, asset.entityCode, "HO");
@@ -338,7 +340,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
       },
     });
 
-    router.push(`/assets/${asset.id}`);
+    router.push(tenantHref(`/assets/${asset.id}`));
   }
 
   return (
@@ -348,19 +350,19 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/dashboard">Dashboard</Link>
+                <Link href={tenantHref("/dashboard")}>Dashboard</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/assets">IT Assets</Link>
+                <Link href={tenantHref("/assets")}>IT Assets</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href={`/assets/${asset.id}`} className="font-mono">
+                <Link href={tenantHref(`/assets/${asset.id}`)} className="font-mono">
                   {asset.assetTag}
                 </Link>
               </BreadcrumbLink>
@@ -373,7 +375,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
         </Breadcrumb>
 
         <Button variant="ghost" size="sm" asChild>
-          <Link href={`/assets/${asset.id}`}>
+          <Link href={tenantHref(`/assets/${asset.id}`)}>
             <ArrowLeftIcon data-icon="inline-start" />
             Back to Asset
           </Link>
@@ -837,7 +839,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
                 Confirm &amp; Checkout Asset
               </Button>
               <Button type="button" variant="ghost" className="w-full" asChild>
-                <Link href={`/assets/${asset.id}`}>
+                <Link href={tenantHref(`/assets/${asset.id}`)}>
                   <FileCheck2Icon data-icon="inline-start" />
                   Cancel
                 </Link>

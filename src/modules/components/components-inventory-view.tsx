@@ -1,7 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { parseAsString, useQueryState } from "nuqs";
 import {
   type ColumnDef,
   flexRender,
@@ -17,7 +18,6 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   CpuIcon,
-  DownloadIcon,
   EyeIcon,
   Layers3Icon,
   MoreVerticalIcon,
@@ -90,9 +90,11 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   deleteComponentInStore,
   exportComponentsToCsv,
+  exportComponentsToXlsx,
   resetComponentsStore,
   useComponents,
 } from "@/modules/components/component-store";
+import { ExportMenuButton } from "@/components/ds/export-menu-button";
 import {
   type ComponentRecord,
   type ComponentStockHealth,
@@ -101,8 +103,10 @@ import {
   getComponentRemainingQty,
   MOCK_COMPONENTS,
 } from "@/modules/components/mock-components";
-import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
-import { ItamKpiCard } from "@/modules/itam/components/itam-section-header";
+import { useCan } from "@/components/ability-context";
+import { CodeChip } from "@/components/ds/code-chip";
+import { KpiMetricCard } from "@/components/ds/module-section-header";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import { formatIdr } from "@/modules/itam/mock-assets";
 import { ComponentHealthBadge } from "./component-badges";
 import {
@@ -114,11 +118,26 @@ import { ComponentSectionHeader } from "./component-section-header";
 type HealthFilter = "all" | ComponentStockHealth;
 
 export function ComponentsInventoryView() {
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
+  const canWriteComponents = useCan("components:write", tenant.companyCode ?? undefined);
   const items = useComponents();
-  const [healthFilter, setHealthFilter] = useState<HealthFilter>("all");
-  const [entityFilter, setEntityFilter] = useState("all");
-  const [categoryFilter, setCategoryFilter] = useState("all");
-  const [search, setSearch] = useState("");
+  const [healthParam, setHealthFilter] = useQueryState(
+    "health",
+    parseAsString.withDefault("all"),
+  );
+  const healthFilter: HealthFilter =
+    healthParam === "available" ||
+    healthParam === "low" ||
+    healthParam === "depleted"
+      ? healthParam
+      : "all";
+  const [entityFilter, setEntityFilter] = useState(tenant.companyCode ?? "all");
+  const [categoryFilter, setCategoryFilter] = useQueryState(
+    "category",
+    parseAsString.withDefault("all"),
+  );
+  const [search, setSearch] = useQueryState("q", parseAsString.withDefault(""));
   const [sorting, setSorting] = useState<SortingState>([]);
 
   const [inspectId, setInspectId] = useState<string | null>(null);
@@ -210,7 +229,7 @@ export function ComponentsInventoryView() {
           return (
             <div className="flex flex-col gap-0.5">
               <Link
-                href={`/components/${item.id}`}
+                href={tenantHref(`/components/${item.id}`)}
                 onClick={(e) => e.stopPropagation()}
                 className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
               >
@@ -234,7 +253,7 @@ export function ComponentsInventoryView() {
                 {item.name}
               </span>
               <span className="text-xs text-muted-foreground">
-                {item.manufacturer} · {item.category}
+                {item.manufacturer} Â· {item.category}
               </span>
             </div>
           );
@@ -325,13 +344,13 @@ export function ComponentsInventoryView() {
                       Quick Inspect
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link href={`/components/${item.id}`}>
+                      <Link href={tenantHref(`/components/${item.id}`)}>
                         <EyeIcon />
                         Open Detail
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link href={`/components/${item.id}/edit`}>
+                      <Link href={tenantHref(`/components/${item.id}/edit`)}>
                         <PencilIcon />
                         Edit Component
                       </Link>
@@ -365,7 +384,7 @@ export function ComponentsInventoryView() {
         },
       },
     ],
-    [],
+    [tenantHref],
   );
 
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -410,49 +429,52 @@ export function ComponentsInventoryView() {
                 Reset Demo
               </Button>
             ) : null}
-            <Button
-              variant="outline"
-              onClick={() => {
+            <ExportMenuButton
+              label="Export"
+              onExportCsv={() => {
                 exportComponentsToCsv(filteredItems);
-                toast.success(`Exported ${filteredItems.length} component(s)`);
+                toast.success(`Exported ${filteredItems.length} component(s) to CSV`);
               }}
-            >
-              <DownloadIcon data-icon="inline-start" />
-              Export CSV
-            </Button>
-            <Button asChild>
-              <Link href="/components/new">
-                <PlusIcon data-icon="inline-start" />
-                Add Component
-              </Link>
-            </Button>
+              onExportXlsx={async () => {
+                await exportComponentsToXlsx(filteredItems);
+                toast.success(`Exported ${filteredItems.length} component(s) to XLSX`);
+              }}
+            />
+            {canWriteComponents ? (
+              <Button asChild>
+                <Link href={tenantHref("/components/new")}>
+                  <PlusIcon data-icon="inline-start" />
+                  Add Component
+                </Link>
+              </Button>
+            ) : null}
           </>
         }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <ItamKpiCard
+        <KpiMetricCard
           tone="lavender"
           label="Component Pools"
           value={summary.totalTypes}
-          hint={`${summary.available} in stock · ${summary.low + summary.depleted} low/empty`}
+          hint={`${summary.available} in stock Â· ${summary.low + summary.depleted} low/empty`}
           icon={<CpuIcon className="size-4 text-primary" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="mint"
           label="Spare Units Remaining"
           value={summary.spareUnits}
           hint="Ready in IT storage bins"
           icon={<PackagePlusIcon className="size-4 text-(--status-emerald-fg)" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="peach"
           label="Installed in Assets"
           value={summary.installedUnits}
           hint="Linked to tracked host devices"
           icon={<Layers3Icon className="size-4 text-(--status-amber-fg)" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="blush"
           label="Total Part Valuation"
           value={formatIdr(summary.totalValue)}
@@ -680,7 +702,7 @@ export function ComponentsInventoryView() {
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5 pt-2">
-                  <CodeTagBadge
+                  <CodeChip
                     code={inspectItem.partCode}
                     className="bg-card"
                   />
@@ -749,13 +771,13 @@ export function ComponentsInventoryView() {
 
               <SheetFooter className="flex flex-wrap gap-2 border-t border-border">
                 <Button variant="outline" asChild>
-                  <Link href={`/components/${inspectItem.id}/edit`}>
+                  <Link href={tenantHref(`/components/${inspectItem.id}/edit`)}>
                     <PencilIcon data-icon="inline-start" />
                     Edit
                   </Link>
                 </Button>
                 <Button asChild className="flex-1">
-                  <Link href={`/components/${inspectItem.id}`}>
+                  <Link href={tenantHref(`/components/${inspectItem.id}`)}>
                     Open Full Detail
                     <ArrowUpRightIcon data-icon="inline-end" />
                   </Link>

@@ -4,8 +4,9 @@ import { useSyncExternalStore } from "react";
 
 import {
   downloadFormulaSafeCsv,
-  getTodayIsoDate,
-} from "@/modules/itam/asset-store";
+  downloadFormulaSafeXlsx,
+} from "@/lib/export-tabular";
+import { getTodayIsoDate } from "@/modules/itam/asset-store";
 import {
   type ConsumableCategory,
   type ConsumableMovementRecord,
@@ -343,6 +344,7 @@ export function exportConsumablesToCsv(items: ConsumableRecord[]): void {
       "Name",
       "Category",
       "Manufacturer",
+      "Entity Code",
       "Entity",
       "Location",
       "Qty Available",
@@ -359,6 +361,7 @@ export function exportConsumablesToCsv(items: ConsumableRecord[]): void {
       c.name,
       c.category,
       c.manufacturer,
+      c.entityCode,
       c.entityName,
       c.locationName,
       c.qtyAvailable,
@@ -369,5 +372,50 @@ export function exportConsumablesToCsv(items: ConsumableRecord[]): void {
       c.requestable ? "Yes" : "No",
       c.lastRestockedAt,
     ]),
+  );
+}
+
+export async function exportConsumablesToXlsx(
+  items: ConsumableRecord[],
+): Promise<void> {
+  await downloadFormulaSafeXlsx(
+    `consumables-stock-${getTodayIsoDate()}.xlsx`,
+    {
+      sheetName: "Consumables",
+      columns: [
+        { header: "SKU", isTextCode: true },
+        { header: "Item Code", isTextCode: true },
+        { header: "Name" },
+        { header: "Category" },
+        { header: "Manufacturer" },
+        { header: "Entity Code", isTextCode: true },
+        { header: "Entity" },
+        { header: "Location" },
+        { header: "Qty Available", numFmt: "#,##0" },
+        { header: "Min Alert", numFmt: "#,##0" },
+        { header: "Unit" },
+        { header: "Unit Cost (IDR)", numFmt: "#,##0" },
+        { header: "Stock Value (IDR)", numFmt: "#,##0" },
+        { header: "Requestable" },
+        { header: "Last Restocked", isTextCode: true },
+      ],
+      rows: items.map((c) => [
+        c.sku,
+        c.itemCode,
+        c.name,
+        c.category,
+        c.manufacturer,
+        c.entityCode,
+        c.entityName,
+        c.locationName,
+        c.qtyAvailable,
+        c.minAmt,
+        c.unit,
+        c.unitCostIdr,
+        c.qtyAvailable * c.unitCostIdr,
+        c.requestable ? "Yes" : "No",
+        c.lastRestockedAt,
+      ]),
+    },
   );
 }

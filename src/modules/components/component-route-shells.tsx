@@ -1,42 +1,22 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowLeftIcon, CpuIcon } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { EmptyResourceState } from "@/components/ds/empty-resource-state";
+import { useTenantHref } from "@/components/tenant-context";
 import { useComponentById } from "@/modules/components/component-store";
 import { ComponentDetailView } from "./component-detail-view";
 import { ComponentForm } from "./component-form";
 
 function ComponentMissingState({ id }: { id: string }) {
+  const tenantHref = useTenantHref();
   return (
-    <Card className="mx-auto max-w-lg">
-      <CardHeader className="items-center text-center">
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-(--pastel-blush) text-foreground">
-          <CpuIcon className="size-5" />
-        </span>
-        <CardTitle className="pt-2">Component not found</CardTitle>
-        <CardDescription>
-          No component matching <code className="font-mono">{id}</code> exists
-          in the store.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex justify-center">
-        <Button asChild>
-          <Link href="/components">
-            <ArrowLeftIcon data-icon="inline-start" />
-            Back to Components
-          </Link>
-        </Button>
-      </CardContent>
-    </Card>
+    <EmptyResourceState
+      title="Component not found"
+      id={id}
+      storeLabel="store"
+      backHref={tenantHref("/components")}
+      backLabel="Back to Components"
+      icon="cpu"
+    />
   );
 }
 

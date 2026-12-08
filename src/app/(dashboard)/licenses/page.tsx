@@ -1,10 +1,5 @@
-import { LicensesPoolsView } from "@/modules/licenses/licenses-pools-view";
+﻿import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "Licenses & Seats | Diastika ITSM",
-  description: "Software license pools, masked product keys, and seat allocations.",
-};
-
-export default function LicensesPage() {
-  return <LicensesPoolsView />;
+export default function LegacyRouteRedirect() {
+  redirect("/c/DB/licenses");
 }

@@ -1,19 +1,5 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
+﻿import { redirect } from "next/navigation";
 
-import { Skeleton } from "@/components/ui/skeleton";
-import { ComponentForm } from "@/modules/components/component-form";
-
-export const metadata: Metadata = {
-  title: "Register Component | ITSM & ITAM Platform",
-  description:
-    "Add new RAM, SSD, battery, or replacement hardware components to inventory.",
-};
-
-export default function NewComponentPage() {
-  return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
-      <ComponentForm />
-    </Suspense>
-  );
+export default function LegacyRouteRedirect() {
+  redirect("/c/DB/components/new");
 }

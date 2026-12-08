@@ -4,8 +4,9 @@ import { useSyncExternalStore } from "react";
 
 import {
   downloadFormulaSafeCsv,
-  getTodayIsoDate,
-} from "@/modules/itam/asset-store";
+  downloadFormulaSafeXlsx,
+} from "@/lib/export-tabular";
+import { getTodayIsoDate } from "@/modules/itam/asset-store";
 import type { AssetRecord } from "@/modules/itam/mock-assets";
 import {
   type ComponentCategory,
@@ -272,6 +273,7 @@ export function exportComponentsToCsv(items: ComponentRecord[]): void {
       "Component Name",
       "Category",
       "Manufacturer",
+      "Entity Code",
       "Entity",
       "Location",
       "Total Qty",
@@ -286,6 +288,7 @@ export function exportComponentsToCsv(items: ComponentRecord[]): void {
       c.name,
       c.category,
       c.manufacturer,
+      c.entityCode,
       c.entityName,
       c.locationName,
       c.qtyTotal,
@@ -294,5 +297,46 @@ export function exportComponentsToCsv(items: ComponentRecord[]): void {
       c.minAmt,
       c.purchaseCostIdr,
     ]),
+  );
+}
+
+export async function exportComponentsToXlsx(
+  items: ComponentRecord[],
+): Promise<void> {
+  await downloadFormulaSafeXlsx(
+    `components-inventory-${getTodayIsoDate()}.xlsx`,
+    {
+      sheetName: "Components",
+      columns: [
+        { header: "Part Code", isTextCode: true },
+        { header: "Serial / Batch", isTextCode: true },
+        { header: "Component Name" },
+        { header: "Category" },
+        { header: "Manufacturer" },
+        { header: "Entity Code", isTextCode: true },
+        { header: "Entity" },
+        { header: "Location" },
+        { header: "Total Qty", numFmt: "#,##0" },
+        { header: "Installed Qty", numFmt: "#,##0" },
+        { header: "Remaining Qty", numFmt: "#,##0" },
+        { header: "Min Alert", numFmt: "#,##0" },
+        { header: "Unit Cost (IDR)", numFmt: "#,##0" },
+      ],
+      rows: items.map((c) => [
+        c.partCode,
+        c.serialOrBatch,
+        c.name,
+        c.category,
+        c.manufacturer,
+        c.entityCode,
+        c.entityName,
+        c.locationName,
+        c.qtyTotal,
+        getComponentInstalledQty(c),
+        getComponentRemainingQty(c),
+        c.minAmt,
+        c.purchaseCostIdr,
+      ]),
+    },
   );
 }

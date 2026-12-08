@@ -1,10 +1,5 @@
-import { IamRbacView } from "@/modules/iam/components/iam-rbac-view";
+﻿import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "IAM & RBAC | Master Data | Diastika ITSM",
-  description: "Manage employee users, groups, multi-entity role scopes, and permission matrix.",
-};
-
-export default function MasterIamPage() {
-  return <IamRbacView />;
+export default function LegacyRouteRedirect() {
+  redirect("/c/DB/master/iam");
 }

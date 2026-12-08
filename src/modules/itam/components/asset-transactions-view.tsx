@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { parseAsString, useQueryState } from "nuqs";
 import {
   ArrowLeftRightIcon,
   ArrowUpRightIcon,
@@ -60,11 +61,14 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   downloadBastDocument,
 } from "@/modules/bast/bast-document-export";
+import { ExportMenuButton } from "@/components/ds/export-menu-button";
 import {
   downloadFormulaSafeCsv,
+  downloadFormulaSafeXlsx,
   getTodayIsoDate,
   useAssets,
 } from "@/modules/itam/asset-store";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import { type AssetRecord, formatIdr } from "@/modules/itam/mock-assets";
 import { CodeTagBadge } from "./asset-badges";
 import { ItamKpiCard, ItamSectionHeader } from "./itam-section-header";
@@ -146,10 +150,23 @@ function KindPrefixIcon({ kind }: { kind: TransactionKind }) {
 
 export function AssetTransactionsView() {
   const router = useRouter();
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
   const assets = useAssets();
-  const [kindFilter, setKindFilter] = useState<KindFilter>("all");
-  const [entityFilter, setEntityFilter] = useState("all");
-  const [search, setSearch] = useState("");
+  const [kindParam, setKindFilter] = useQueryState(
+    "kind",
+    parseAsString.withDefault("all"),
+  );
+  const kindFilter: KindFilter =
+    kindParam === "Handover" ||
+    kindParam === "Return" ||
+    kindParam === "Transfer" ||
+    kindParam === "Audit" ||
+    kindParam === "Maintenance"
+      ? kindParam
+      : "all";
+  const [entityFilter, setEntityFilter] = useState(tenant.companyCode ?? "all");
+  const [search, setSearch] = useQueryState("q", parseAsString.withDefault(""));
 
   const [pickMode, setPickMode] = useState<"checkout" | "checkin" | null>(null);
 
@@ -271,6 +288,37 @@ export function AssetTransactionsView() {
     });
   }
 
+  async function handleExportXlsx() {
+    await downloadFormulaSafeXlsx(`asset-transactions-${getTodayIsoDate()}.xlsx`, {
+      sheetName: "Asset Transactions",
+      columns: [
+        { header: "Date", isTextCode: true },
+        { header: "Event Type" },
+        { header: "Reference / BAST", isTextCode: true },
+        { header: "Entity Code", isTextCode: true },
+        { header: "Asset Tag", isTextCode: true },
+        { header: "Hardware Model" },
+        { header: "Actor / Vendor" },
+        { header: "Target / Scope" },
+        { header: "Cost (IDR)", numFmt: "#,##0" },
+        { header: "Notes" },
+      ],
+      rows: filteredEntries.map((e) => [
+        e.date,
+        KIND_BADGE_MAP[e.kind].label,
+        e.referenceCode ?? "-",
+        e.entityCode,
+        e.assetTag,
+        e.assetLabel,
+        e.actor,
+        e.target,
+        e.costIdr ?? 0,
+        e.notes,
+      ]),
+    });
+    toast.success(`Exported ${filteredEntries.length} transaction event(s) to XLSX`);
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <ItamSectionHeader
@@ -279,10 +327,11 @@ export function AssetTransactionsView() {
         description="Immutable REA custody, BAST handover, return, relocation, audit, and maintenance event history across Group A."
         actions={
           <>
-            <Button variant="outline" onClick={handleExportCsv}>
-              <DownloadIcon data-icon="inline-start" />
-              Export Ledger
-            </Button>
+            <ExportMenuButton
+              label="Export Ledger"
+              onExportCsv={handleExportCsv}
+              onExportXlsx={handleExportXlsx}
+            />
             <Button
               variant="outline"
               disabled={deployedAssets.length === 0}
@@ -445,7 +494,7 @@ export function AssetTransactionsView() {
                       <TableCell className="px-4 py-3">
                         <div className="flex flex-col gap-0.5">
                           <Link
-                            href={`/assets/${entry.assetId}`}
+                            href={tenantHref(`/assets/${entry.assetId}`)}
                             className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
                           >
                             {entry.assetTag}
@@ -514,7 +563,7 @@ export function AssetTransactionsView() {
                             </Button>
                           ) : null}
                           <Button size="xs" variant="ghost" asChild>
-                            <Link href={`/assets/${entry.assetId}`}>
+                            <Link href={tenantHref(`/assets/${entry.assetId}`)}>
                               View
                               <ArrowUpRightIcon data-icon="inline-end" />
                             </Link>
@@ -568,7 +617,7 @@ export function AssetTransactionsView() {
                     const currentMode = pickMode;
                     setPickMode(null);
                     if (currentMode) {
-                      router.push(`/assets/${asset.id}/${currentMode}`);
+                      router.push(tenantHref(`/assets/${asset.id}/${currentMode}`));
                     }
                   }}
                   className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 text-left transition-colors hover:bg-secondary"

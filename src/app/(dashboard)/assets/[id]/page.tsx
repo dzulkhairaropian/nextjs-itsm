@@ -1,36 +1,23 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
+﻿import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-import { Skeleton } from "@/components/ui/skeleton";
-import { AssetDetailRouteShell } from "@/modules/itam/components/asset-route-shells";
-import { MOCK_ASSETS } from "@/modules/itam/mock-assets";
-
-export const metadata: Metadata = {
-  title: "Asset Detail | ITSM & ITAM Platform",
-  description: "Detailed IT asset lifecycle, custody, maintenance, and audit trail.",
-};
-
-export function generateStaticParams() {
-  return MOCK_ASSETS.map((asset) => ({ id: asset.id }));
-}
-
-async function AssetDetailLoader({
+async function LegacyIdRedirectInner({
   params,
 }: {
   params: Promise<{ id: string }>;
-}) {
+}): Promise<React.ReactNode> {
   const { id } = await params;
-  return <AssetDetailRouteShell id={id} />;
+  redirect(`/c/DB/assets/${id}`);
 }
 
-export default function AssetDetailPage({
+export default function LegacyIdRedirectPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
-      <AssetDetailLoader params={params} />
+    <Suspense fallback={null}>
+      <LegacyIdRedirectInner params={params} />
     </Suspense>
   );
 }

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo } from "react";
 import Link from "next/link";
@@ -6,7 +6,6 @@ import {
   AlertTriangleIcon,
   CalendarClockIcon,
   CheckCircle2Icon,
-  DownloadIcon,
   RefreshCwIcon,
   WalletIcon,
   XCircleIcon,
@@ -29,11 +28,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ExportMenuButton } from "@/components/ds/export-menu-button";
+import { KpiMetricCard } from "@/components/ds/module-section-header";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import {
   downloadFormulaSafeCsv,
+  downloadFormulaSafeXlsx,
   getTodayIsoDate,
 } from "@/modules/itam/asset-store";
-import { ItamKpiCard } from "@/modules/itam/components/itam-section-header";
 import { formatIdr } from "@/modules/itam/mock-assets";
 import {
   renewLicenseOneYearInStore,
@@ -47,10 +49,13 @@ import { LicenseExpirationBadge } from "./license-badges";
 import { LicenseSectionHeader } from "./license-section-header";
 
 export function LicensesExpiringView() {
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
   const licenses = useLicenses();
 
   const renewalRows = useMemo(() => {
     return licenses
+      .filter((lic) => !tenant.companyCode || lic.entityCode === tenant.companyCode)
       .map((lic) => ({
         lic,
         state: getLicenseExpirationState(lic.expirationDate),
@@ -60,7 +65,7 @@ export function LicensesExpiringView() {
       .sort((a, b) =>
         (a.lic.expirationDate ?? "").localeCompare(b.lic.expirationDate ?? ""),
       );
-  }, [licenses]);
+  }, [licenses, tenant.companyCode]);
 
   const expiredCount = renewalRows.filter((r) => r.state === "Expired").length;
   const expiringCount = renewalRows.filter(
@@ -100,6 +105,40 @@ export function LicensesExpiringView() {
     toast.success(`Exported ${renewalRows.length} renewal item(s)`);
   }
 
+  async function handleExportXlsx() {
+    await downloadFormulaSafeXlsx(
+      `license-renewals-${getTodayIsoDate()}.xlsx`,
+      {
+        sheetName: "License Renewals",
+        columns: [
+          { header: "Status" },
+          { header: "License Code", isTextCode: true },
+          { header: "Software" },
+          { header: "Entity Code", isTextCode: true },
+          { header: "Entity" },
+          { header: "Supplier" },
+          { header: "Expiration Date", isTextCode: true },
+          { header: "Allocated Seats", numFmt: "#,##0" },
+          { header: "Total Seats", numFmt: "#,##0" },
+          { header: "Est. Renewal (IDR)", numFmt: "#,##0" },
+        ],
+        rows: renewalRows.map((r) => [
+          r.state,
+          r.lic.licenseCode,
+          r.lic.name,
+          r.lic.entityCode,
+          r.lic.entityName,
+          r.lic.supplier,
+          r.lic.expirationDate ?? "-",
+          r.allocated,
+          r.lic.totalSeats,
+          r.lic.purchaseCostIdr,
+        ]),
+      },
+    );
+    toast.success(`Exported ${renewalRows.length} renewal item(s) to XLSX`);
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <LicenseSectionHeader
@@ -107,36 +146,37 @@ export function LicensesExpiringView() {
         title="Expiring Licenses & Renewals"
         description="Track software subscriptions expiring within 90 days or already expired, and extend renewal terms."
         actions={
-          <Button variant="outline" onClick={handleExport}>
-            <DownloadIcon data-icon="inline-start" />
-            Export Renewal Plan
-          </Button>
+          <ExportMenuButton
+            label="Export Renewal Plan"
+            onExportCsv={handleExport}
+            onExportXlsx={handleExportXlsx}
+          />
         }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <ItamKpiCard
+        <KpiMetricCard
           tone="blush"
           label="Expired Subscriptions"
           value={expiredCount}
           hint="Immediate compliance renewal"
           icon={<XCircleIcon className="size-4 text-(--status-rose-fg)" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="peach"
           label="Expiring Within 90d"
           value={expiringCount}
           hint="PO approval recommended"
           icon={<AlertTriangleIcon className="size-4 text-(--status-amber-fg)" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="lavender"
           label="Total Tracked Pools"
           value={licenses.length}
           hint="Active + perpetual contracts"
           icon={<CalendarClockIcon className="size-4 text-primary" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="mint"
           label="Est. Renewal Spend"
           value={formatIdr(renewalBudget)}
@@ -172,7 +212,7 @@ export function LicensesExpiringView() {
                     <TableCell className="px-4 py-3">
                       <div className="flex flex-col gap-0.5">
                         <Link
-                          href={`/licenses/${lic.id}`}
+                          href={tenantHref(`/licenses/${lic.id}`)}
                           className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
                         >
                           {lic.licenseCode}
@@ -181,7 +221,7 @@ export function LicensesExpiringView() {
                           {lic.name}
                         </span>
                         <span className="text-xs text-muted-foreground">
-                          {lic.entityName} · {lic.supplier}
+                          {lic.entityName} Â· {lic.supplier}
                         </span>
                       </div>
                     </TableCell>

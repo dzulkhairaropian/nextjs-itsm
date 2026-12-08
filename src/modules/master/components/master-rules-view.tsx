@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   CalculatorIcon,
@@ -7,7 +7,6 @@ import {
   HashIcon,
   PlusIcon,
   SlidersHorizontalIcon,
-  SparklesIcon,
   Trash2Icon,
 } from "lucide-react";
 import { useState } from "react";
@@ -50,9 +49,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
-import { ItamKpiCard } from "@/modules/itam/components/itam-section-header";
-import type { StatusTone } from "@/modules/itam/mock-assets";
+import { CodeChip } from "@/components/ds/code-chip";
+import { IconPicker } from "@/components/ds/icon-picker";
+import { KpiMetricCard } from "@/components/ds/module-section-header";
+import { useTenantScope } from "@/components/tenant-context";
+import type { StatusTone } from "@/lib/design-system";
 import {
   formatNumberingPreview,
   resetMasterStore,
@@ -85,12 +86,29 @@ const BEHAVIORAL_FLAGS: Array<{ key: StatusFlagKey; label: string }> = [
   { key: "isTerminal", label: "Terminal" },
 ];
 
+const NUMBERING_BUILDER_TOKENS = [
+  "{ENTITY_CODE}",
+  "{PRODUCT_CODE}",
+  "{DEPT_CODE}",
+  "{CAT_CODE}",
+  "{BAST_TYPE}",
+  "{YY}",
+  "{MM}",
+  "{DD}",
+  "{YYMM}",
+  "{SEQ:3}",
+  "{SEQ:4}",
+] as const;
+
 export function MasterRulesView() {
+  const tenant = useTenantScope();
   const data = useMasterDataset();
   const [activeTab, setActiveTab] = useState<RulesTab>("statuses");
 
   // Numbering live simulator inputs
-  const [simEntity, setSimEntity] = useState("DB");
+  const [simEntity, setSimEntity] = useState<string>(
+    tenant.companyCode ?? "DB",
+  );
   const [simProduct, setSimProduct] = useState("NB");
   const [simDept, setSimDept] = useState("FAT");
   const [simBastType, setSimBastType] = useState("HO");
@@ -172,7 +190,7 @@ export function MasterRulesView() {
   return (
     <div className="flex flex-col gap-6">
       <MasterSectionHeader
-        title="Master Data — Statuses, Priorities & Rules"
+        title="Master Data â€” Statuses, Priorities & Rules"
         description="Zero-Enum behavioral lookups, SLA priorities, atomic numbering templates, depreciation schedules, and JSONB custom fieldsets."
         onResetDemo={() => {
           resetMasterStore();
@@ -194,28 +212,28 @@ export function MasterRulesView() {
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <ItamKpiCard
+        <KpiMetricCard
           label="Zero-Enum Statuses"
           value={data.statusLabels.length}
           hint="ITAM & Service Desk behavioral flags"
           tone="lavender"
           icon={<SlidersHorizontalIcon className="size-4" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           label="SLA Priorities"
           value={data.priorities.length}
           hint="TTO / TTR escalation baselines"
           tone="mint"
           icon={<GaugeIcon className="size-4" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           label="Numbering Rules"
           value={data.numberingRules.length}
           hint="Atomic sequence generators"
           tone="peach"
           icon={<HashIcon className="size-4" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           label="Depreciation & Fieldsets"
           value={`${data.depreciationRules.length} / ${data.customFieldsets.length}`}
           hint="Valuation & JSONB schemas"
@@ -280,7 +298,7 @@ export function MasterRulesView() {
                           />
                         </TableCell>
                         <TableCell>
-                          <CodeTagBadge code={st.code} />
+                          <CodeChip code={st.code} />
                         </TableCell>
                         <TableCell>
                           <Badge variant="outline">
@@ -344,7 +362,7 @@ export function MasterRulesView() {
                           />
                         </TableCell>
                         <TableCell>
-                          <CodeTagBadge code={pri.code} />
+                          <CodeChip code={pri.code} />
                         </TableCell>
                         <TableCell className="tabular-nums">{pri.sortOrder}</TableCell>
                         <TableCell className="tabular-nums">
@@ -453,7 +471,7 @@ export function MasterRulesView() {
                             {rule.pattern}
                           </TableCell>
                           <TableCell>
-                            <CodeTagBadge code={preview} copyable />
+                            <CodeChip code={preview} copyable />
                           </TableCell>
                           <TableCell>
                             <Badge variant="outline">{rule.resetScope}</Badge>
@@ -610,56 +628,16 @@ export function MasterRulesView() {
               />
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <Label>Color Tone</Label>
-                <Select
-                  value={newTone}
-                  onValueChange={(v) => setNewTone(v as StatusTone)}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="emerald">Emerald</SelectItem>
-                      <SelectItem value="sky">Sky</SelectItem>
-                      <SelectItem value="amber">Amber</SelectItem>
-                      <SelectItem value="rose">Rose</SelectItem>
-                      <SelectItem value="purple">Purple</SelectItem>
-                      <SelectItem value="stone">Stone</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label>Lucide Icon</Label>
-                <Select value={newIcon} onValueChange={setNewIcon}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="sparkles">Sparkles</SelectItem>
-                      <SelectItem value="check-circle-2">Check Circle</SelectItem>
-                      <SelectItem value="user-check">User Check</SelectItem>
-                      <SelectItem value="wrench">Wrench</SelectItem>
-                      <SelectItem value="pause-circle">Pause Circle</SelectItem>
-                      <SelectItem value="alert-octagon">Alert Octagon</SelectItem>
-                      <SelectItem value="archive">Archive</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2">
-              <SparklesIcon className="size-4 text-muted-foreground" />
-              <span className="text-xs text-muted-foreground">Preview:</span>
-              <MasterToneBadge
-                label={newName.trim() || "Preview Status"}
+            <div className="flex flex-col gap-1.5">
+              <Label>Icon &amp; Semantic Tone</Label>
+              <IconPicker
                 icon={newIcon}
                 tone={newTone}
+                previewLabel={newName.trim() || "Preview Status"}
+                onChange={(next) => {
+                  setNewIcon(next.icon);
+                  setNewTone(next.tone);
+                }}
               />
             </div>
 
@@ -704,14 +682,41 @@ export function MasterRulesView() {
                 onChange={(e) => setRuleField(e.target.value)}
               />
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <Label htmlFor="nr-pattern">Pattern *</Label>
               <Input
                 id="nr-pattern"
                 required
                 value={rulePattern}
                 onChange={(e) => setRulePattern(e.target.value)}
+                className="font-mono text-xs"
               />
+              <div className="flex flex-wrap gap-1.5">
+                {NUMBERING_BUILDER_TOKENS.map((token) => (
+                  <button
+                    key={token}
+                    type="button"
+                    onClick={() => setRulePattern((prev) => `${prev}${token}`)}
+                    className="rounded-md border border-border bg-secondary px-1.5 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:bg-accent"
+                  >
+                    + {token}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-muted/35 px-3 py-2 text-xs">
+                <span className="text-muted-foreground">Live preview:</span>
+                <CodeChip
+                  code={formatNumberingPreview(rulePattern, {
+                    entityCode: simEntity,
+                    productCode: simProduct,
+                    deptCode: simDept,
+                    catCode: "MOU",
+                    bastTypeCode: simBastType,
+                    nextSeq: 1,
+                  })}
+                  copyable={false}
+                />
+              </div>
             </div>
             <div className="flex flex-col gap-1.5">
               <Label>Reset Scope</Label>

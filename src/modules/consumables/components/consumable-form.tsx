@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -62,8 +62,9 @@ import type {
   ConsumableRecord,
   ConsumableUnit,
 } from "@/modules/consumables/mock-consumables";
+import { CodeChip } from "@/components/ds/code-chip";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import { getTodayIsoDate } from "@/modules/itam/asset-store";
-import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
 import { formatIdr } from "@/modules/itam/mock-assets";
 import { ConsumableHealthBadge } from "./consumable-badges";
 
@@ -102,10 +103,12 @@ export function ConsumableForm({
   editItem?: ConsumableRecord;
 }) {
   const router = useRouter();
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
   const existingItems = useConsumables();
 
   const [entityCode, setEntityCode] = useState<ConsumableRecord["entityCode"]>(
-    editItem?.entityCode ?? "DB",
+    editItem?.entityCode ?? tenant.companyCode ?? "DB",
   );
   const [category, setCategory] = useState<ConsumableCategory>(
     editItem?.category ?? "Peripherals",
@@ -203,7 +206,7 @@ export function ConsumableForm({
         notes: notes.trim() || null,
       });
       toast.success(`Updated ${effectiveSku}`);
-      router.push(`/consumables/${editItem.id}`);
+      router.push(tenantHref(`/consumables/${editItem.id}`));
       return;
     }
 
@@ -259,7 +262,7 @@ export function ConsumableForm({
       setManualSku("");
       return;
     }
-    router.push(`/consumables/${newRecord.id}`);
+    router.push(tenantHref(`/consumables/${newRecord.id}`));
   }
 
   return (
@@ -269,13 +272,13 @@ export function ConsumableForm({
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/dashboard">Dashboard</Link>
+                <Link href={tenantHref("/dashboard")}>Dashboard</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/consumables">Consumables</Link>
+                <Link href={tenantHref("/consumables")}>Consumables</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -283,7 +286,7 @@ export function ConsumableForm({
               <>
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild>
-                    <Link href={`/consumables/${editItem.id}`}>
+                    <Link href={tenantHref(`/consumables/${editItem.id}`)}>
                       {editItem.sku}
                     </Link>
                   </BreadcrumbLink>
@@ -305,8 +308,8 @@ export function ConsumableForm({
           <Link
             href={
               mode === "edit" && editItem
-                ? `/consumables/${editItem.id}`
-                : "/consumables"
+                ? tenantHref(`/consumables/${editItem.id}`)
+                : tenantHref("/consumables")
             }
           >
             <ArrowLeftIcon data-icon="inline-start" />
@@ -500,7 +503,7 @@ export function ConsumableForm({
                       <span className="text-muted-foreground">
                         Next Generated SKU
                       </span>
-                      <CodeTagBadge code={autoSku} />
+                      <CodeChip code={autoSku} />
                     </div>
                   )}
                 </div>
@@ -627,7 +630,7 @@ export function ConsumableForm({
                     {name.trim() || "Untitled Consumable"}
                   </CardTitle>
                   <CardDescription>
-                    {manufacturer} · {category}
+                    {manufacturer} Â· {category}
                   </CardDescription>
                 </div>
                 <ConsumableHealthBadge
@@ -637,7 +640,7 @@ export function ConsumableForm({
               </div>
 
               <div className="flex flex-wrap gap-1.5 pt-2">
-                <CodeTagBadge
+                <CodeChip
                   code={effectiveSku}
                   copyable={false}
                   className="bg-card"
@@ -725,8 +728,8 @@ export function ConsumableForm({
                 <Link
                   href={
                     mode === "edit" && editItem
-                      ? `/consumables/${editItem.id}`
-                      : "/consumables"
+                      ? tenantHref(`/consumables/${editItem.id}`)
+                      : tenantHref("/consumables")
                   }
                 >
                   Cancel

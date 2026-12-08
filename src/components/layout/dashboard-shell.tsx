@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpenIcon,
-  Building2Icon,
+  CheckIcon,
   ChevronRightIcon,
+  ChevronsUpDownIcon,
   ClipboardCheckIcon,
   CpuIcon,
   FileCheck2Icon,
+  GlobeIcon,
   KeyRoundIcon,
   LaptopIcon,
   LayoutDashboardIcon,
@@ -22,10 +24,25 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { useAppAbility } from "@/components/ability-context";
 import { BrandMarkIcon } from "@/components/brand-mark";
 import { useBranding } from "@/components/branding-provider";
+import { DynamicIcon } from "@/components/ds/dynamic-icon";
+import { EntityBadge } from "@/components/ds/tone-badge";
 import { AppHeaderActions } from "@/components/layout/app-header-actions";
+import { CommandSearch } from "@/components/layout/command-search";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import {
   Sidebar,
@@ -46,16 +63,18 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { GROUP_ENTITY, TENANT_ENTITIES } from "@/lib/design-system";
+import { buildSwitchScopeHref, stripTenantPrefix } from "@/lib/tenant-routes";
 import type { DemoAccountProfile } from "@/modules/iam/demo-session";
 
 type SidebarSubItem = {
   label: string;
-  href: string;
+  path: string;
 };
 
 type SidebarNavItem = {
   label: string;
-  href: string | null;
+  path: string | null;
   exact?: boolean;
   matchPrefix?: string;
   icon: React.ComponentType;
@@ -69,7 +88,7 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
     items: [
       {
         label: "Dashboard",
-        href: "/dashboard",
+        path: "/dashboard",
         exact: true,
         icon: LayoutDashboardIcon,
       },
@@ -80,45 +99,45 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
     items: [
       {
         label: "IT Assets",
-        href: "/assets",
+        path: "/assets",
         matchPrefix: "/assets",
         icon: LaptopIcon,
         subItems: [
-          { label: "Inventory", href: "/assets" },
-          { label: "Replacements Planner", href: "/assets/replacements" },
-          { label: "Transactions", href: "/assets/transactions" },
-          { label: "Transfers", href: "/assets/transfers" },
+          { label: "Inventory", path: "/assets" },
+          { label: "Replacements Planner", path: "/assets/replacements" },
+          { label: "Transactions", path: "/assets/transactions" },
+          { label: "Transfers", path: "/assets/transfers" },
         ],
       },
       {
         label: "Consumables",
-        href: "/consumables",
+        path: "/consumables",
         matchPrefix: "/consumables",
         icon: PackageIcon,
         subItems: [
-          { label: "Stock Inventory", href: "/consumables" },
-          { label: "Low-Stock Alerts", href: "/consumables/low-stock" },
-          { label: "Stock Movements", href: "/consumables/movements" },
+          { label: "Stock Inventory", path: "/consumables" },
+          { label: "Low-Stock Alerts", path: "/consumables/low-stock" },
+          { label: "Stock Movements", path: "/consumables/movements" },
         ],
       },
       {
         label: "Components",
-        href: "/components",
+        path: "/components",
         matchPrefix: "/components",
         icon: CpuIcon,
         subItems: [
-          { label: "Parts Inventory", href: "/components" },
-          { label: "Installed Parts", href: "/components/installations" },
+          { label: "Parts Inventory", path: "/components" },
+          { label: "Installed Parts", path: "/components/installations" },
         ],
       },
       {
         label: "Licenses & Seats",
-        href: "/licenses",
+        path: "/licenses",
         matchPrefix: "/licenses",
         icon: KeyRoundIcon,
         subItems: [
-          { label: "License Pools", href: "/licenses" },
-          { label: "Expiring & Renewals", href: "/licenses/expiring" },
+          { label: "License Pools", path: "/licenses" },
+          { label: "Expiring & Renewals", path: "/licenses/expiring" },
         ],
       },
     ],
@@ -128,19 +147,28 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
     items: [
       {
         label: "BAST Documents",
-        href: null,
+        path: "/bast",
+        matchPrefix: "/bast",
         icon: FileCheck2Icon,
-        phaseNote: "Unified BAST Builder & PDF/Signature will be built in Phase 2.",
+        subItems: [
+          { label: "BAST Ledger", path: "/bast" },
+          { label: "New Unified BAST", path: "/bast/new" },
+        ],
       },
       {
         label: "Service Tickets",
-        href: null,
+        path: "/tickets",
+        matchPrefix: "/tickets",
         icon: LifeBuoyIcon,
-        phaseNote: "ITSM Ticketing & SLA Engine will be built in Phase 3.",
+        subItems: [
+          { label: "Tickets Queue", path: "/tickets" },
+          { label: "SLA & Escalations", path: "/tickets/sla" },
+          { label: "New Ticket", path: "/tickets/new" },
+        ],
       },
       {
         label: "Knowledge Base",
-        href: null,
+        path: null,
         icon: BookOpenIcon,
         phaseNote: "Knowledge Base portal will be built in Phase 3.",
       },
@@ -151,26 +179,26 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
     items: [
       {
         label: "Stock Opname",
-        href: null,
+        path: null,
         icon: ClipboardCheckIcon,
         phaseNote: "Physical QR Stock Count will be built in Phase 4.",
       },
       {
         label: "Appearance & Branding",
-        href: "/settings/appearance",
+        path: "/settings/appearance",
         matchPrefix: "/settings",
         icon: PaletteIcon,
       },
       {
         label: "Master Data & IAM",
-        href: "/master",
+        path: "/master",
         matchPrefix: "/master",
         icon: SettingsIcon,
         subItems: [
-          { label: "Organization", href: "/master" },
-          { label: "Item Catalog", href: "/master/catalog" },
-          { label: "Statuses & Rules", href: "/master/rules" },
-          { label: "IAM & RBAC", href: "/master/iam" },
+          { label: "Organization", path: "/master" },
+          { label: "Item Catalog", path: "/master/catalog" },
+          { label: "Statuses & Rules", path: "/master/rules" },
+          { label: "IAM & RBAC", path: "/master/iam" },
         ],
       },
     ],
@@ -185,21 +213,32 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
+  const normalizedPathname = stripTenantPrefix(pathname);
   const { branding } = useBranding();
+  const { roleName, previewRoleSlug, setPreviewRoleSlug } = useAppAbility();
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({
     "IT Assets": true,
     Consumables: true,
     Components: true,
     "Licenses & Seats": true,
+    "BAST Documents": true,
+    "Service Tickets": true,
     "Master Data & IAM": true,
   });
+
+  function switchScope(targetScopeCode: string) {
+    router.push(buildSwitchScopeHref(pathname, targetScopeCode));
+  }
 
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon">
         <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-3 group-data-[collapsible=icon]:px-2">
           <Link
-            href="/dashboard"
+            href={tenantHref("/dashboard")}
             className="flex items-center gap-2.5 rounded-md group-data-[collapsible=icon]:justify-center"
           >
             <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
@@ -224,23 +263,26 @@ export function DashboardShell({
                 <SidebarMenu>
                   {group.items.map((item) => {
                     const Icon = item.icon;
-                    const prefix = item.matchPrefix ?? item.href ?? "";
+                    const prefix = item.matchPrefix ?? item.path ?? "";
                     const isSubRoute =
                       item.subItems !== undefined &&
                       prefix.length > 0 &&
-                      pathname.startsWith(prefix);
-                    const isActive = item.href
+                      normalizedPathname.startsWith(prefix);
+                    const isActive = item.path
                       ? item.exact
-                        ? pathname === item.href
-                        : pathname.startsWith(item.matchPrefix ?? item.href)
+                        ? normalizedPathname === item.path
+                        : normalizedPathname.startsWith(
+                            item.matchPrefix ?? item.path,
+                          )
                       : false;
 
-                    if (item.subItems && item.href) {
-                      const isExpanded = Boolean(openMenus[item.label]) || isSubRoute;
+                    if (item.subItems && item.path) {
+                      const isExpanded =
+                        Boolean(openMenus[item.label]) || isSubRoute;
                       const dedicatedChildPaths = new Set(
                         item.subItems
-                          .filter((sub) => sub.href !== item.href)
-                          .map((sub) => sub.href),
+                          .filter((sub) => sub.path !== item.path)
+                          .map((sub) => sub.path),
                       );
                       return (
                         <SidebarMenuItem key={item.label}>
@@ -249,7 +291,7 @@ export function DashboardShell({
                             isActive={isActive}
                             tooltip={item.label}
                           >
-                            <Link href={item.href}>
+                            <Link href={tenantHref(item.path)}>
                               <Icon />
                               <span>{item.label}</span>
                             </Link>
@@ -277,18 +319,22 @@ export function DashboardShell({
                             <SidebarMenuSub>
                               {item.subItems.map((sub) => {
                                 const subActive =
-                                  sub.href === item.href
-                                    ? pathname === item.href ||
-                                      (pathname.startsWith(`${item.href}/`) &&
-                                        !dedicatedChildPaths.has(pathname))
-                                    : pathname === sub.href;
+                                  sub.path === item.path
+                                    ? normalizedPathname === item.path ||
+                                      (normalizedPathname.startsWith(
+                                        `${item.path}/`,
+                                      ) &&
+                                        !dedicatedChildPaths.has(
+                                          normalizedPathname,
+                                        ))
+                                    : normalizedPathname === sub.path;
                                 return (
-                                  <SidebarMenuSubItem key={sub.href}>
+                                  <SidebarMenuSubItem key={sub.path}>
                                     <SidebarMenuSubButton
                                       asChild
                                       isActive={subActive}
                                     >
-                                      <Link href={sub.href}>
+                                      <Link href={tenantHref(sub.path)}>
                                         <span>{sub.label}</span>
                                       </Link>
                                     </SidebarMenuSubButton>
@@ -301,7 +347,7 @@ export function DashboardShell({
                       );
                     }
 
-                    if (item.href) {
+                    if (item.path) {
                       return (
                         <SidebarMenuItem key={item.label}>
                           <SidebarMenuButton
@@ -309,7 +355,7 @@ export function DashboardShell({
                             isActive={isActive}
                             tooltip={item.label}
                           >
-                            <Link href={item.href}>
+                            <Link href={tenantHref(item.path)}>
                               <Icon />
                               <span>{item.label}</span>
                             </Link>
@@ -360,16 +406,74 @@ export function DashboardShell({
 
       <SidebarInset className="min-w-0">
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-3 border-b border-border bg-card/90 px-4 backdrop-blur-md md:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
             <SidebarTrigger />
             <Separator orientation="vertical" className="h-5" />
             <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground md:hidden">
               <BrandMarkIcon icon={branding.brandIcon} className="size-4" />
             </span>
-            <Badge variant="outline">
-              <Building2Icon data-icon="inline-start" />
-              {session.entityName}
-            </Badge>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 gap-2 px-2.5"
+                  aria-label="Switch company or group workspace"
+                >
+                  <EntityBadge
+                    companyCode={tenant.scopeCode}
+                    showName
+                    className="border-0 bg-transparent px-0 py-0"
+                  />
+                  <ChevronsUpDownIcon className="size-3.5 text-muted-foreground" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-72">
+                <DropdownMenuLabel className="text-xs text-muted-foreground">
+                  Workspace Scope (URL-isolated)
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuItem onSelect={() => switchScope(GROUP_ENTITY.code)}>
+                    <GlobeIcon />
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate text-xs font-medium">
+                        {GROUP_ENTITY.name}
+                      </span>
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        /g/dashboard
+                      </span>
+                    </div>
+                    {tenant.isGroupMode ? <CheckIcon /> : null}
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  {TENANT_ENTITIES.map((entity) => {
+                    const isSelected = tenant.companyCode === entity.code;
+                    return (
+                      <DropdownMenuItem
+                        key={entity.code}
+                        onSelect={() => switchScope(entity.code)}
+                      >
+                        <DynamicIcon name={entity.icon} />
+                        <div className="flex min-w-0 flex-1 flex-col">
+                          <span className="truncate text-xs font-medium">
+                            {entity.name}
+                          </span>
+                          <span className="font-mono text-[11px] text-muted-foreground">
+                            /c/{entity.code}/... · {entity.city}
+                          </span>
+                        </div>
+                        {isSelected ? <CheckIcon /> : null}
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <Badge
               variant="secondary"
               className="hidden bg-(--pastel-mint) text-(--status-emerald-fg) sm:inline-flex"
@@ -377,9 +481,28 @@ export function DashboardShell({
               <ShieldCheckIcon data-icon="inline-start" />
               Demo Mode
             </Badge>
+            {previewRoleSlug ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 gap-1.5 border-amber-400/60 bg-amber-500/10 px-2 text-xs text-amber-700 dark:text-amber-300"
+                onClick={() => {
+                  setPreviewRoleSlug(null);
+                  toast.info("Restored default Super Admin CASL ability");
+                }}
+                title="Click to exit CASL role preview"
+              >
+                <ShieldCheckIcon className="size-3.5" />
+                CASL: {roleName} ×
+              </Button>
+            ) : null}
           </div>
 
-          <AppHeaderActions session={session} />
+          <div className="flex items-center gap-2">
+            <CommandSearch />
+            <AppHeaderActions session={session} />
+          </div>
         </header>
 
         <main className="mx-auto flex w-full max-w-[1600px] min-w-0 flex-col gap-6 p-4 md:p-6">

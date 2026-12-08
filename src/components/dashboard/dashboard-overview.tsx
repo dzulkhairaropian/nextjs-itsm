@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowRightIcon,
   FileCheck2Icon,
@@ -12,6 +12,9 @@ import {
   PlusIcon,
   ShieldCheckIcon,
 } from "lucide-react";
+
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
+import { buildSwitchScopeHref } from "@/lib/tenant-routes";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -42,7 +45,11 @@ import {
 import { WorkspaceOperationsQueueCard } from "./fleet-tables";
 
 export function DashboardOverview({ userEmail }: { userEmail: string }) {
-  const [scope, setScope] = useState<EntityScopeKey>("GRPA");
+  const pathname = usePathname();
+  const router = useRouter();
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
+  const scope = (tenant.isGroupMode ? "GRPA" : tenant.scopeCode) as EntityScopeKey;
   const summary = FLEET_SUMMARY_BY_ENTITY[scope];
 
   const highlights = [
@@ -92,7 +99,9 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
           <div className="flex flex-wrap items-center gap-2">
             <Select
               value={scope}
-              onValueChange={(value) => setScope(value as EntityScopeKey)}
+              onValueChange={(value) =>
+                router.push(buildSwitchScopeHref(pathname, value))
+              }
             >
               <SelectTrigger
                 className="w-[215px]"
@@ -111,11 +120,11 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
             </Select>
 
             <Button variant="outline" asChild>
-              <Link href="/assets">Browse Assets</Link>
+              <Link href={tenantHref("/assets")}>Browse Assets</Link>
             </Button>
 
             <Button asChild>
-              <Link href="/assets/new">
+              <Link href={tenantHref("/assets/new")}>
                 <PlusIcon data-icon="inline-start" />
                 Register Asset
               </Link>
@@ -209,13 +218,13 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
 
             <div className="flex flex-col gap-2">
               <Button variant="outline" className="justify-between" asChild>
-                <Link href="/assets">
+                <Link href={tenantHref("/assets")}>
                   <span>Open Asset Registry & Inspector</span>
                   <ArrowRightIcon data-icon="inline-end" />
                 </Link>
               </Button>
               <Button variant="outline" className="justify-between" asChild>
-                <Link href="/assets/new">
+                <Link href={tenantHref("/assets/new")}>
                   <span>Receive Single or Bulk Hardware</span>
                   <ArrowRightIcon data-icon="inline-end" />
                 </Link>

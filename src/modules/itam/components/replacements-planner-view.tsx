@@ -8,7 +8,6 @@ import {
   CalendarClockIcon,
   CheckCircle2Icon,
   CopyPlusIcon,
-  DownloadIcon,
   FlameIcon,
   RefreshCwIcon,
   WalletIcon,
@@ -53,12 +52,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ExportMenuButton } from "@/components/ds/export-menu-button";
 import {
   downloadFormulaSafeCsv,
+  downloadFormulaSafeXlsx,
   getTodayIsoDate,
   retireAssetInStore,
   useAssets,
 } from "@/modules/itam/asset-store";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import {
   type AssetRecord,
   formatIdr,
@@ -114,10 +116,12 @@ function estimateReplacementCost(asset: AssetRecord): number {
 }
 
 export function ReplacementsPlannerView() {
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
   const assets = useAssets();
   const [thresholdYears, setThresholdYears] = useState<number>(4);
   const [includeBroken, setIncludeBroken] = useState(true);
-  const [entityFilter, setEntityFilter] = useState("all");
+  const [entityFilter, setEntityFilter] = useState(tenant.companyCode ?? "all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [tierFilter, setTierFilter] = useState<TierFilter>("all");
   const [retireTarget, setRetireTarget] = useState<AssetRecord | null>(null);
@@ -265,6 +269,46 @@ export function ReplacementsPlannerView() {
     });
   }
 
+  async function handleExportPlanXlsx() {
+    await downloadFormulaSafeXlsx(
+      `asset-replacements-plan-${getTodayIsoDate()}.xlsx`,
+      {
+        sheetName: "Replacements Plan",
+        columns: [
+          { header: "Urgency Tier" },
+          { header: "Asset Tag", isTextCode: true },
+          { header: "Entity Code", isTextCode: true },
+          { header: "Dept Code", isTextCode: true },
+          { header: "Model" },
+          { header: "Entity" },
+          { header: "Department" },
+          { header: "Holder" },
+          { header: "Age (Years)", numFmt: "0.0" },
+          { header: "Warranty Until", isTextCode: true },
+          { header: "Current Status" },
+          { header: "Est. Replacement Cost (IDR)", numFmt: "#,##0" },
+          { header: "Recommendation Reason" },
+        ],
+        rows: visibleRows.map((row) => [
+          TIER_META[row.tier].label,
+          row.asset.assetTag,
+          row.asset.entityCode,
+          row.asset.departmentCode,
+          `${row.asset.brand} ${row.asset.productName}`,
+          row.asset.entityName,
+          row.asset.departmentName,
+          row.asset.assignedUser ?? "Unassigned",
+          Number(row.ageYears.toFixed(1)),
+          row.asset.warrantyUntil,
+          row.asset.status.label,
+          row.estimatedReplacementIdr,
+          row.reason,
+        ]),
+      },
+    );
+    toast.success(`Exported ${visibleRows.length} planned item(s) to XLSX`);
+  }
+
   function confirmRetire() {
     if (!retireTarget) return;
     const tag = retireTarget.assetTag;
@@ -283,12 +327,13 @@ export function ReplacementsPlannerView() {
         description="Forecast hardware refresh cycles, aged units, and CapEx budget across Group A based on lifecycle age and warranty expiry."
         actions={
           <>
-            <Button variant="outline" onClick={handleExportPlan}>
-              <DownloadIcon data-icon="inline-start" />
-              Export Plan CSV
-            </Button>
+            <ExportMenuButton
+              label="Export Plan"
+              onExportCsv={handleExportPlan}
+              onExportXlsx={handleExportPlanXlsx}
+            />
             <Button asChild>
-              <Link href="/assets/new">
+              <Link href={tenantHref("/assets/new")}>
                 <RefreshCwIcon data-icon="inline-start" />
                 Procure Replacement
               </Link>
@@ -454,7 +499,7 @@ export function ReplacementsPlannerView() {
                       <div className="flex flex-col gap-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <Link
-                            href={`/assets/${row.asset.id}`}
+                            href={tenantHref(`/assets/${row.asset.id}`)}
                             className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
                           >
                             {row.asset.assetTag}
@@ -518,7 +563,7 @@ export function ReplacementsPlannerView() {
                     <TableCell className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <Button size="xs" variant="outline" asChild>
-                          <Link href={`/assets/new?clone=${row.asset.id}`}>
+                          <Link href={tenantHref(`/assets/new?clone=${row.asset.id}`)}>
                             <CopyPlusIcon data-icon="inline-start" />
                             Order Replacement
                           </Link>

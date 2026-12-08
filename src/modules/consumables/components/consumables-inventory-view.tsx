@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { parseAsString, useQueryState } from "nuqs";
 import {
   type ColumnDef,
   flexRender,
@@ -14,15 +15,12 @@ import {
 import {
   AlertTriangleIcon,
   ArrowUpDownIcon,
-  ArrowUpRightIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ClipboardCheckIcon,
-  DownloadIcon,
   EyeIcon,
   LayoutGridIcon,
   ListIcon,
-  LogOutIcon,
   MoreVerticalIcon,
   PackageIcon,
   PackagePlusIcon,
@@ -38,6 +36,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { useCan } from "@/components/ability-context";
+import { CodeChip } from "@/components/ds/code-chip";
+import { KpiMetricCard } from "@/components/ds/module-section-header";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -76,14 +78,6 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import {
   Table,
   TableBody,
   TableCell,
@@ -92,9 +86,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ExportMenuButton } from "@/components/ds/export-menu-button";
 import {
   deleteConsumableInStore,
   exportConsumablesToCsv,
+  exportConsumablesToXlsx,
   resetConsumablesStore,
   useConsumables,
 } from "@/modules/consumables/consumable-store";
@@ -104,8 +100,6 @@ import {
   MOCK_CONSUMABLES,
   type StockHealth,
 } from "@/modules/consumables/mock-consumables";
-import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
-import { ItamKpiCard } from "@/modules/itam/components/itam-section-header";
 import { formatIdr } from "@/modules/itam/mock-assets";
 import { ConsumableHealthBadge } from "./consumable-badges";
 import {
@@ -114,17 +108,33 @@ import {
   IssueConsumableDialog,
   RestockConsumableDialog,
 } from "./consumable-dialogs";
+import { ConsumableQuickInspectSheet } from "./consumable-quick-inspect-sheet";
 import { ConsumableSectionHeader } from "./consumable-section-header";
 
 type HealthFilter = "all" | StockHealth;
 type ViewMode = "table" | "cards";
 
 export function ConsumablesInventoryView() {
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
+  const canWriteConsumables = useCan("consumables:write", tenant.companyCode ?? undefined);
   const items = useConsumables();
-  const [healthFilter, setHealthFilter] = useState<HealthFilter>("all");
-  const [entityFilter, setEntityFilter] = useState("all");
-  const [categoryFilter, setCategoryFilter] = useState("all");
-  const [search, setSearch] = useState("");
+  const [healthParam, setHealthFilter] = useQueryState(
+    "health",
+    parseAsString.withDefault("all"),
+  );
+  const healthFilter: HealthFilter =
+    healthParam === "healthy" ||
+    healthParam === "low" ||
+    healthParam === "out"
+      ? healthParam
+      : "all";
+  const [entityFilter, setEntityFilter] = useState(tenant.companyCode ?? "all");
+  const [categoryFilter, setCategoryFilter] = useQueryState(
+    "category",
+    parseAsString.withDefault("all"),
+  );
+  const [search, setSearch] = useQueryState("q", parseAsString.withDefault(""));
   const [viewMode, setViewMode] = useState<ViewMode>("table");
   const [sorting, setSorting] = useState<SortingState>([]);
 
@@ -214,7 +224,7 @@ export function ConsumablesInventoryView() {
           return (
             <div className="flex flex-col gap-0.5">
               <Link
-                href={`/consumables/${item.id}`}
+                href={tenantHref(`/consumables/${item.id}`)}
                 onClick={(e) => e.stopPropagation()}
                 className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
               >
@@ -368,13 +378,13 @@ export function ConsumablesInventoryView() {
                       Quick Inspect
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link href={`/consumables/${item.id}`}>
+                      <Link href={tenantHref(`/consumables/${item.id}`)}>
                         <EyeIcon />
                         Open SKU Detail
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link href={`/consumables/${item.id}/edit`}>
+                      <Link href={tenantHref(`/consumables/${item.id}/edit`)}>
                         <PencilIcon />
                         Edit SKU
                       </Link>
@@ -405,7 +415,7 @@ export function ConsumablesInventoryView() {
         },
       },
     ],
-    [],
+    [tenantHref],
   );
 
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -450,49 +460,52 @@ export function ConsumablesInventoryView() {
                 Reset Demo
               </Button>
             ) : null}
-            <Button
-              variant="outline"
-              onClick={() => {
+            <ExportMenuButton
+              label="Export"
+              onExportCsv={() => {
                 exportConsumablesToCsv(filteredItems);
-                toast.success(`Exported ${filteredItems.length} SKU(s)`);
+                toast.success(`Exported ${filteredItems.length} SKU(s) to CSV`);
               }}
-            >
-              <DownloadIcon data-icon="inline-start" />
-              Export CSV
-            </Button>
-            <Button asChild>
-              <Link href="/consumables/new">
-                <PlusIcon data-icon="inline-start" />
-                Add Consumable
-              </Link>
-            </Button>
+              onExportXlsx={async () => {
+                await exportConsumablesToXlsx(filteredItems);
+                toast.success(`Exported ${filteredItems.length} SKU(s) to XLSX`);
+              }}
+            />
+            {canWriteConsumables ? (
+              <Button asChild>
+                <Link href={tenantHref("/consumables/new")}>
+                  <PlusIcon data-icon="inline-start" />
+                  Add Consumable
+                </Link>
+              </Button>
+            ) : null}
           </>
         }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <ItamKpiCard
+        <KpiMetricCard
           tone="lavender"
           label="Tracked SKUs"
           value={summary.totalSkus}
           hint={`${summary.healthy} healthy · ${summary.low + summary.out} alerts`}
           icon={<PackageIcon className="size-4 text-primary" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="mint"
           label="Total Units On Hand"
           value={summary.totalUnits}
           hint="Ready across all warehouse bins"
           icon={<PackagePlusIcon className="size-4 text-(--status-emerald-fg)" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="peach"
           label="Low & Out of Stock"
           value={summary.low + summary.out}
           hint={`${summary.out} out of stock · ${summary.low} below min`}
           icon={<AlertTriangleIcon className="size-4 text-(--status-amber-fg)" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="blush"
           label="Stock Valuation"
           value={formatIdr(summary.totalValuation)}
@@ -721,14 +734,14 @@ export function ConsumablesInventoryView() {
                 >
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between gap-2">
-                      <CodeTagBadge code={item.sku} />
+                      <CodeChip code={item.sku} />
                       <ConsumableHealthBadge
                         qtyAvailable={item.qtyAvailable}
                         minAmt={item.minAmt}
                       />
                     </div>
                     <Link
-                      href={`/consumables/${item.id}`}
+                      href={tenantHref(`/consumables/${item.id}`)}
                       className="line-clamp-2 text-sm font-semibold text-foreground hover:text-primary"
                     >
                       {item.name}
@@ -769,131 +782,16 @@ export function ConsumablesInventoryView() {
         )}
       </Card>
 
-      <Sheet
+      <ConsumableQuickInspectSheet
+        item={inspectItem}
         open={Boolean(inspectItem)}
         onOpenChange={(open) => {
           if (!open) setInspectId(null);
         }}
-      >
-        <SheetContent side="right" className="sm:max-w-md">
-          {inspectItem ? (
-            <>
-              <SheetHeader className="border-b border-border bg-(--pastel-lavender) pb-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-card text-foreground">
-                    <PackageIcon className="size-4" />
-                  </span>
-                  <div className="flex min-w-0 flex-col">
-                    <SheetTitle className="truncate">
-                      {inspectItem.name}
-                    </SheetTitle>
-                    <SheetDescription className="font-mono text-xs tabular-nums">
-                      Code: {inspectItem.itemCode}
-                    </SheetDescription>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-1.5 pt-2">
-                  <CodeTagBadge code={inspectItem.sku} className="bg-card" />
-                  <Badge variant="outline" className="bg-card font-mono">
-                    {inspectItem.entityCode}
-                  </Badge>
-                </div>
-              </SheetHeader>
-
-              <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 py-4 text-sm">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <ConsumableHealthBadge
-                    qtyAvailable={inspectItem.qtyAvailable}
-                    minAmt={inspectItem.minAmt}
-                  />
-                  <span className="font-mono text-sm font-bold tabular-nums text-foreground">
-                    {inspectItem.qtyAvailable} / min {inspectItem.minAmt}{" "}
-                    {inspectItem.unit}
-                  </span>
-                </div>
-
-                <Separator />
-
-                <div className="flex flex-col gap-2 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted-foreground">Category</span>
-                    <span className="font-medium text-foreground">
-                      {inspectItem.category}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted-foreground">Manufacturer</span>
-                    <span className="text-foreground">
-                      {inspectItem.manufacturer}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted-foreground">Rack Location</span>
-                    <span className="text-foreground">
-                      {inspectItem.locationName}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted-foreground">Unit Cost</span>
-                    <span className="font-mono tabular-nums text-foreground">
-                      {formatIdr(inspectItem.unitCostIdr)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted-foreground">
-                      Self-Service Requestable
-                    </span>
-                    <span className="text-foreground">
-                      {inspectItem.requestable ? "Yes (Portal)" : "Admin Only"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setRestockTarget(inspectItem)}
-                  >
-                    <PackagePlusIcon data-icon="inline-start" />
-                    Restock
-                  </Button>
-                  <Button
-                    size="sm"
-                    disabled={inspectItem.qtyAvailable <= 0}
-                    onClick={() => setIssueTarget(inspectItem)}
-                  >
-                    <LogOutIcon data-icon="inline-start" />
-                    Issue Stock
-                  </Button>
-                </div>
-              </div>
-
-              <SheetFooter className="flex flex-wrap gap-2 border-t border-border">
-                <Button variant="outline" asChild>
-                  <Link href={`/consumables/${inspectItem.id}/edit`}>
-                    <PencilIcon data-icon="inline-start" />
-                    Edit
-                  </Link>
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => setQrTarget(inspectItem)}
-                >
-                  <PrinterIcon data-icon="inline-start" />
-                  Rack QR
-                </Button>
-                <Button asChild className="flex-1">
-                  <Link href={`/consumables/${inspectItem.id}`}>
-                    Full Detail
-                    <ArrowUpRightIcon data-icon="inline-end" />
-                  </Link>
-                </Button>
-              </SheetFooter>
-            </>
-          ) : null}
-        </SheetContent>
-      </Sheet>
+        onRestock={setRestockTarget}
+        onIssue={setIssueTarget}
+        onPrintQr={setQrTarget}
+      />
 
       <AlertDialog
         open={Boolean(deleteTarget)}

@@ -4,8 +4,9 @@ import { useSyncExternalStore } from "react";
 
 import {
   downloadFormulaSafeCsv,
-  getTodayIsoDate,
-} from "@/modules/itam/asset-store";
+  downloadFormulaSafeXlsx,
+} from "@/lib/export-tabular";
+import { getTodayIsoDate } from "@/modules/itam/asset-store";
 import {
   getAllocatedSeatsCount,
   getAvailableSeatsCount,
@@ -352,6 +353,7 @@ export function exportLicensesToCsv(
       "License Code",
       "Software Name",
       "Category",
+      "Entity Code",
       "Entity",
       "Total Seats",
       "Allocated Seats",
@@ -365,6 +367,7 @@ export function exportLicensesToCsv(
       l.licenseCode,
       l.name,
       l.category,
+      l.entityCode,
       l.entityName,
       l.totalSeats,
       getAllocatedSeatsCount(l),
@@ -375,4 +378,41 @@ export function exportLicensesToCsv(
       l.purchaseCostIdr,
     ]),
   );
+}
+
+export async function exportLicensesToXlsx(
+  items: LicenseRecord[],
+  includeKeys = false,
+): Promise<void> {
+  await downloadFormulaSafeXlsx(`licenses-seats-${getTodayIsoDate()}.xlsx`, {
+    sheetName: "Licenses & Seats",
+    columns: [
+      { header: "License Code", isTextCode: true },
+      { header: "Software Name" },
+      { header: "Category" },
+      { header: "Entity Code", isTextCode: true },
+      { header: "Entity" },
+      { header: "Total Seats", numFmt: "#,##0" },
+      { header: "Allocated Seats", numFmt: "#,##0" },
+      { header: "Available Seats", numFmt: "#,##0" },
+      { header: "Expiration Date", isTextCode: true },
+      { header: "Status" },
+      { header: "Product Key", isTextCode: true },
+      { header: "Cost (IDR)", numFmt: "#,##0" },
+    ],
+    rows: items.map((l) => [
+      l.licenseCode,
+      l.name,
+      l.category,
+      l.entityCode,
+      l.entityName,
+      l.totalSeats,
+      getAllocatedSeatsCount(l),
+      getAvailableSeatsCount(l),
+      l.expirationDate ?? "Perpetual",
+      getLicenseExpirationState(l.expirationDate),
+      includeKeys ? l.productKey : maskProductKey(l.productKey),
+      l.purchaseCostIdr,
+    ]),
+  });
 }

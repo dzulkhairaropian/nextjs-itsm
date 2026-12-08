@@ -27,6 +27,9 @@ export type BastExportPayload = {
   qtyLabel?: string;
   extraItems?: BastLineItem[];
   notes: string;
+  verificationToken?: string | null;
+  signedAt?: string | null;
+  signaturePngDataUrl?: string | null;
 };
 
 export function toSafeBastFilename(bastNumber: string): string {
@@ -63,6 +66,13 @@ function buildBastA4Html(
   const safeSupervisor = payload.supervisorName
     ? escapeHtml(payload.supervisorName)
     : null;
+  const safeSignedAt = payload.signedAt ? escapeHtml(payload.signedAt) : null;
+  const safeSignaturePng =
+    payload.signaturePngDataUrl &&
+    payload.signaturePngDataUrl.startsWith("data:image/png;base64,") &&
+    !payload.signaturePngDataUrl.toLowerCase().includes("svg")
+      ? payload.signaturePngDataUrl
+      : null;
   const safeVerifyUrl = escapeHtml(verifyUrl);
 
   const allItems: BastLineItem[] = [
@@ -313,7 +323,15 @@ function buildBastA4Html(
       </div>
       <div class="sig-box">
         <div class="sig-role">Received By (Second Party)</div>
-        <div class="sig-name">${safeTarget}</div>
+        ${
+          safeSignaturePng
+            ? `<div style="padding: 8px 0;"><img src="${safeSignaturePng}" alt="Digital Signature" style="max-height: 54px; max-width: 180px; object-fit: contain;" /></div>`
+            : ""
+        }
+        <div class="sig-name" style="${safeSignaturePng ? "margin-top: 8px;" : ""}">
+          ${safeTarget}
+          ${safeSignedAt ? `<div class="mono" style="font-size: 10px; font-weight: 400; color: #5c5874; margin-top: 2px;">Signed: ${safeSignedAt}</div>` : ""}
+        </div>
       </div>
     </div>
 
@@ -367,7 +385,9 @@ export async function downloadBastDocument(
   payload: BastExportPayload,
 ): Promise<void> {
   if (typeof window === "undefined") return;
-  const safeName = toSafeBastFilename(payload.bastNumber);
+  const safeName = toSafeBastFilename(
+    payload.verificationToken?.trim() || payload.bastNumber,
+  );
   const verifyUrl = `${window.location.origin}/verify/${safeName}`;
 
   let qrDataUrl = "";

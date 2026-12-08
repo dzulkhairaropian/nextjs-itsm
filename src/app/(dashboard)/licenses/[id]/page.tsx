@@ -1,34 +1,23 @@
-import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { LicenseDetailRouteShell } from "@/modules/licenses/license-route-shells";
-import { MOCK_LICENSES } from "@/modules/licenses/mock-licenses";
+﻿import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "License Details | Diastika ITSM",
-  description: "License pool specifications, key visibility, and seat allocations.",
-};
-
-export function generateStaticParams() {
-  return MOCK_LICENSES.map((item) => ({ id: item.id }));
-}
-
-async function LicenseDetailLoader({
+async function LegacyIdRedirectInner({
   params,
 }: {
   params: Promise<{ id: string }>;
-}) {
+}): Promise<React.ReactNode> {
   const { id } = await params;
-  return <LicenseDetailRouteShell id={id} />;
+  redirect(`/c/DB/licenses/${id}`);
 }
 
-export default function LicenseDetailPage({
+export default function LegacyIdRedirectPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
-      <LicenseDetailLoader params={params} />
+    <Suspense fallback={null}>
+      <LegacyIdRedirectInner params={params} />
     </Suspense>
   );
 }

@@ -1,37 +1,23 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
+﻿import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-import { Skeleton } from "@/components/ui/skeleton";
-import { ConsumableDetailRouteShell } from "@/modules/consumables/components/consumable-route-shells";
-import { MOCK_CONSUMABLES } from "@/modules/consumables/mock-consumables";
-
-export const metadata: Metadata = {
-  title: "Consumable Detail | ITSM & ITAM Platform",
-  description:
-    "Inspect consumable stock balance, rack location, and in/out BAST movement history.",
-};
-
-export function generateStaticParams() {
-  return MOCK_CONSUMABLES.map((item) => ({ id: item.id }));
-}
-
-async function ConsumableDetailLoader({
+async function LegacyIdRedirectInner({
   params,
 }: {
   params: Promise<{ id: string }>;
-}) {
+}): Promise<React.ReactNode> {
   const { id } = await params;
-  return <ConsumableDetailRouteShell id={id} />;
+  redirect(`/c/DB/consumables/${id}`);
 }
 
-export default function ConsumableDetailPage({
+export default function LegacyIdRedirectPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
-      <ConsumableDetailLoader params={params} />
+    <Suspense fallback={null}>
+      <LegacyIdRedirectInner params={params} />
     </Suspense>
   );
 }

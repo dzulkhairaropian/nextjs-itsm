@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -48,7 +48,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { downloadBastDocument } from "@/modules/bast/bast-document-export";
 import type { ConsumableRecord } from "@/modules/consumables/mock-consumables";
 import { getSuggestedReorderQty } from "@/modules/consumables/mock-consumables";
-import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
+import { CodeChip } from "@/components/ds/code-chip";
+import { useTenantHref } from "@/components/tenant-context";
 import { formatIdr } from "@/modules/itam/mock-assets";
 import { ConsumableHealthBadge, MovementTypeBadge } from "./consumable-badges";
 import {
@@ -59,6 +60,7 @@ import {
 } from "./consumable-dialogs";
 
 export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
+  const tenantHref = useTenantHref();
   const [restockOpen, setRestockOpen] = useState(false);
   const [issueOpen, setIssueOpen] = useState(false);
   const [adjustOpen, setAdjustOpen] = useState(false);
@@ -102,13 +104,13 @@ export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/dashboard">Dashboard</Link>
+                <Link href={tenantHref("/dashboard")}>Dashboard</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/consumables">Consumables</Link>
+                <Link href={tenantHref("/consumables")}>Consumables</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -119,7 +121,7 @@ export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
         </Breadcrumb>
 
         <Button variant="ghost" size="sm" asChild>
-          <Link href="/consumables">
+          <Link href={tenantHref("/consumables")}>
             <ArrowLeftIcon data-icon="inline-start" />
             Back to Consumables
           </Link>
@@ -143,14 +145,14 @@ export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
                 />
               </div>
               <p className="text-sm text-muted-foreground">
-                {item.manufacturer} · {item.category} · {item.entityName}
+                {item.manufacturer} Â· {item.category} Â· {item.entityName}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" asChild>
-              <Link href={`/consumables/${item.id}/edit`}>
+              <Link href={tenantHref(`/consumables/${item.id}/edit`)}>
                 <PencilIcon data-icon="inline-start" />
                 Edit
               </Link>
@@ -177,7 +179,7 @@ export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
           <div className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">Warehouse SKU</span>
             <div>
-              <CodeTagBadge code={item.sku} />
+              <CodeChip code={item.sku} />
             </div>
           </div>
           <div className="flex flex-col gap-1">
@@ -185,7 +187,7 @@ export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
               Manufacturer Item Code
             </span>
             <div>
-              <CodeTagBadge code={item.itemCode} />
+              <CodeChip code={item.itemCode} />
             </div>
           </div>
           <div className="flex flex-col gap-1">
@@ -254,7 +256,7 @@ export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
                             </TableCell>
                             <TableCell className="px-4 py-3">
                               {mov.referenceNo ? (
-                                <CodeTagBadge code={mov.referenceNo} />
+                                <CodeChip code={mov.referenceNo} />
                               ) : (
                                 <span className="text-xs text-muted-foreground">
                                   -

@@ -3,6 +3,10 @@
 import { useSyncExternalStore } from "react";
 
 import {
+  downloadFormulaSafeCsv,
+  downloadFormulaSafeXlsx,
+} from "@/lib/export-tabular";
+import {
   ASSET_STATUS_MAP,
   type AssetAuditRecord,
   type AssetCustodyRecord,
@@ -834,42 +838,16 @@ export function resetAssetsStore(): void {
   notifyListeners();
 }
 
-function escapeCsvCell(raw: string | number | null | undefined): string {
-  const str = raw === null || raw === undefined ? "" : String(raw);
-  // Formula-injection neutralization per OWASP/security spec
-  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
-  return `"${safe.replaceAll('"', '""')}"`;
-}
-
-export function downloadFormulaSafeCsv(
-  filename: string,
-  headers: string[],
-  rows: Array<Array<string | number | null | undefined>>,
-): void {
-  if (typeof window === "undefined") return;
-  const csvContent = [
-    headers.map(escapeCsvCell).join(","),
-    ...rows.map((r) => r.map(escapeCsvCell).join(",")),
-  ].join("\r\n");
-
-  const blob = new Blob([`\uFEFF${csvContent}`], {
-    type: "text/csv;charset=utf-8;",
-  });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
+export { downloadFormulaSafeCsv, downloadFormulaSafeXlsx };
 
 export function exportAssetsToCsv(assets: AssetRecord[]): void {
   const headers = [
     "Asset Tag",
     "Device Name",
     "Serial Number",
+    "Entity Code",
+    "Product Code",
+    "Dept Code",
     "Company",
     "Brand",
     "Product Model",
@@ -887,6 +865,9 @@ export function exportAssetsToCsv(assets: AssetRecord[]): void {
     a.assetTag,
     a.deviceName,
     a.serialNumber,
+    a.entityCode,
+    a.productCode,
+    a.departmentCode,
     a.entityName,
     a.brand,
     a.productName,
@@ -901,4 +882,50 @@ export function exportAssetsToCsv(assets: AssetRecord[]): void {
     a.lastAuditAt,
   ]);
   downloadFormulaSafeCsv(`it-assets-export-${getTodayIsoDate()}.csv`, headers, rows);
+}
+
+export async function exportAssetsToXlsx(assets: AssetRecord[]): Promise<void> {
+  await downloadFormulaSafeXlsx(`it-assets-export-${getTodayIsoDate()}.xlsx`, {
+    sheetName: "IT Assets",
+    columns: [
+      { header: "Asset Tag", isTextCode: true },
+      { header: "Device Name", isTextCode: true },
+      { header: "Serial Number", isTextCode: true },
+      { header: "Entity Code", isTextCode: true },
+      { header: "Product Code", isTextCode: true },
+      { header: "Dept Code", isTextCode: true },
+      { header: "Company" },
+      { header: "Brand" },
+      { header: "Product Model" },
+      { header: "Category" },
+      { header: "Status" },
+      { header: "Assigned Holder" },
+      { header: "Department" },
+      { header: "Location" },
+      { header: "Purchase Date", isTextCode: true },
+      { header: "Purchase Cost (IDR)", numFmt: "#,##0" },
+      { header: "Warranty Until", isTextCode: true },
+      { header: "Last Audit", isTextCode: true },
+    ],
+    rows: assets.map((a) => [
+      a.assetTag,
+      a.deviceName,
+      a.serialNumber,
+      a.entityCode,
+      a.productCode,
+      a.departmentCode,
+      a.entityName,
+      a.brand,
+      a.productName,
+      a.category,
+      a.status.label,
+      a.assignedUser ?? "Unassigned",
+      a.departmentName,
+      a.locationName,
+      a.purchaseDate,
+      a.purchaseCostIdr,
+      a.warrantyUntil,
+      a.lastAuditAt,
+    ]),
+  });
 }

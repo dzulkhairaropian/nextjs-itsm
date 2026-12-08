@@ -1,37 +1,23 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
+﻿import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-import { Skeleton } from "@/components/ui/skeleton";
-import { ComponentEditRouteShell } from "@/modules/components/component-route-shells";
-import { MOCK_COMPONENTS } from "@/modules/components/mock-components";
-
-export const metadata: Metadata = {
-  title: "Edit Component | ITSM & ITAM Platform",
-  description:
-    "Update hardware component details, pool quantity, and storage placement.",
-};
-
-export function generateStaticParams() {
-  return MOCK_COMPONENTS.map((item) => ({ id: item.id }));
-}
-
-async function ComponentEditLoader({
+async function LegacyIdRedirectInner({
   params,
 }: {
   params: Promise<{ id: string }>;
-}) {
+}): Promise<React.ReactNode> {
   const { id } = await params;
-  return <ComponentEditRouteShell id={id} />;
+  redirect(`/c/DB/components/${id}/edit`);
 }
 
-export default function EditComponentPage({
+export default function LegacyIdRedirectPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
-      <ComponentEditLoader params={params} />
+    <Suspense fallback={null}>
+      <LegacyIdRedirectInner params={params} />
     </Suspense>
   );
 }

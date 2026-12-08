@@ -8,6 +8,7 @@ import {
   Nunito_Sans,
   Plus_Jakarta_Sans,
 } from "next/font/google";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { BrandingProvider } from "@/components/branding-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -75,10 +76,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-          <BrandingProvider>
-            <TooltipProvider>{children}</TooltipProvider>
-            <Toaster />
-          </BrandingProvider>
+          <NuqsAdapter>
+            <BrandingProvider>
+              <TooltipProvider>{children}</TooltipProvider>
+              <Toaster />
+            </BrandingProvider>
+          </NuqsAdapter>
         </ThemeProvider>
       </body>
     </html>

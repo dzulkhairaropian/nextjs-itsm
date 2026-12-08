@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -60,8 +60,9 @@ import {
   type ComponentRecord,
   getComponentInstalledQty,
 } from "@/modules/components/mock-components";
+import { CodeChip } from "@/components/ds/code-chip";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import { getTodayIsoDate } from "@/modules/itam/asset-store";
-import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
 import { formatIdr } from "@/modules/itam/mock-assets";
 
 const ENTITY_OPTIONS: Array<{
@@ -97,10 +98,12 @@ export function ComponentForm({
   editItem?: ComponentRecord;
 }) {
   const router = useRouter();
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
   const existing = useComponents();
 
   const [entityCode, setEntityCode] = useState<ComponentRecord["entityCode"]>(
-    editItem?.entityCode ?? "DB",
+    editItem?.entityCode ?? tenant.companyCode ?? "DB",
   );
   const [category, setCategory] = useState<ComponentCategory>(
     editItem?.category ?? "Memory (RAM)",
@@ -170,7 +173,7 @@ export function ComponentForm({
         notes: notes.trim() || null,
       });
       toast.success(`Updated ${effectiveCode}`);
-      router.push(`/components/${editItem.id}`);
+      router.push(tenantHref(`/components/${editItem.id}`));
       return;
     }
 
@@ -201,7 +204,7 @@ export function ComponentForm({
       setManualCode("");
       return;
     }
-    router.push(`/components/${record.id}`);
+    router.push(tenantHref(`/components/${record.id}`));
   }
 
   return (
@@ -211,13 +214,13 @@ export function ComponentForm({
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/dashboard">Dashboard</Link>
+                <Link href={tenantHref("/dashboard")}>Dashboard</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href="/components">Components</Link>
+                <Link href={tenantHref("/components")}>Components</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -233,8 +236,8 @@ export function ComponentForm({
           <Link
             href={
               mode === "edit" && editItem
-                ? `/components/${editItem.id}`
-                : "/components"
+                ? tenantHref(`/components/${editItem.id}`)
+                : tenantHref("/components")
             }
           >
             <ArrowLeftIcon data-icon="inline-start" />
@@ -481,10 +484,10 @@ export function ComponentForm({
                 {name.trim() || "Untitled Component"}
               </CardTitle>
               <CardDescription>
-                {manufacturer} · {category}
+                {manufacturer} Â· {category}
               </CardDescription>
               <div className="flex flex-wrap gap-1.5 pt-2">
-                <CodeTagBadge
+                <CodeChip
                   code={effectiveCode}
                   copyable={false}
                   className="bg-card"
@@ -537,8 +540,8 @@ export function ComponentForm({
                 <Link
                   href={
                     mode === "edit" && editItem
-                      ? `/components/${editItem.id}`
-                      : "/components"
+                      ? tenantHref(`/components/${editItem.id}`)
+                      : tenantHref("/components")
                   }
                 >
                   Cancel

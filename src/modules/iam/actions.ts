@@ -1,7 +1,10 @@
 "use server";
 
+import { APIError } from "better-auth";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { getBetterAuth, isAuthBackendConfigured } from "@/core/auth/auth";
 import {
   clearDemoSession,
   isDemoLoginEnabled,
@@ -16,15 +19,9 @@ import {
   sanitizeRedirectPath,
 } from "./validators";
 
-function isAuthBackendConfigured(): boolean {
-  return Boolean(
-    process.env.DATABASE_URL?.trim() && process.env.BETTER_AUTH_SECRET?.trim(),
-  );
-}
-
 /**
  * Validates credentials and delegates authentication to Better Auth once
- * PostgreSQL and Better Auth are configured in Phase 0.2/0.5.
+ * PostgreSQL and Better Auth are configured.
  */
 export async function loginAction(
   _prevState: AuthActionState,
@@ -58,11 +55,38 @@ export async function loginAction(
     };
   }
 
+  let signedIn = false;
+  try {
+    await getBetterAuth().api.signInEmail({
+      body: {
+        email: parsed.data.email,
+        password: parsed.data.password,
+        rememberMe: parsed.data.rememberMe,
+      },
+      headers: await headers(),
+    });
+    signedIn = true;
+  } catch (error) {
+    const message =
+      error instanceof APIError
+        ? error.message
+        : "Unable to sign in. Please verify your email and password.";
+    return {
+      ok: false,
+      status: "error",
+      message,
+      redirectTo: safeRedirect,
+    };
+  }
+
+  if (signedIn) {
+    redirect(safeRedirect);
+  }
+
   return {
     ok: false,
     status: "error",
-    message:
-      "Better Auth handler is not initialized in src/core/auth/. Connect auth.api.signInEmail() in Phase 0.5.",
+    message: "Unable to complete sign-in.",
     redirectTo: safeRedirect,
   };
 }
@@ -95,6 +119,18 @@ export async function forgotPasswordAction(
       message:
         "Password recovery service (PostgreSQL, Better Auth, & SMTP) is not connected yet. Complete the Phase 0 setup first.",
     };
+  }
+
+  try {
+    await getBetterAuth().api.requestPasswordReset({
+      body: {
+        email: parsed.data.email,
+        redirectTo: "/reset-password",
+      },
+      headers: await headers(),
+    });
+  } catch {
+    // Intentionally swallow errors to preserve non-enumerating response.
   }
 
   return {
@@ -136,11 +172,31 @@ export async function resetPasswordAction(
     };
   }
 
+  try {
+    await getBetterAuth().api.resetPassword({
+      body: {
+        newPassword: parsed.data.password,
+        token: parsed.data.token,
+      },
+      headers: await headers(),
+    });
+  } catch (error) {
+    const message =
+      error instanceof APIError
+        ? error.message
+        : "Reset link is invalid or expired.";
+    return {
+      ok: false,
+      status: "error",
+      message,
+    };
+  }
+
   return {
-    ok: false,
-    status: "error",
-    message:
-      "Better Auth handler is not initialized in src/core/auth/. Connect auth.api.resetPassword() in Phase 0.5.",
+    ok: true,
+    status: "submitted",
+    message: "Your password has been updated. You can now sign in.",
+    redirectTo: "/login",
   };
 }
 
@@ -175,6 +231,15 @@ export async function demoLoginAction(
  * Clears the demo preview session and returns to the login page.
  */
 export async function demoLogoutAction(): Promise<void> {
+  if (isAuthBackendConfigured()) {
+    try {
+      await getBetterAuth().api.signOut({
+        headers: await headers(),
+      });
+    } catch {
+      // Ignore Better Auth signout errors when in demo-only mode
+    }
+  }
   await clearDemoSession();
   redirect("/login");
 }

@@ -1,13 +1,5 @@
-import type { Metadata } from "next";
+﻿import { redirect } from "next/navigation";
 
-import { ComponentsInventoryView } from "@/modules/components/components-inventory-view";
-
-export const metadata: Metadata = {
-  title: "Components | ITSM & ITAM Platform",
-  description:
-    "Manage modular internal hardware parts, spare inventory, and asset installations.",
-};
-
-export default function ComponentsPage() {
-  return <ComponentsInventoryView />;
+export default function LegacyRouteRedirect() {
+  redirect("/c/DB/components");
 }

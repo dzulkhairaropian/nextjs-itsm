@@ -47,6 +47,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAppAbility } from "@/components/ability-context";
 import { cn } from "@/lib/utils";
 import {
   resetIamStore,
@@ -63,6 +64,11 @@ type IamTab = "users" | "roles" | "groups";
 
 export function IamRbacView() {
   const iam = useIamDataset();
+  const {
+    previewRoleSlug,
+    setPreviewRoleSlug,
+    roleSlug: activeSessionRoleSlug,
+  } = useAppAbility();
   const [activeTab, setActiveTab] = useState<IamTab>("roles");
   const [selectedRoleId, setSelectedRoleId] = useState<string>(
     iam.roles[0]?.id ?? "role-super-admin",
@@ -274,9 +280,43 @@ export function IamRbacView() {
                         {activeRole.description}
                       </p>
                     </div>
-                    <Badge variant="outline" className="w-fit tabular-nums">
-                      {activeRole.permissions.length} active permissions
-                    </Badge>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="outline" className="w-fit tabular-nums">
+                        {activeRole.permissions.length} active permissions
+                      </Badge>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={
+                          previewRoleSlug === activeRole.slug
+                            ? "secondary"
+                            : "outline"
+                        }
+                        onClick={() => {
+                          if (previewRoleSlug === activeRole.slug) {
+                            setPreviewRoleSlug(null);
+                            toast.info("Restored default CASL session role");
+                          } else {
+                            setPreviewRoleSlug(activeRole.slug);
+                            toast.success(
+                              `CASL preview active: ${activeRole.name}`,
+                              {
+                                description:
+                                  "UI guards across Licenses, Assets, Components & Consumables now enforce this role's permissions.",
+                              },
+                            );
+                          }
+                        }}
+                      >
+                        <ShieldCheckIcon data-icon="inline-start" />
+                        {previewRoleSlug === activeRole.slug
+                          ? "Exit CASL Preview"
+                          : activeSessionRoleSlug === activeRole.slug &&
+                              !previewRoleSlug
+                            ? "Current Session Role"
+                            : "Preview UI as Role"}
+                      </Button>
+                    </div>
                   </div>
 
                   <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">

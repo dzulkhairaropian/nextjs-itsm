@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+﻿import { redirect } from "next/navigation";
 
-export default function SettingsIndexPage() {
-  redirect("/settings/appearance");
+export default function LegacySettingsRedirect() {
+  redirect("/c/DB/settings/appearance");
 }

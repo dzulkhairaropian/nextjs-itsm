@@ -1,7 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { parseAsString, useQueryState } from "nuqs";
 import {
   type ColumnDef,
   flexRender,
@@ -17,7 +18,6 @@ import {
   ArrowUpRightIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  DownloadIcon,
   EyeIcon,
   EyeOffIcon,
   KeyRoundIcon,
@@ -89,12 +89,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
-import { ItamKpiCard } from "@/modules/itam/components/itam-section-header";
+import { useCan } from "@/components/ability-context";
+import { CodeChip } from "@/components/ds/code-chip";
+import { ExportMenuButton } from "@/components/ds/export-menu-button";
+import { KpiMetricCard } from "@/components/ds/module-section-header";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import { formatIdr } from "@/modules/itam/mock-assets";
 import {
   deleteLicenseInStore,
   exportLicensesToCsv,
+  exportLicensesToXlsx,
   resetLicensesStore,
   useLicenses,
 } from "@/modules/licenses/license-store";
@@ -113,12 +117,29 @@ import { LicenseSectionHeader } from "./license-section-header";
 type PoolFilter = "all" | "open" | "full" | "attention";
 
 export function LicensesPoolsView() {
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
   const items = useLicenses();
-  const [poolFilter, setPoolFilter] = useState<PoolFilter>("all");
-  const [entityFilter, setEntityFilter] = useState("all");
-  const [categoryFilter, setCategoryFilter] = useState("all");
-  const [search, setSearch] = useState("");
-  const [canViewKeys, setCanViewKeys] = useState(false);
+  const [poolParam, setPoolFilter] = useQueryState(
+    "pool",
+    parseAsString.withDefault("all"),
+  );
+  const poolFilter: PoolFilter =
+    poolParam === "open" ||
+    poolParam === "full" ||
+    poolParam === "attention"
+      ? poolParam
+      : "all";
+  const [entityFilter, setEntityFilter] = useState(tenant.companyCode ?? "all");
+  const [categoryFilter, setCategoryFilter] = useQueryState(
+    "category",
+    parseAsString.withDefault("all"),
+  );
+  const [search, setSearch] = useQueryState("q", parseAsString.withDefault(""));
+  const canViewKeysPerm = useCan("licenses:view_keys", entityFilter === "all" ? undefined : entityFilter);
+  const canWriteLicenses = useCan("licenses:write", entityFilter === "all" ? undefined : entityFilter);
+  const [revealKeysToggle, setRevealKeysToggle] = useState(false);
+  const canViewKeys = canViewKeysPerm && revealKeysToggle;
   const [sorting, setSorting] = useState<SortingState>([]);
 
   const [inspectId, setInspectId] = useState<string | null>(null);
@@ -219,7 +240,7 @@ export function LicensesPoolsView() {
             <div className="flex max-w-xs flex-col gap-0.5">
               <div className="flex items-center gap-2">
                 <Link
-                  href={`/licenses/${lic.id}`}
+                  href={tenantHref(`/licenses/${lic.id}`)}
                   onClick={(e) => e.stopPropagation()}
                   className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
                 >
@@ -233,7 +254,7 @@ export function LicensesPoolsView() {
                 {lic.name}
               </span>
               <span className="text-xs text-muted-foreground">
-                {lic.manufacturer} · {lic.category}
+                {lic.manufacturer} Â· {lic.category}
               </span>
             </div>
           );
@@ -249,7 +270,7 @@ export function LicensesPoolsView() {
             : maskProductKey(lic.productKey);
           return (
             <div onClick={(e) => e.stopPropagation()}>
-              <CodeTagBadge code={displayKey} copyable={canViewKeys} />
+              <CodeChip code={displayKey} copyable={canViewKeys} />
             </div>
           );
         },
@@ -295,7 +316,7 @@ export function LicensesPoolsView() {
                 {lic.expirationDate
                   ? `Exp ${lic.expirationDate}`
                   : "Perpetual"}{" "}
-                · {lic.reassignable ? "Reassignable" : "Bound"}
+                Â· {lic.reassignable ? "Reassignable" : "Bound"}
               </span>
             </div>
           );
@@ -324,7 +345,7 @@ export function LicensesPoolsView() {
               <Button
                 size="xs"
                 variant="outline"
-                disabled={avail <= 0}
+                disabled={avail <= 0 || !canWriteLicenses}
                 onClick={() => setAllocateTarget(lic)}
               >
                 Allocate
@@ -352,13 +373,13 @@ export function LicensesPoolsView() {
                       Quick Inspect
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link href={`/licenses/${lic.id}`}>
+                      <Link href={tenantHref(`/licenses/${lic.id}`)}>
                         <EyeIcon />
                         Manage Seats ({lic.totalSeats})
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link href={`/licenses/${lic.id}/edit`}>
+                      <Link href={tenantHref(`/licenses/${lic.id}/edit`)}>
                         <PencilIcon />
                         Edit License
                       </Link>
@@ -388,7 +409,7 @@ export function LicensesPoolsView() {
         },
       },
     ],
-    [canViewKeys],
+    [canViewKeys, canWriteLicenses, tenantHref],
   );
 
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -435,34 +456,52 @@ export function LicensesPoolsView() {
             ) : null}
             <Button
               variant={canViewKeys ? "secondary" : "outline"}
+              disabled={!canViewKeysPerm}
               onClick={() => {
-                setCanViewKeys((prev) => !prev);
+                if (!canViewKeysPerm) {
+                  toast.error("Permission denied (CASL)", {
+                    description:
+                      "Current role lacks licenses:view_keys permission.",
+                  });
+                  return;
+                }
+                setRevealKeysToggle((prev) => !prev);
                 toast.info(
                   canViewKeys
                     ? "Product keys masked"
-                    : "RBAC Preview: licenses:view_keys enabled",
+                    : "CASL RBAC: licenses:view_keys active",
                 );
               }}
+              title={
+                canViewKeysPerm
+                  ? "Toggle decrypted product keys"
+                  : "Requires licenses:view_keys CASL permission"
+              }
             >
               {canViewKeys ? (
                 <EyeOffIcon data-icon="inline-start" />
               ) : (
                 <EyeIcon data-icon="inline-start" />
               )}
-              {canViewKeys ? "Hide Keys" : "Reveal Keys"}
+              {canViewKeys
+                ? "Hide Keys"
+                : canViewKeysPerm
+                  ? "Reveal Keys"
+                  : "Keys Locked"}
             </Button>
-            <Button
-              variant="outline"
-              onClick={() => {
+            <ExportMenuButton
+              label="Export"
+              onExportCsv={() => {
                 exportLicensesToCsv(filteredItems, canViewKeys);
-                toast.success(`Exported ${filteredItems.length} license pool(s)`);
+                toast.success(`Exported ${filteredItems.length} license pool(s) to CSV`);
               }}
-            >
-              <DownloadIcon data-icon="inline-start" />
-              Export CSV
-            </Button>
+              onExportXlsx={async () => {
+                await exportLicensesToXlsx(filteredItems, canViewKeys);
+                toast.success(`Exported ${filteredItems.length} license pool(s) to XLSX`);
+              }}
+            />
             <Button asChild>
-              <Link href="/licenses/new">
+              <Link href={tenantHref("/licenses/new")}>
                 <PlusIcon data-icon="inline-start" />
                 Add License
               </Link>
@@ -472,28 +511,28 @@ export function LicensesPoolsView() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <ItamKpiCard
+        <KpiMetricCard
           tone="lavender"
           label="Active License Pools"
           value={summary.totalPools}
-          hint={`${summary.openPools} with seats · ${summary.fullPools} full`}
+          hint={`${summary.openPools} with seats Â· ${summary.fullPools} full`}
           icon={<KeyRoundIcon className="size-4 text-primary" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="mint"
           label="Seat Allocation"
           value={`${summary.allocatedSeats} / ${summary.totalSeats}`}
           hint={`${summary.availableSeats} open seats remaining`}
           icon={<UsersIcon className="size-4 text-(--status-emerald-fg)" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="peach"
           label="Renewals Needed"
           value={summary.attentionPools}
           hint="Expiring within 90d or expired"
           icon={<AlertTriangleIcon className="size-4 text-(--status-amber-fg)" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="blush"
           label="Total License Value"
           value={formatIdr(summary.totalCostIdr)}
@@ -723,12 +762,12 @@ export function LicensesPoolsView() {
                       {inspectLicense.name}
                     </SheetTitle>
                     <SheetDescription className="text-xs">
-                      {inspectLicense.manufacturer} · {inspectLicense.category}
+                      {inspectLicense.manufacturer} Â· {inspectLicense.category}
                     </SheetDescription>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5 pt-2">
-                  <CodeTagBadge
+                  <CodeChip
                     code={inspectLicense.licenseCode}
                     className="bg-card"
                   />
@@ -754,7 +793,7 @@ export function LicensesPoolsView() {
                 <div className="flex flex-col gap-2 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-muted-foreground">Product Key</span>
-                    <CodeTagBadge
+                    <CodeChip
                       code={
                         canViewKeys
                           ? inspectLicense.productKey
@@ -797,13 +836,13 @@ export function LicensesPoolsView() {
 
               <SheetFooter className="flex flex-wrap gap-2 border-t border-border">
                 <Button variant="outline" asChild>
-                  <Link href={`/licenses/${inspectLicense.id}/edit`}>
+                  <Link href={tenantHref(`/licenses/${inspectLicense.id}/edit`)}>
                     <PencilIcon data-icon="inline-start" />
                     Edit
                   </Link>
                 </Button>
                 <Button asChild className="flex-1">
-                  <Link href={`/licenses/${inspectLicense.id}`}>
+                  <Link href={tenantHref(`/licenses/${inspectLicense.id}`)}>
                     Manage All Seats
                     <ArrowUpRightIcon data-icon="inline-end" />
                   </Link>

@@ -2,11 +2,11 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { parseAsString, useQueryState } from "nuqs";
 import {
   ArrowRightIcon,
   CheckCircle2Icon,
   ClockIcon,
-  DownloadIcon,
   MoveRightIcon,
   PlusIcon,
   SearchIcon,
@@ -66,18 +66,21 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { ExportMenuButton } from "@/components/ds/export-menu-button";
 import {
   type AssetTransferRecord,
   cancelTransferInStore,
   completeTransferInStore,
   createTransferInStore,
   downloadFormulaSafeCsv,
+  downloadFormulaSafeXlsx,
   getTodayIsoDate,
   type TransferScope,
   type TransferStatus,
   useAssets,
   useTransfers,
 } from "@/modules/itam/asset-store";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import { type AssetRecord, formatIdr } from "@/modules/itam/mock-assets";
 import { CodeTagBadge } from "./asset-badges";
 import { ItamKpiCard, ItamSectionHeader } from "./itam-section-header";
@@ -364,10 +367,33 @@ function NewTransferModalBody({
 }
 
 export function AssetTransfersView() {
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
   const assets = useAssets();
-  const transfers = useTransfers();
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [search, setSearch] = useState("");
+  const allTransfers = useTransfers();
+  const transfers = useMemo(
+    () =>
+      tenant.companyCode
+        ? allTransfers.filter(
+            (t) =>
+              t.fromEntityCode === tenant.companyCode ||
+              t.toEntityCode === tenant.companyCode,
+          )
+        : allTransfers,
+    [allTransfers, tenant.companyCode],
+  );
+  const [statusParam, setStatusFilter] = useQueryState(
+    "status",
+    parseAsString.withDefault("all"),
+  );
+  const statusFilter: StatusFilter =
+    statusParam === "Pending Approval" ||
+    statusParam === "In Transit" ||
+    statusParam === "Completed" ||
+    statusParam === "Cancelled"
+      ? statusParam
+      : "all";
+  const [search, setSearch] = useQueryState("q", parseAsString.withDefault(""));
   const [createOpen, setCreateOpen] = useState(false);
 
   const counts = useMemo(
@@ -435,6 +461,47 @@ export function AssetTransfersView() {
     toast.success(`Exported ${filteredTransfers.length} transfer record(s)`);
   }
 
+  async function handleExportXlsx() {
+    await downloadFormulaSafeXlsx(`asset-transfers-${getTodayIsoDate()}.xlsx`, {
+      sheetName: "Asset Transfers",
+      columns: [
+        { header: "Transfer No.", isTextCode: true },
+        { header: "Status" },
+        { header: "Scope" },
+        { header: "Asset Tag", isTextCode: true },
+        { header: "Model" },
+        { header: "From Entity", isTextCode: true },
+        { header: "From Dept", isTextCode: true },
+        { header: "From Location" },
+        { header: "To Entity", isTextCode: true },
+        { header: "To Dept", isTextCode: true },
+        { header: "To Location" },
+        { header: "Carrier / PIC" },
+        { header: "Requested At", isTextCode: true },
+        { header: "Completed At", isTextCode: true },
+        { header: "Value (IDR)", numFmt: "#,##0" },
+      ],
+      rows: filteredTransfers.map((t) => [
+        t.transferNumber,
+        t.status,
+        t.scope,
+        t.assetTag,
+        t.assetModel,
+        t.fromEntityCode,
+        t.fromDepartmentCode,
+        t.fromLocation,
+        t.toEntityCode,
+        t.toDepartmentCode,
+        t.toLocation,
+        t.carrierOrPic,
+        t.requestedAt,
+        t.completedAt ?? "-",
+        t.estimatedValueIdr,
+      ]),
+    });
+    toast.success(`Exported ${filteredTransfers.length} transfer record(s) to XLSX`);
+  }
+
   function handleComplete(t: AssetTransferRecord) {
     completeTransferInStore(t.id);
     toast.success(`Completed ${t.transferNumber}`, {
@@ -455,10 +522,11 @@ export function AssetTransfersView() {
         description="Track physical movement, department reallocation, and inter-entity transfers across PT Daya Buana, PT ABC, and PT DEF."
         actions={
           <>
-            <Button variant="outline" onClick={handleExportCsv}>
-              <DownloadIcon data-icon="inline-start" />
-              Export CSV
-            </Button>
+            <ExportMenuButton
+              label="Export"
+              onExportCsv={handleExportCsv}
+              onExportXlsx={handleExportXlsx}
+            />
             <Button onClick={() => setCreateOpen(true)}>
               <PlusIcon data-icon="inline-start" />
               New Transfer
@@ -587,7 +655,7 @@ export function AssetTransfersView() {
                     <TableCell className="px-4 py-3">
                       <div className="flex flex-col gap-0.5">
                         <Link
-                          href={`/assets/${trf.assetId}`}
+                          href={tenantHref(`/assets/${trf.assetId}`)}
                           className="font-mono text-xs font-semibold text-primary hover:underline tabular-nums"
                         >
                           {trf.assetTag}
@@ -653,7 +721,7 @@ export function AssetTransfersView() {
                         </div>
                       ) : (
                         <Button size="xs" variant="ghost" asChild>
-                          <Link href={`/assets/${trf.assetId}`}>
+                          <Link href={tenantHref(`/assets/${trf.assetId}`)}>
                             Asset
                             <MoveRightIcon data-icon="inline-end" />
                           </Link>

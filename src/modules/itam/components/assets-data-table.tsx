@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { parseAsString, useQueryState } from "nuqs";
 import {
   type ColumnDef,
   flexRender,
@@ -11,18 +12,16 @@ import {
   getSortedRowModel,
   type RowSelectionState,
   type SortingState,
+  type VisibilityState,
   useReactTable,
 } from "@tanstack/react-table";
 import {
-  AlertOctagonIcon,
   ArrowUpDownIcon,
-  ArrowUpRightIcon,
   CheckCircle2Icon,
   ChevronLeftIcon,
   ChevronRightIcon,
   Columns3Icon,
   CopyIcon,
-  DownloadIcon,
   EyeIcon,
   FileCheck2Icon,
   LaptopIcon,
@@ -46,6 +45,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { useCan } from "@/components/ability-context";
+import { ExportMenuButton } from "@/components/ds/export-menu-button";
+import { KpiMetricCard } from "@/components/ds/module-section-header";
+import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -92,14 +95,6 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import {
   Table,
   TableBody,
   TableCell,
@@ -111,25 +106,30 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   deleteAssetInStore,
   exportAssetsToCsv,
+  exportAssetsToXlsx,
   resetAssetsStore,
   useAssets,
 } from "@/modules/itam/asset-store";
 import {
   type AssetRecord,
-  formatIdr,
   getWarrantyState,
   MOCK_ASSETS,
 } from "@/modules/itam/mock-assets";
-import {
-  AssetStatusBadge,
-  CodeTagBadge,
-  WarrantyBadge,
-} from "./asset-badges";
-import { ItamKpiCard, ItamSectionHeader } from "./itam-section-header";
+import { AssetStatusBadge, WarrantyBadge } from "./asset-badges";
+import { AssetKanbanBoard } from "./asset-kanban-board";
+import { AssetQuickInspectSheet } from "./asset-quick-inspect-sheet";
+import { ItamSectionHeader } from "./itam-section-header";
 import { QrLabelDialog } from "./qr-label-dialog";
 
 type CoreStatusFilter = "all" | "RTD" | "DEPLOYED" | "REPAIR" | "ATTENTION";
 type ViewMode = "table" | "board";
+
+const TOGGLEABLE_COLUMNS: Array<{ id: string; label: string }> = [
+  { id: "productName", label: "Model & Serial" },
+  { id: "assignedUser", label: "Custody & Active BAST" },
+  { id: "service", label: "Service & Warranty" },
+  { id: "status", label: "Status" },
+];
 
 function getHolderInitial(name: string): string {
   return name.trim()[0]?.toUpperCase() ?? "U";
@@ -145,16 +145,30 @@ function matchesCoreFilter(asset: AssetRecord, filter: CoreStatusFilter) {
 
 export function AssetsDataTable() {
   const router = useRouter();
+  const tenant = useTenantScope();
+  const tenantHref = useTenantHref();
+  const canWriteAssets = useCan("assets:write", tenant.companyCode ?? undefined);
   const assets = useAssets();
   const [viewMode, setViewMode] = useState<ViewMode>("table");
-  const [statusFilter, setStatusFilter] = useState<CoreStatusFilter>("all");
-  const [search, setSearch] = useState("");
-  const [entityFilter, setEntityFilter] = useState("all");
+  const [statusParam, setStatusParam] = useQueryState(
+    "status",
+    parseAsString.withDefault("all"),
+  );
+  const [search, setSearch] = useQueryState("q", parseAsString.withDefault(""));
+  const statusFilter: CoreStatusFilter =
+    statusParam === "RTD" ||
+    statusParam === "DEPLOYED" ||
+    statusParam === "REPAIR" ||
+    statusParam === "ATTENTION"
+      ? statusParam
+      : "all";
+  const [entityFilter, setEntityFilter] = useState(tenant.companyCode ?? "all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [warrantyFilter, setWarrantyFilter] = useState("all");
   const [sorting, setSorting] = useState<SortingState>([]);
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
-  const [qrAsset, setQrAsset] = useState<AssetRecord | null>(null);
+  const [qrTargets, setQrTargets] = useState<AssetRecord[]>([]);
   const [inspectAssetId, setInspectAssetId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AssetRecord | null>(null);
 
@@ -167,13 +181,21 @@ export function AssetsDataTable() {
   );
   const isModified = assets !== MOCK_ASSETS;
 
+  const entityScopedAssets = useMemo(
+    () =>
+      entityFilter === "all"
+        ? assets
+        : assets.filter((item) => item.entityCode === entityFilter),
+    [assets, entityFilter],
+  );
+
   const counts = useMemo(() => {
     let rtd = 0;
     let deployed = 0;
     let repair = 0;
     let attention = 0;
 
-    for (const item of assets) {
+    for (const item of entityScopedAssets) {
       if (item.status.code === "RTD") rtd += 1;
       else if (item.status.code === "DEPLOYED") deployed += 1;
       else if (item.status.code === "REPAIR") repair += 1;
@@ -186,13 +208,13 @@ export function AssetsDataTable() {
     }
 
     return {
-      all: assets.length,
+      all: entityScopedAssets.length,
       RTD: rtd,
       DEPLOYED: deployed,
       REPAIR: repair,
       ATTENTION: attention,
     };
-  }, [assets]);
+  }, [entityScopedAssets]);
 
   const activeFilterCount =
     (entityFilter !== "all" ? 1 : 0) +
@@ -276,7 +298,7 @@ export function AssetsDataTable() {
             <div className="flex flex-col gap-0.5">
               <div className="flex items-center gap-2">
                 <Link
-                  href={`/assets/${asset.id}`}
+                  href={tenantHref(`/assets/${asset.id}`)}
                   onClick={(e) => e.stopPropagation()}
                   className="font-mono text-[13px] font-semibold text-primary underline-offset-4 hover:underline tabular-nums"
                 >
@@ -396,39 +418,39 @@ export function AssetsDataTable() {
                       Quick Inspect
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link href={`/assets/${asset.id}`}>
+                      <Link href={tenantHref(`/assets/${asset.id}`)}>
                         <EyeIcon />
                         Open Full Record
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link href={`/assets/${asset.id}/edit`}>
+                      <Link href={tenantHref(`/assets/${asset.id}/edit`)}>
                         <PencilIcon />
                         Edit Asset
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link href={`/assets/new?clone=${asset.id}`}>
+                      <Link href={tenantHref(`/assets/new?clone=${asset.id}`)}>
                         <CopyIcon />
                         Clone Specs
                       </Link>
                     </DropdownMenuItem>
                     {asset.status.isDeployed ? (
                       <DropdownMenuItem asChild>
-                        <Link href={`/assets/${asset.id}/checkin`}>
+                        <Link href={tenantHref(`/assets/${asset.id}/checkin`)}>
                           <LogInIcon />
                           Check-in
                         </Link>
                       </DropdownMenuItem>
                     ) : asset.status.isDeployable ? (
                       <DropdownMenuItem asChild>
-                        <Link href={`/assets/${asset.id}/checkout`}>
+                        <Link href={tenantHref(`/assets/${asset.id}/checkout`)}>
                           <LogOutIcon />
                           Checkout &amp; BAST
                         </Link>
                       </DropdownMenuItem>
                     ) : null}
-                    <DropdownMenuItem onSelect={() => setQrAsset(asset)}>
+                    <DropdownMenuItem onSelect={() => setQrTargets([asset])}>
                       <PrinterIcon />
                       Print QR Label
                     </DropdownMenuItem>
@@ -450,7 +472,7 @@ export function AssetsDataTable() {
         },
       },
     ],
-    [],
+    [tenantHref],
   );
 
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -459,6 +481,7 @@ export function AssetsDataTable() {
     columns,
     state: {
       sorting,
+      columnVisibility,
       rowSelection,
     },
     initialState: {
@@ -467,6 +490,7 @@ export function AssetsDataTable() {
       },
     },
     onSortingChange: setSorting,
+    onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -474,42 +498,6 @@ export function AssetsDataTable() {
   });
 
   const selectedCount = table.getFilteredSelectedRowModel().rows.length;
-
-  const boardColumns = useMemo(
-    () => [
-      {
-        key: "RTD",
-        title: "Ready to Deploy",
-        tint: "bg-(--pastel-mint)",
-        icon: CheckCircle2Icon,
-        items: filteredData.filter((a) => a.status.code === "RTD"),
-      },
-      {
-        key: "DEPLOYED",
-        title: "Deployed",
-        tint: "bg-(--pastel-lavender)",
-        icon: UserCheckIcon,
-        items: filteredData.filter((a) => a.status.code === "DEPLOYED"),
-      },
-      {
-        key: "REPAIR",
-        title: "In Repair",
-        tint: "bg-(--pastel-peach)",
-        icon: WrenchIcon,
-        items: filteredData.filter((a) => a.status.code === "REPAIR"),
-      },
-      {
-        key: "ATTENTION",
-        title: "Broken & Retired",
-        tint: "bg-(--pastel-blush)",
-        icon: AlertOctagonIcon,
-        items: filteredData.filter(
-          (a) => a.status.code === "BROKEN" || a.status.code === "DISPOSED",
-        ),
-      },
-    ],
-    [filteredData],
-  );
 
   function confirmDeleteAsset() {
     if (!deleteTarget) return;
@@ -544,9 +532,9 @@ export function AssetsDataTable() {
                 Reset Demo
               </Button>
             ) : null}
-            <Button
-              variant="outline"
-              onClick={() => {
+            <ExportMenuButton
+              label="Export"
+              onExportCsv={() => {
                 exportAssetsToCsv(filteredData);
                 toast.success(
                   `Exported ${filteredData.length} asset(s) to CSV`,
@@ -555,43 +543,52 @@ export function AssetsDataTable() {
                   },
                 );
               }}
-            >
-              <DownloadIcon data-icon="inline-start" />
-              Export CSV
-            </Button>
-            <Button asChild>
-              <Link href="/assets/new">
-                <PlusIcon data-icon="inline-start" />
-                Register Asset
-              </Link>
-            </Button>
+              onExportXlsx={async () => {
+                await exportAssetsToXlsx(filteredData);
+                toast.success(
+                  `Exported ${filteredData.length} asset(s) to XLSX`,
+                  {
+                    description:
+                      "Excel workbook downloaded with Text (@) protection on tags & serials.",
+                  },
+                );
+              }}
+            />
+            {canWriteAssets ? (
+              <Button asChild>
+                <Link href={tenantHref("/assets/new")}>
+                  <PlusIcon data-icon="inline-start" />
+                  Register Asset
+                </Link>
+              </Button>
+            ) : null}
           </>
         }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <ItamKpiCard
+        <KpiMetricCard
           tone="lavender"
           label="Total Tracked Fleet"
           value={counts.all}
           hint="Active + archived hardware units"
           icon={<LaptopIcon className="size-4 text-primary" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="mint"
           label="Ready to Deploy"
           value={counts.RTD}
           hint="Available for BAST checkout"
           icon={<CheckCircle2Icon className="size-4 text-(--status-emerald-fg)" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="peach"
           label="Deployed Custody"
           value={counts.DEPLOYED}
           hint="Assigned to holders & departments"
           icon={<UserCheckIcon className="size-4 text-(--status-amber-fg)" />}
         />
-        <ItamKpiCard
+        <KpiMetricCard
           tone="blush"
           label="Repair & Attention"
           value={counts.REPAIR + counts.ATTENTION}
@@ -610,9 +607,10 @@ export function AssetsDataTable() {
               size="sm"
               variant="outline"
               onClick={() => {
-                const firstSelected =
-                  table.getFilteredSelectedRowModel().rows[0]?.original;
-                if (firstSelected) setQrAsset(firstSelected);
+                const selected = table
+                  .getFilteredSelectedRowModel()
+                  .rows.map((r) => r.original);
+                if (selected.length > 0) setQrTargets(selected);
               }}
             >
               <QrCodeIcon data-icon="inline-start" />
@@ -626,7 +624,9 @@ export function AssetsDataTable() {
                   .rows.map((r) => r.original)
                   .find((a) => a.status.isDeployable);
                 if (selectedDeployable) {
-                  router.push(`/assets/${selectedDeployable.id}/checkout`);
+                  router.push(
+                    tenantHref(`/assets/${selectedDeployable.id}/checkout`),
+                  );
                   return;
                 }
                 toast.info("No deployable asset selected", {
@@ -655,7 +655,7 @@ export function AssetsDataTable() {
             <Tabs
               value={statusFilter}
               onValueChange={(next) => {
-                setStatusFilter(next as CoreStatusFilter);
+                void setStatusParam(next === "all" ? null : next);
                 table.setPageIndex(0);
               }}
             >
@@ -704,7 +704,7 @@ export function AssetsDataTable() {
                     placeholder="Search tag, device, holder, BAST, ticket..."
                     value={search}
                     onChange={(e) => {
-                      setSearch(e.target.value);
+                      void setSearch(e.target.value || null);
                       table.setPageIndex(0);
                     }}
                   />
@@ -713,7 +713,7 @@ export function AssetsDataTable() {
                       <InputGroupButton
                         size="icon-xs"
                         aria-label="Clear search"
-                        onClick={() => setSearch("")}
+                        onClick={() => void setSearch(null)}
                       >
                         <XIcon />
                       </InputGroupButton>
@@ -841,10 +841,46 @@ export function AssetsDataTable() {
                   </div>
                 </PopoverContent>
               </Popover>
+
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline">
+                    <Columns3Icon data-icon="inline-start" />
+                    <span>Columns</span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="start" className="w-56">
+                  <div className="flex flex-col gap-2.5">
+                    <span className="text-xs font-semibold text-foreground">
+                      Visible Columns
+                    </span>
+                    <div className="flex flex-col gap-2">
+                      {TOGGLEABLE_COLUMNS.map((colDef) => {
+                        const col = table.getColumn(colDef.id);
+                        if (!col) return null;
+                        return (
+                          <label
+                            key={colDef.id}
+                            className="flex cursor-pointer items-center gap-2 text-xs text-foreground"
+                          >
+                            <Checkbox
+                              checked={col.getIsVisible()}
+                              onCheckedChange={(checked) =>
+                                col.toggleVisibility(Boolean(checked))
+                              }
+                            />
+                            <span>{colDef.label}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
 
             <span className="text-xs text-muted-foreground">
-              Click any item to quick-inspect specs, BAST & QR
+              Click any item to quick-inspect specs, BAST &amp; QR
             </span>
           </div>
         </CardHeader>
@@ -938,235 +974,21 @@ export function AssetsDataTable() {
             </CardFooter>
           </>
         ) : (
-          <CardContent className="pt-2">
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-              {boardColumns.map((col) => {
-                const ColIcon = col.icon;
-                return (
-                  <div
-                    key={col.key}
-                    className={`flex min-w-0 flex-col gap-3 rounded-xl border border-border p-3 ${col.tint}`}
-                  >
-                    <div className="flex items-center justify-between gap-2 px-1">
-                      <div className="flex items-center gap-2">
-                        <ColIcon className="size-4 text-foreground" />
-                        <span className="text-xs font-semibold text-foreground">
-                          {col.title}
-                        </span>
-                      </div>
-                      <Badge variant="secondary" className="font-mono tabular-nums">
-                        {col.items.length}
-                      </Badge>
-                    </div>
-
-                    <div className="flex flex-col gap-2.5">
-                      {col.items.length ? (
-                        col.items.map((item) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => setInspectAssetId(item.id)}
-                            className="flex w-full flex-col gap-2 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-secondary/60"
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="truncate font-mono text-xs font-semibold text-primary tabular-nums">
-                                {item.assetTag}
-                              </span>
-                              <Badge variant="outline" className="font-mono text-[11px]">
-                                {item.entityCode}
-                              </Badge>
-                            </div>
-
-                            <div className="flex flex-col gap-0.5">
-                              <span className="truncate text-xs font-medium text-foreground">
-                                {item.brand} {item.productName}
-                              </span>
-                              <span className="truncate font-mono text-[11px] text-muted-foreground tabular-nums">
-                                {item.deviceName}
-                              </span>
-                            </div>
-
-                            <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs text-muted-foreground">
-                              <span className="truncate">
-                                {item.assignedUser ?? item.locationName}
-                              </span>
-                              {item.linkedTickets.length > 0 ? (
-                                <Badge variant="secondary" className="font-mono text-[11px]">
-                                  {item.linkedTickets.length} ticket
-                                </Badge>
-                              ) : null}
-                            </div>
-                          </button>
-                        ))
-                      ) : (
-                        <div className="rounded-lg border border-dashed border-border bg-card/60 px-3 py-6 text-center text-xs text-muted-foreground">
-                          No assets in this stage
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
+          <AssetKanbanBoard
+            assets={filteredData}
+            onInspect={setInspectAssetId}
+          />
         )}
       </Card>
 
-      <Sheet
+      <AssetQuickInspectSheet
+        asset={inspectAsset}
         open={Boolean(inspectAsset)}
         onOpenChange={(open) => {
           if (!open) setInspectAssetId(null);
         }}
-      >
-        <SheetContent side="right" className="sm:max-w-md">
-          {inspectAsset ? (
-            <>
-              <SheetHeader className="border-b border-border bg-(--pastel-lavender) pb-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-card text-foreground">
-                    <LaptopIcon className="size-4" />
-                  </span>
-                  <div className="flex min-w-0 flex-col">
-                    <SheetTitle className="truncate">
-                      {inspectAsset.brand} {inspectAsset.productName}
-                    </SheetTitle>
-                    <SheetDescription className="font-mono text-xs tabular-nums">
-                      S/N: {inspectAsset.serialNumber}
-                    </SheetDescription>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-1.5 pt-2">
-                  <CodeTagBadge code={inspectAsset.assetTag} className="bg-card" />
-                  <CodeTagBadge code={inspectAsset.deviceName} className="bg-card" />
-                </div>
-              </SheetHeader>
-
-              <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 py-4 text-sm">
-                <div className="flex flex-wrap items-center gap-2">
-                  <AssetStatusBadge status={inspectAsset.status} />
-                  <WarrantyBadge
-                    state={getWarrantyState(inspectAsset.warrantyUntil)}
-                  />
-                </div>
-
-                <Separator />
-
-                <div className="flex flex-col gap-2.5 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted-foreground">Company</span>
-                    <span className="font-medium text-foreground">
-                      {inspectAsset.entityName} ({inspectAsset.entityCode})
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted-foreground">Holder</span>
-                    <span className="font-medium text-foreground">
-                      {inspectAsset.assignedUser ?? "Unassigned"}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted-foreground">Department</span>
-                    <span className="text-foreground">
-                      {inspectAsset.departmentName}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted-foreground">Location</span>
-                    <span className="text-foreground">
-                      {inspectAsset.locationName}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted-foreground">Latest BAST</span>
-                    <span className="font-mono text-foreground tabular-nums">
-                      {inspectAsset.custodyHistory[0]?.bastNumber ?? "None"}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted-foreground">Linked Tickets</span>
-                    <span className="font-mono text-foreground tabular-nums">
-                      {inspectAsset.linkedTickets.length}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted-foreground">Purchase Cost</span>
-                    <span className="font-mono font-medium tabular-nums text-foreground">
-                      {formatIdr(inspectAsset.purchaseCostIdr)}
-                    </span>
-                  </div>
-                </div>
-
-                <Separator />
-
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="rounded-lg bg-secondary p-2.5">
-                    <p className="text-muted-foreground">CPU</p>
-                    <p className="truncate font-medium text-foreground">
-                      {inspectAsset.specs.processor}
-                    </p>
-                  </div>
-                  <div className="rounded-lg bg-secondary p-2.5">
-                    <p className="text-muted-foreground">Memory</p>
-                    <p className="truncate font-medium text-foreground">
-                      {inspectAsset.specs.memory}
-                    </p>
-                  </div>
-                  <div className="rounded-lg bg-secondary p-2.5">
-                    <p className="text-muted-foreground">Storage</p>
-                    <p className="truncate font-medium text-foreground">
-                      {inspectAsset.specs.storage}
-                    </p>
-                  </div>
-                  <div className="rounded-lg bg-secondary p-2.5">
-                    <p className="text-muted-foreground">OS</p>
-                    <p className="truncate font-medium text-foreground">
-                      {inspectAsset.specs.os}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <SheetFooter className="flex flex-wrap gap-2 border-t border-border">
-                <Button variant="outline" asChild>
-                  <Link href={`/assets/${inspectAsset.id}/edit`}>
-                    <PencilIcon data-icon="inline-start" />
-                    Edit
-                  </Link>
-                </Button>
-                {inspectAsset.status.isDeployable ? (
-                  <Button variant="outline" asChild>
-                    <Link href={`/assets/${inspectAsset.id}/checkout`}>
-                      <LogOutIcon data-icon="inline-start" />
-                      Checkout
-                    </Link>
-                  </Button>
-                ) : inspectAsset.status.isDeployed ? (
-                  <Button variant="outline" asChild>
-                    <Link href={`/assets/${inspectAsset.id}/checkin`}>
-                      <LogInIcon data-icon="inline-start" />
-                      Check-in
-                    </Link>
-                  </Button>
-                ) : (
-                  <Button
-                    variant="outline"
-                    onClick={() => setQrAsset(inspectAsset)}
-                  >
-                    <PrinterIcon data-icon="inline-start" />
-                    Print QR
-                  </Button>
-                )}
-                <Button asChild className="flex-1">
-                  <Link href={`/assets/${inspectAsset.id}`}>
-                    Open Full Record
-                    <ArrowUpRightIcon data-icon="inline-end" />
-                  </Link>
-                </Button>
-              </SheetFooter>
-            </>
-          ) : null}
-        </SheetContent>
-      </Sheet>
+        onPrintQr={(asset) => setQrTargets([asset])}
+      />
 
       <AlertDialog
         open={Boolean(deleteTarget)}
@@ -1195,10 +1017,11 @@ export function AssetsDataTable() {
       </AlertDialog>
 
       <QrLabelDialog
-        asset={qrAsset}
-        open={Boolean(qrAsset)}
+        asset={qrTargets[0] ?? null}
+        assets={qrTargets}
+        open={qrTargets.length > 0}
         onOpenChange={(open) => {
-          if (!open) setQrAsset(null);
+          if (!open) setQrTargets([]);
         }}
       />
     </div>
