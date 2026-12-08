@@ -7,7 +7,7 @@ import { TicketsQueueView } from "@/modules/itsm/components/tickets-queue-view";
 export const metadata: Metadata = {
   title: "Service Tickets | ITSM & ITAM Platform",
   description:
-    "IT Service Desk queue with SLA clock pauses, asset linking, and BAST integration.",
+    "IT Service Desk queue with SLA clock pauses, asset linking, and handover note integration.",
 };
 
 export default function TicketsPage() {

@@ -250,7 +250,7 @@ export function MasterOrganizationView() {
         <ItamKpiCard
           label="Positions / Titles"
           value={data.positions.length}
-          hint="BAST signatory roles"
+          hint="Handover signatory roles"
           tone="blush"
           icon={<BriefcaseIcon className="size-4" />}
         />
@@ -261,7 +261,7 @@ export function MasterOrganizationView() {
           <div>
             <CardTitle>Organization Hierarchy & Placement</CardTitle>
             <CardDescription>
-              All asset tags, RLS entity paths, and handover BAST forms reference these master records.
+              All asset tags, RLS entity paths, and equipment handover forms reference these master records.
             </CardDescription>
           </div>
           <div className="relative w-full sm:w-64">

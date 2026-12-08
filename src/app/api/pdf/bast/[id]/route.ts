@@ -21,7 +21,7 @@ export async function GET(
   const { id } = await context.params;
   const decodedId = decodeURIComponent(id).trim();
   if (!decodedId) {
-    return NextResponse.json({ error: "Missing BAST identifier" }, { status: 400 });
+    return NextResponse.json({ error: "Missing handover note identifier" }, { status: 400 });
   }
 
   let pdfModel: BastPdfViewModel | null = null;
@@ -35,7 +35,7 @@ export async function GET(
 
     const dbData = await getBastPdfDataFromDb(actor, activePath, decodedId);
     if (!dbData) {
-      return NextResponse.json({ error: "BAST document not found" }, { status: 404 });
+      return NextResponse.json({ error: "Handover note not found" }, { status: 404 });
     }
 
     const isRecipient = dbData.doc.receivedById === actor.userId;
@@ -86,7 +86,7 @@ export async function GET(
         d.verificationToken === decodedId,
     );
     if (!mockDoc) {
-      return NextResponse.json({ error: "BAST document not found" }, { status: 404 });
+      return NextResponse.json({ error: "Handover note not found" }, { status: 404 });
     }
 
     pdfModel = {

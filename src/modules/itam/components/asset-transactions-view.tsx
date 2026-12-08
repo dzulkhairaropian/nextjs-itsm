@@ -107,7 +107,7 @@ const KIND_BADGE_MAP: Record<
   }
 > = {
   Handover: {
-    label: "Checkout / BAST",
+    label: "Checkout / Handover",
     className:
       "border-(--status-sky-border) bg-(--status-sky-bg) text-(--status-sky-fg)",
   },
@@ -261,7 +261,7 @@ export function AssetTransactionsView() {
       [
         "Date",
         "Event Type",
-        "Reference / BAST",
+        "Reference / Handover",
         "Entity",
         "Asset Tag",
         "Hardware Model",
@@ -294,7 +294,7 @@ export function AssetTransactionsView() {
       columns: [
         { header: "Date", isTextCode: true },
         { header: "Event Type" },
-        { header: "Reference / BAST", isTextCode: true },
+        { header: "Reference / Handover", isTextCode: true },
         { header: "Entity Code", isTextCode: true },
         { header: "Asset Tag", isTextCode: true },
         { header: "Hardware Model" },
@@ -324,7 +324,7 @@ export function AssetTransactionsView() {
       <ItamSectionHeader
         activeSection="transactions"
         title="Asset Transactions Ledger"
-        description="Immutable REA custody, BAST handover, return, relocation, audit, and maintenance event history across Group A."
+        description="Immutable REA custody, handover, return, relocation, audit, and maintenance event history across Group A."
         actions={
           <>
             <ExportMenuButton
@@ -345,7 +345,7 @@ export function AssetTransactionsView() {
               onClick={() => setPickMode("checkout")}
             >
               <FileCheck2Icon data-icon="inline-start" />
-              Checkout &amp; BAST
+              Checkout &amp; Handover
             </Button>
           </>
         }
@@ -361,7 +361,7 @@ export function AssetTransactionsView() {
         />
         <ItamKpiCard
           tone="mint"
-          label="BAST Handovers"
+          label="Equipment Handovers"
           value={counts.Handover}
           hint={`${deployableAssets.length} units Ready to Deploy`}
           icon={<FileCheck2Icon className="size-4 text-(--status-emerald-fg)" />}
@@ -388,7 +388,7 @@ export function AssetTransactionsView() {
             <div className="flex min-w-0 flex-col gap-0.5">
               <CardTitle>Custody &amp; Servicing Stream</CardTitle>
               <CardDescription>
-                Filter by event type or search BAST document numbers and asset
+                Filter by event type or search handover numbers and asset
                 tags.
               </CardDescription>
             </div>
@@ -428,7 +428,7 @@ export function AssetTransactionsView() {
                   <SearchIcon />
                 </InputGroupAddon>
                 <InputGroupInput
-                  placeholder="Search tag, BAST number, holder, notes..."
+                  placeholder="Search tag, handover no, holder, notes..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -468,7 +468,7 @@ export function AssetTransactionsView() {
               <TableRow>
                 <TableHead className="px-4">Date &amp; Type</TableHead>
                 <TableHead className="px-4">Asset</TableHead>
-                <TableHead className="px-4">Reference / BAST</TableHead>
+                <TableHead className="px-4">Reference / Handover</TableHead>
                 <TableHead className="px-4">Target &amp; Notes</TableHead>
                 <TableHead className="px-4">Actor / Vendor</TableHead>
                 <TableHead className="px-4 text-right">Record</TableHead>
@@ -511,7 +511,7 @@ export function AssetTransactionsView() {
                           <CodeTagBadge code={entry.referenceCode} />
                         ) : (
                           <span className="text-xs text-muted-foreground">
-                            No BAST
+                            None
                           </span>
                         )}
                       </TableCell>
@@ -560,7 +560,7 @@ export function AssetTransactionsView() {
                               }
                             >
                               <DownloadIcon data-icon="inline-start" />
-                              Download BAST
+                              Download PDF
                             </Button>
                           ) : null}
                           <Button size="xs" variant="ghost" asChild>
@@ -604,7 +604,7 @@ export function AssetTransactionsView() {
             </DialogTitle>
             <DialogDescription>
               {pickMode === "checkout"
-                ? "Choose a Ready to Deploy unit to issue a handover BAST."
+                ? "Choose a Ready to Deploy unit to issue a handover note."
                 : "Choose an active deployed unit returning to IT storage."}
             </DialogDescription>
           </DialogHeader>

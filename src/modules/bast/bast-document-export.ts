@@ -278,7 +278,7 @@ function buildBastA4Html(
     </div>
 
     <div class="title-block">
-      <h1>Berita Acara Serah Terima (BAST)</h1>
+      <h1>Equipment Handover Note</h1>
       <div class="mono" style="font-size: 13px; font-weight: 700; color: #5e5ce6;">${safeBast}</div>
     </div>
 
@@ -413,7 +413,7 @@ export async function downloadBastDocument(
   URL.revokeObjectURL(url);
 
   toast.success(`Downloaded ${payload.bastNumber}`, {
-    description: `Saved printable A4 BAST (${safeName}.html).`,
+    description: `Saved printable A4 Handover Note (${safeName}.html).`,
     action: {
       label: "Print / Save PDF",
       onClick: () => triggerHiddenPrint(html),

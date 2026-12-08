@@ -213,7 +213,7 @@ export function KbArticlesView() {
         <KpiMetricCard
           label="Total Articles"
           value={articles.length}
-          hint="ITAM, VPN, Security & BAST"
+          hint="ITAM, VPN, Security & Handover"
           tone="lavender"
           icon={<BookOpenIcon className="size-4" />}
         />
@@ -265,7 +265,7 @@ export function KbArticlesView() {
               <SelectItem value="Network & VPN">Network & VPN</SelectItem>
               <SelectItem value="Software & Licensing">Software & Licensing</SelectItem>
               <SelectItem value="Security & Access">Security & Access</SelectItem>
-              <SelectItem value="Handover & BAST">Handover & BAST</SelectItem>
+              <SelectItem value="Handover & BAST">Handover &amp; Custody</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>

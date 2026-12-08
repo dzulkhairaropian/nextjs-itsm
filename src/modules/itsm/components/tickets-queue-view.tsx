@@ -246,7 +246,7 @@ export function TicketsQueueView() {
       },
       {
         id: "links",
-        header: "Linked Asset / BAST",
+        header: "Linked Asset / Handover",
         cell: ({ row }) => {
           const t = row.original;
           return (
@@ -305,7 +305,7 @@ export function TicketsQueueView() {
                 <Button size="xs" variant="outline" asChild>
                   <Link href={tenantHref(`/bast/new?ticketId=${t.id}`)}>
                     <FileCheck2Icon data-icon="inline-start" />
-                    Buat BAST
+                    Handover
                   </Link>
                 </Button>
               ) : null}
@@ -334,7 +334,7 @@ export function TicketsQueueView() {
                     <DropdownMenuItem asChild>
                       <Link href={tenantHref(`/bast/new?ticketId=${t.id}`)}>
                         <FileCheck2Icon />
-                        Buat BAST dari Tiket
+                        Issue Handover Note
                       </Link>
                     </DropdownMenuItem>
                     {!t.status.isResolved && !t.status.isClosed ? (
@@ -387,7 +387,7 @@ export function TicketsQueueView() {
       <TicketSectionHeader
         activeSection="queue"
         title="Service Desk Tickets"
-        description="Manage IT Incidents & Service Requests with SLA pause/resume tracking, asset linking, and 1-click BAST issuance."
+        description="Manage IT Incidents & Service Requests with SLA pause/resume tracking, asset linking, and 1-click handover note issuance."
         actions={
           <>
             {isModified ? (

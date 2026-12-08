@@ -152,14 +152,14 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
     label: "Handover & Service Desk",
     items: [
       {
-        label: "BAST Documents",
+        label: "Handover Notes",
         path: "/bast",
         matchPrefix: "/bast",
         icon: FileCheck2Icon,
         requiredPermission: "bast:read",
         subItems: [
-          { label: "BAST Ledger", path: "/bast" },
-          { label: "New Unified BAST", path: "/bast/new", requiredPermission: "bast:write" },
+          { label: "Handover Ledger", path: "/bast" },
+          { label: "New Handover Note", path: "/bast/new", requiredPermission: "bast:write" },
         ],
       },
       {
@@ -240,7 +240,7 @@ export function DashboardShell({
     Consumables: true,
     Components: true,
     "Licenses & Seats": true,
-    "BAST Documents": true,
+    "Handover Notes": true,
     "Service Tickets": true,
     "Knowledge Base": true,
     "Stock Opname": true,

@@ -70,9 +70,9 @@ export function BastPortalSignView({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>BAST Document Not Found</CardTitle>
+          <CardTitle>Handover Note Not Found</CardTitle>
           <CardDescription>
-            No BAST handover matching &ldquo;{bastId}&rdquo; was found.
+            No handover note matching &ldquo;{bastId}&rdquo; was found.
           </CardDescription>
         </CardHeader>
         <CardFooter>
@@ -101,7 +101,7 @@ export function BastPortalSignView({
       signature: signatureData,
     });
     if (!res.ok) {
-      toast.error("Unable to sign BAST", { description: res.error });
+      toast.error("Unable to sign handover note", { description: res.error });
       return;
     }
     toast.success(`Signed ${doc.bastNumber}`, {
@@ -122,7 +122,7 @@ export function BastPortalSignView({
       reason: rejectReason,
     });
     if (!res.ok) {
-      toast.error("Unable to reject BAST", { description: res.error });
+      toast.error("Unable to reject handover note", { description: res.error });
       return;
     }
     toast.success(`Rejected ${doc.bastNumber}`, {
@@ -180,7 +180,7 @@ export function BastPortalSignView({
               <ShieldAlertIcon />
               <AlertTitle>Principal Verification Mismatch</AlertTitle>
               <AlertDescription>
-                This BAST is addressed to {doc.receivedByName} (
+                This handover note is addressed to {doc.receivedByName} (
                 {doc.receivedByEmail}). Only the designated recipient can sign
                 or reject it.
               </AlertDescription>
@@ -312,7 +312,7 @@ export function BastPortalSignView({
           <DialogHeader>
             <DialogTitle>Reject {doc.bastNumber}?</DialogTitle>
             <DialogDescription>
-              All hardware and consumable items in this BAST will be returned to
+              All hardware and consumable items in this handover note will be returned to
               warehouse stock automatically.
             </DialogDescription>
           </DialogHeader>

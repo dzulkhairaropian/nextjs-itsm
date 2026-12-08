@@ -223,7 +223,7 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
               <Button asChild>
                 <Link href={tenantHref(`/assets/${asset.id}/checkout`)}>
                   <FileCheck2Icon data-icon="inline-start" />
-                  Checkout &amp; Issue BAST
+                  Checkout &amp; Handover
                 </Link>
               </Button>
             ) : asset.status.isDeployed ? (

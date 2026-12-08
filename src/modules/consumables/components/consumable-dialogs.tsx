@@ -316,7 +316,7 @@ function IssueBody({
         </Button>
         <Button type="submit" disabled={item.qtyAvailable <= 0}>
           <LogOutIcon data-icon="inline-start" />
-          Confirm Issue &amp; BAST
+          Confirm Issue &amp; Handover
         </Button>
       </DialogFooter>
     </form>
@@ -336,7 +336,7 @@ export function IssueConsumableDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Issue Consumable &amp; Generate BAST</DialogTitle>
+          <DialogTitle>Issue Consumable &amp; Generate Handover</DialogTitle>
           <DialogDescription>
             Deduct consumable units from available stock and log an official
             handover entry.

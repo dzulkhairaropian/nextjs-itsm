@@ -21,9 +21,9 @@ export function BastSectionHeader({
   return (
     <ModuleSectionHeader
       dashboardHref={tenantHref("/dashboard")}
-      moduleLabel="BAST Documents"
+      moduleLabel="Handover Notes"
       moduleHref={tenantHref("/bast")}
-      navLabel="BAST sections"
+      navLabel="Handover sections"
       activeTabId={activeSection}
       title={title}
       description={description}
@@ -31,13 +31,13 @@ export function BastSectionHeader({
       tabs={[
         {
           id: "ledger",
-          label: "BAST Ledger",
+          label: "Handover Ledger",
           href: tenantHref("/bast"),
           icon: "layers",
         },
         {
           id: "new",
-          label: "New Unified BAST",
+          label: "New Handover Note",
           href: tenantHref("/bast/new"),
           icon: "file-edit",
         },

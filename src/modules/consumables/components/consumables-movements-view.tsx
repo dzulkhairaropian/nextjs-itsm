@@ -220,7 +220,7 @@ export function ConsumablesMovementsView() {
       <ConsumableSectionHeader
         activeSection="movements"
         title="Consumables Stock Movements"
-        description="Track every warehouse restock, BAST consumable depletion, and stock opname adjustment across Group A."
+        description="Track every warehouse restock, handover consumable depletion, and stock opname adjustment across Group A."
         actions={
           <>
             <ExportMenuButton
@@ -259,7 +259,7 @@ export function ConsumablesMovementsView() {
           tone="peach"
           label="Units Issued (-)"
           value={`-${counts.unitsOut}`}
-          hint={`${counts.issue} BAST / consumption issues`}
+          hint={`${counts.issue} handover / consumption issues`}
           icon={<ArrowDownRightIcon className="size-4 text-(--status-amber-fg)" />}
         />
         <KpiMetricCard
@@ -278,7 +278,7 @@ export function ConsumablesMovementsView() {
               <CardTitle>In/Out Stock Ledger</CardTitle>
               <CardDescription>
                 Each issuance deducts available balance atomically and records
-                its BAST or PO reference.
+                its handover or PO reference.
               </CardDescription>
             </div>
 
@@ -292,7 +292,7 @@ export function ConsumablesMovementsView() {
                   Restock ({counts.restock})
                 </TabsTrigger>
                 <TabsTrigger value="Issue / BAST">
-                  Issue / BAST ({counts.issue})
+                  Handover Issue ({counts.issue})
                 </TabsTrigger>
                 <TabsTrigger value="Adjustment">
                   Adjustments ({counts.adjustment})
@@ -310,7 +310,7 @@ export function ConsumablesMovementsView() {
                   <SearchIcon />
                 </InputGroupAddon>
                 <InputGroupInput
-                  placeholder="Search SKU, PO/BAST ref, recipient..."
+                  placeholder="Search SKU, PO/handover ref, recipient..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -434,7 +434,7 @@ export function ConsumablesMovementsView() {
                           onClick={() =>
                             void downloadBastDocument({
                               bastNumber: row.referenceNo!,
-                              docTypeLabel: "Consumable Issue BAST",
+                              docTypeLabel: "Consumable Issue Handover",
                               date: row.date,
                               entityCode: row.entityCode,
                               entityName: row.entityName,
@@ -450,7 +450,7 @@ export function ConsumablesMovementsView() {
                           }
                         >
                           <DownloadIcon data-icon="inline-start" />
-                          Download BAST
+                          Download Handover
                         </Button>
                       ) : (
                         <span className="text-xs text-muted-foreground">-</span>

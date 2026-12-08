@@ -195,7 +195,7 @@ export function ConsumablesLowStockView() {
           tone="blush"
           label="Out of Stock (Critical)"
           value={summary.outCount}
-          hint="Zero units available for BAST"
+          hint="Zero units available for handover"
           icon={<XCircleIcon className="size-4 text-(--status-rose-fg)" />}
         />
         <KpiMetricCard

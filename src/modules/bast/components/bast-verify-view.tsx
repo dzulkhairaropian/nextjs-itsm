@@ -36,7 +36,7 @@ export function BastVerifyView({ token }: { token: string }) {
           <div className="flex items-center justify-between gap-2">
             <Badge variant="outline" className="gap-1 bg-card">
               <ShieldCheckIcon className="size-3.5 text-primary" />
-              BAST Public Verification
+              Handover Verification
             </Badge>
             {summary ? <BastStatusBadge status={summary.status} /> : null}
           </div>
@@ -57,7 +57,7 @@ export function BastVerifyView({ token }: { token: string }) {
                 Verification Token Not Found
               </p>
               <p className="text-xs text-muted-foreground">
-                No BAST document matches token &ldquo;{token}&rdquo;.
+                No handover note matches token &ldquo;{token}&rdquo;.
               </p>
             </div>
           ) : (
@@ -111,7 +111,7 @@ export function BastVerifyView({ token }: { token: string }) {
                 )}
                 <span>
                   {summary.status.isSigned
-                    ? "This BAST document is digitally signed and authentic."
+                    ? "This handover note is digitally signed and authentic."
                     : `Current document state: ${summary.status.label}.`}
                 </span>
               </div>

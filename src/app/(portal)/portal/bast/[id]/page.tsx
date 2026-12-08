@@ -13,8 +13,8 @@ import { getDemoSession } from "@/modules/iam/demo-session";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Sign BAST | Employee Portal",
-  description: "Review and digitally sign your BAST handover document.",
+  title: "Sign Handover Note | Employee Portal",
+  description: "Review and digitally sign your equipment handover note.",
 };
 
 export function generateStaticParams() {

@@ -6,8 +6,8 @@ import { BastVerifyView } from "@/modules/bast/components/bast-verify-view";
 import { MOCK_BAST_DOCUMENTS } from "@/modules/bast/mock-bast";
 
 export const metadata: Metadata = {
-  title: "Verify BAST Document | ITSM & ITAM Platform",
-  description: "Public data-minimized BAST document authenticity verification.",
+  title: "Verify Handover Note | ITSM & ITAM Platform",
+  description: "Public data-minimized handover note authenticity verification.",
 };
 
 export function generateStaticParams() {

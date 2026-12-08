@@ -8,7 +8,7 @@ import { MOCK_CONSUMABLES } from "@/modules/consumables/mock-consumables";
 export const metadata: Metadata = {
   title: "Consumable Detail | ITSM & ITAM Platform",
   description:
-    "Inspect consumable stock balance, rack location, and in/out BAST movement history.",
+    "Inspect consumable stock balance, rack location, and in/out handover movement history.",
 };
 
 export function generateStaticParams() {

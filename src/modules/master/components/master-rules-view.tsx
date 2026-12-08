@@ -427,7 +427,7 @@ export function MasterRulesView() {
                 </div>
                 <div className="flex flex-col gap-1">
                   <Label className="text-xs text-muted-foreground">
-                    BAST Type (HO/RET/TRF)
+                    Handover Type (HO/RET/TRF)
                   </Label>
                   <Input
                     value={simBastType}

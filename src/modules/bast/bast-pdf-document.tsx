@@ -37,10 +37,10 @@ export interface BastPdfViewModel {
 }
 
 const DOC_TYPE_TITLES: Record<string, string> = {
-  HO: "BERITA ACARA SERAH TERIMA PERANGKAT (HANDOVER)",
-  LN: "BERITA ACARA PEMINJAMAN PERANGKAT (LOAN)",
-  RT: "BERITA ACARA PENGEMBALIAN PERANGKAT (RETURN)",
-  TRF: "BERITA ACARA MUTASI / TRANSFER ASET",
+  HO: "EQUIPMENT HANDOVER NOTE",
+  LN: "EQUIPMENT LOAN HANDOVER NOTE",
+  RT: "EQUIPMENT RETURN NOTE",
+  TRF: "ASSET TRANSFER HANDOVER NOTE",
 };
 
 const styles = StyleSheet.create({
@@ -239,13 +239,13 @@ const styles = StyleSheet.create({
 export function BastPdfDocument({ data }: { data: BastPdfViewModel }) {
   const title =
     DOC_TYPE_TITLES[data.bastTypeCode] ??
-    "BERITA ACARA SERAH TERIMA ASET & INVENTORY";
+    "ASSET & INVENTORY HANDOVER NOTE";
 
   return (
     <Document
       title={data.bastNumber}
       author={data.entityName}
-      subject="BAST IT Service Management Handover"
+      subject="IT Service Management Handover Note"
     >
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
@@ -366,7 +366,7 @@ export function BastPdfDocument({ data }: { data: BastPdfViewModel }) {
 
         <View style={styles.footer} fixed>
           <Text>
-            {data.entityName} · Unified BAST ({data.bastNumber})
+            {data.entityName} · Handover Note ({data.bastNumber})
           </Text>
           <Text>Verification Token: {data.verificationToken}</Text>
         </View>

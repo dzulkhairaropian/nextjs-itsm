@@ -277,7 +277,7 @@ function CheckoutFormBody({
           onCheckedChange={(checked) => setEulaAccepted(Boolean(checked))}
         />
         <span className="leading-relaxed text-muted-foreground">
-          Require recipient digital BAST &amp; IT acceptable-use acknowledgement
+          Require recipient digital handover &amp; IT acceptable-use acknowledgement
           (<strong className="text-foreground">{previewBast}</strong>).
         </span>
       </label>
@@ -308,10 +308,10 @@ export function CheckoutAssetDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Checkout Asset &amp; Issue BAST</DialogTitle>
+          <DialogTitle>Checkout Asset &amp; Issue Handover</DialogTitle>
           <DialogDescription>
             Assign hardware custody to an employee and generate an atomic
-            handover BAST record.
+            handover record.
           </DialogDescription>
         </DialogHeader>
         {asset ? (
@@ -408,7 +408,7 @@ function CheckinFormBody({
             </SelectContent>
           </Select>
           <FieldDescription>
-            Return BAST log will automatically record the custody release.
+            Return handover log will automatically record the custody release.
           </FieldDescription>
         </Field>
 

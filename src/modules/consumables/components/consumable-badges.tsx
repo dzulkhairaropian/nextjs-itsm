@@ -17,12 +17,12 @@ const HEALTH_ICON_MAP: Record<StockHealth, string> = {
 
 const MOVEMENT_BADGE_META: Record<
   ConsumableMovementType,
-  { tone: StatusTone; icon: string }
+  { label: string; tone: StatusTone; icon: string }
 > = {
-  Restock: { tone: "emerald", icon: "arrow-up" },
-  "Issue / BAST": { tone: "sky", icon: "arrow-down" },
-  Adjustment: { tone: "stone", icon: "check-circle-2" },
-  Transfer: { tone: "purple", icon: "arrow-left-right" },
+  Restock: { label: "Restock", tone: "emerald", icon: "arrow-up" },
+  "Issue / BAST": { label: "Handover Issue", tone: "sky", icon: "arrow-down" },
+  Adjustment: { label: "Adjustment", tone: "stone", icon: "check-circle-2" },
+  Transfer: { label: "Transfer", tone: "purple", icon: "arrow-left-right" },
 };
 
 export function ConsumableHealthBadge({
@@ -45,5 +45,5 @@ export function ConsumableHealthBadge({
 
 export function MovementTypeBadge({ type }: { type: ConsumableMovementType }) {
   const meta = MOVEMENT_BADGE_META[type];
-  return <ToneBadge label={type} tone={meta.tone} icon={meta.icon} />;
+  return <ToneBadge label={meta.label} tone={meta.tone} icon={meta.icon} />;
 }

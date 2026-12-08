@@ -16,7 +16,7 @@ import { isDemoLoginEnabled } from "@/modules/iam/demo-session";
 export const metadata: Metadata = {
   title: "Sign In | ITSM & ITAM Platform",
   description:
-    "Sign in to the IT asset management, BAST handover, and service desk console.",
+    "Sign in to the IT asset management, equipment handover, and service desk console.",
 };
 
 export default function LoginPage() {

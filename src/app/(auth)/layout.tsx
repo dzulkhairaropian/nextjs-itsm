@@ -21,7 +21,7 @@ const PLATFORM_PILLARS = [
   },
   {
     icon: FileCheck2Icon,
-    title: "Atomic Numbering and Unified BAST",
+    title: "Atomic Numbering & Handover Notes",
     description:
       "Combined handover documents for tracked hardware and consumables with digital signatures and verifiable codes.",
     codes: ["DB/NB/261207/007", "DBNBFAT-001", "BAST/DB/HO/2612/0001"],
@@ -47,7 +47,7 @@ export default function AuthLayout({
         <div className="flex max-w-lg flex-col gap-8">
           <div className="flex flex-col gap-3">
             <h1 className="text-2xl font-semibold tracking-tight text-foreground xl:text-[28px] xl:leading-[36px]">
-              Unified control for IT assets, BAST handovers, and service desk
+              Unified control for IT assets, equipment handovers, and service desk
               SLAs.
             </h1>
             <p className="text-sm leading-relaxed text-muted-foreground">

@@ -7,7 +7,7 @@ import { MOCK_SERVICE_TICKETS } from "@/modules/itsm/mock-tickets";
 
 export const metadata: Metadata = {
   title: "Ticket Detail | ITSM & ITAM Platform",
-  description: "Inspect SLA timers, public/internal notes, and linked BAST.",
+  description: "Inspect SLA timers, public/internal notes, and linked Handover Note.",
 };
 
 export function generateStaticParams() {

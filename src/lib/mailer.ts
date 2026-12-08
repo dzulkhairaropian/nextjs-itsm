@@ -72,15 +72,15 @@ export async function sendBastNotificationEmail(params: {
   try {
     const info = await sendMail({
       to: params.to,
-      subject: `[${params.bastNumber}] Handover BAST ready for review`,
-      text: `Hello ${params.recipientName},\n\nA new Handover BAST (${params.bastNumber}) has been issued for ${params.entityName}.\n\nReview & Sign: ${params.verificationUrl}\nDownload PDF: ${params.pdfDownloadUrl}`,
-      html: `<p>Hello <strong>${params.recipientName}</strong>,</p><p>A new Handover BAST (<strong>${params.bastNumber}</strong>) has been issued for ${params.entityName}.</p><p><a href="${params.verificationUrl}">Review & Sign BAST</a> · <a href="${params.pdfDownloadUrl}">Download BAST PDF</a></p>`,
+      subject: `[${params.bastNumber}] Equipment Handover Note ready for review`,
+      text: `Hello ${params.recipientName},\n\nA new Handover Note (${params.bastNumber}) has been issued for ${params.entityName}.\n\nReview & Sign: ${params.verificationUrl}\nDownload PDF: ${params.pdfDownloadUrl}`,
+      html: `<p>Hello <strong>${params.recipientName}</strong>,</p><p>A new Handover Note (<strong>${params.bastNumber}</strong>) has been issued for ${params.entityName}.</p><p><a href="${params.verificationUrl}">Review & Sign Handover Note</a> · <a href="${params.pdfDownloadUrl}">Download Handover PDF</a></p>`,
     });
     return { ok: true, messageId: info.messageId };
   } catch (error) {
     return {
       ok: false,
-      error: error instanceof Error ? error.message : "Failed to send BAST notification.",
+      error: error instanceof Error ? error.message : "Failed to send handover notification.",
     };
   }
 }

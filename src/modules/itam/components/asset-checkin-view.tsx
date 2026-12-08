@@ -95,7 +95,7 @@ const RETURN_CONDITIONS: Array<{
   {
     code: "RTD",
     title: "Ready to Deploy",
-    description: "Passed inspection; immediately available for next BAST.",
+    description: "Passed inspection; immediately available for next handover.",
     toneClass: "border-(--status-emerald-border) bg-(--pastel-mint)",
   },
   {
@@ -236,11 +236,11 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
     toast.success(`Checked in ${asset.assetTag}`, {
       description: `Returned by ${previousHolder} to ${returnLocation} (${issuedBast}).`,
       action: {
-        label: "Download Return BAST",
+        label: "Download Return Note",
         onClick: () =>
           void downloadBastDocument({
             bastNumber: issuedBast,
-            docTypeLabel: "Return / Check-in BAST",
+            docTypeLabel: "Return / Check-in Handover Note",
             date: checkinDate,
             entityCode: asset.entityCode,
             entityName: asset.entityName,
@@ -312,7 +312,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
             </div>
             <p className="text-sm text-muted-foreground">
               Release active custody from {previousHolder}, inspect hardware
-              condition, and generate a Return BAST.
+              condition, and generate a Return Handover Note.
             </p>
           </div>
         </div>
@@ -594,7 +594,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">Handover BAST</span>
+                <span className="text-muted-foreground">Handover Ref</span>
                 <span className="font-mono font-medium text-foreground tabular-nums">
                   {latestHandoverBast}
                 </span>

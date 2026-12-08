@@ -5,9 +5,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BastLedgerView } from "@/modules/bast/components/bast-ledger-view";
 
 export const metadata: Metadata = {
-  title: "BAST Documents | ITSM & ITAM Platform",
+  title: "Handover Notes | ITSM & ITAM Platform",
   description:
-    "Manage official Berita Acara Serah Terima handovers, digital signatures, and rollbacks.",
+    "Manage official equipment handover notes, digital signatures, and atomic rollbacks.",
 };
 
 export default function BastPage() {

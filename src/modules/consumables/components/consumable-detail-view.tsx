@@ -226,7 +226,7 @@ export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
                 <CardHeader>
                   <CardTitle>In/Out Movement History</CardTitle>
                   <CardDescription>
-                    All restock receipts, BAST issuances, and physical rack
+                    All restock receipts, handover issuances, and physical rack
                     opname adjustments for {item.sku}.
                   </CardDescription>
                 </CardHeader>
@@ -302,7 +302,7 @@ export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
                                   onClick={() =>
                                     void downloadBastDocument({
                                       bastNumber: mov.referenceNo!,
-                                      docTypeLabel: "Consumable Issue BAST",
+                                      docTypeLabel: "Consumable Issue Handover",
                                       date: mov.date,
                                       entityCode: item.entityCode,
                                       entityName: item.entityName,
@@ -318,7 +318,7 @@ export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
                                   }
                                 >
                                   <DownloadIcon data-icon="inline-start" />
-                                  Download BAST
+                                  Download Handover
                                 </Button>
                               ) : (
                                 <span className="text-xs text-muted-foreground">

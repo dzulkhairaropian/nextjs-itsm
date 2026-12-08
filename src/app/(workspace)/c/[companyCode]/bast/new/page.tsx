@@ -5,9 +5,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BastNewWizard } from "@/modules/bast/components/bast-new-wizard";
 
 export const metadata: Metadata = {
-  title: "New Unified BAST | ITSM & ITAM Platform",
+  title: "New Handover Note | ITSM & ITAM Platform",
   description:
-    "Issue a unified BAST document bundling multiple IT Assets and Consumables.",
+    "Issue an official handover note bundling multiple IT Assets and Consumables.",
 };
 
 export default function BastNewPage() {

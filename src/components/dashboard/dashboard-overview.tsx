@@ -61,7 +61,7 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
       tintClass: "bg-(--pastel-lavender)",
     },
     {
-      label: "Pending BAST",
+      label: "Pending Handovers",
       value: String(scope === "GRPA" ? 6 : 2),
       note: "Awaiting employee sign-off",
       icon: FileCheck2Icon,

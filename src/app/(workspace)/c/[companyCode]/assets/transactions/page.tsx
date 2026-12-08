@@ -7,7 +7,7 @@ import { AssetTransactionsView } from "@/modules/itam/components/asset-transacti
 export const metadata: Metadata = {
   title: "Asset Transactions | ITSM & ITAM Platform",
   description:
-    "Unified REA ledger for asset checkouts, check-ins, BAST handovers, transfers, audits, and servicing.",
+    "Unified REA ledger for asset checkouts, check-ins, equipment handovers, transfers, audits, and servicing.",
 };
 
 export default function AssetTransactionsPage() {

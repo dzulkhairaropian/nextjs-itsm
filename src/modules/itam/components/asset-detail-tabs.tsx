@@ -73,7 +73,7 @@ export function AssetDetailTabs({
       <TabsList className="flex h-auto flex-wrap justify-start gap-1">
         <TabsTrigger value="overview">Overview &amp; Specs</TabsTrigger>
         <TabsTrigger value="custody">
-          Custody &amp; BAST ({asset.custodyHistory.length})
+          Custody &amp; Handovers ({asset.custodyHistory.length})
         </TabsTrigger>
         <TabsTrigger value="maintenance">
           Maintenance &amp; TCO ({asset.maintenanceHistory.length})
@@ -236,7 +236,7 @@ export function AssetDetailTabs({
       <TabsContent value="custody">
         <Card>
           <CardHeader>
-            <CardTitle>Custody &amp; BAST Ledger</CardTitle>
+            <CardTitle>Custody &amp; Handover Ledger</CardTitle>
             <CardDescription>
               Immutable REA handover, return, and physical audit events
             </CardDescription>
@@ -245,14 +245,14 @@ export function AssetDetailTabs({
                 <Button variant="outline" size="sm" asChild>
                   <Link href={tenantHref(`/assets/${asset.id}/checkin`)}>
                     <FileCheck2Icon data-icon="inline-start" />
-                    Check-in BAST
+                    Return Handover
                   </Link>
                 </Button>
               ) : asset.status.isDeployable ? (
                 <Button variant="outline" size="sm" asChild>
                   <Link href={tenantHref(`/assets/${asset.id}/checkout`)}>
                     <FileCheck2Icon data-icon="inline-start" />
-                    New BAST
+                    New Handover
                   </Link>
                 </Button>
               ) : null}
@@ -265,7 +265,7 @@ export function AssetDetailTabs({
                   <TableRow>
                     <TableHead className="text-xs font-medium">Event</TableHead>
                     <TableHead className="text-xs font-medium">
-                      BAST Number
+                      Handover No
                     </TableHead>
                     <TableHead className="text-xs font-medium">Target</TableHead>
                     <TableHead className="text-xs font-medium">
@@ -308,7 +308,7 @@ export function AssetDetailTabs({
                             onClick={() =>
                               void downloadBastDocument({
                                 bastNumber: item.bastNumber!,
-                                docTypeLabel: `${item.eventType} BAST`,
+                                docTypeLabel: `${item.eventType} Handover`,
                                 date: item.date,
                                 entityCode: asset.entityCode,
                                 entityName: asset.entityName,
@@ -324,7 +324,7 @@ export function AssetDetailTabs({
                             }
                           >
                             <DownloadIcon data-icon="inline-start" />
-                            Download BAST
+                            Download PDF
                           </Button>
                         ) : (
                           <span className="text-xs text-muted-foreground">-</span>
@@ -337,13 +337,13 @@ export function AssetDetailTabs({
             ) : (
               <div className="flex flex-col items-center gap-3 py-10 text-center">
                 <p className="text-sm text-muted-foreground">
-                  No custody or BAST movements recorded yet for this asset.
+                  No custody or handover movements recorded yet for this asset.
                 </p>
                 {asset.status.isDeployable ? (
                   <Button variant="outline" size="sm" asChild>
                     <Link href={tenantHref(`/assets/${asset.id}/checkout`)}>
                       <FileCheck2Icon data-icon="inline-start" />
-                      Issue First BAST
+                      Issue First Handover
                     </Link>
                   </Button>
                 ) : null}

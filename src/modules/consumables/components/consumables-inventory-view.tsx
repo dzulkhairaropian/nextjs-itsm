@@ -444,7 +444,7 @@ export function ConsumablesInventoryView() {
       <ConsumableSectionHeader
         activeSection="inventory"
         title="Consumables Stock Inventory"
-        description="Manage non-serialized IT supplies, warehouse minimum thresholds, BAST issuance, and rack QR labels across Group A."
+        description="Manage non-serialized IT supplies, warehouse minimum thresholds, handover issuance, and rack QR labels across Group A."
         actions={
           <>
             {isModified ? (

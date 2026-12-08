@@ -22,7 +22,7 @@ export const instant = false;
 export const metadata: Metadata = {
   title: "Employee Portal | ITSM & ITAM Platform",
   description:
-    "Self-service employee portal for assigned assets, digital BAST signatures, and IT tickets.",
+    "Self-service employee portal for assigned assets, digital handover signatures, and IT tickets.",
 };
 
 function PortalSkeleton() {
@@ -84,7 +84,7 @@ async function PortalContent() {
           <AlertTitle>Employee Self-Service Portal</AlertTitle>
           <AlertDescription>
             Review your assigned company hardware and digitally sign or reject
-            pending BAST handovers below.
+            pending handover notes below.
           </AlertDescription>
         </Alert>
 

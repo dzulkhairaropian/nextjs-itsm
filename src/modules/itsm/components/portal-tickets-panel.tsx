@@ -177,7 +177,7 @@ export function PortalTicketsPanel({
                           href={`/portal/bast/${t.linkedBastId}`}
                           className="font-mono text-primary hover:underline"
                         >
-                          BAST: {t.linkedBastNumber}
+                          Handover: {t.linkedBastNumber}
                         </Link>
                       ) : null}
                     </div>

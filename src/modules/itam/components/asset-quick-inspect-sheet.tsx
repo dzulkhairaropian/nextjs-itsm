@@ -97,7 +97,7 @@ export function AssetQuickInspectSheet({
                   <span className="text-foreground">{asset.locationName}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-muted-foreground">Latest BAST</span>
+                  <span className="text-muted-foreground">Latest Handover</span>
                   <span className="font-mono text-foreground tabular-nums">
                     {asset.custodyHistory[0]?.bastNumber ?? "None"}
                   </span>

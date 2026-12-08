@@ -256,7 +256,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
       return;
     }
     if (!requireEula) {
-      toast.error("Confirm EULA & BAST acknowledgement first");
+      toast.error("Confirm EULA & handover acknowledgement first");
       return;
     }
 
@@ -338,13 +338,13 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
     toast.success(`Checked out ${asset.assetTag}`, {
       description: `Handed over to ${recipientName.trim()} (${effectiveBastNumber}).`,
       action: {
-        label: "Download BAST",
+        label: "Download Handover",
         onClick: () =>
           void downloadBastDocument({
             bastNumber: effectiveBastNumber,
             docTypeLabel: isTemporaryLoan
-              ? "Loan Handover BAST"
-              : "Checkout Handover BAST",
+              ? "Equipment Loan Handover Note"
+              : "Equipment Handover Note",
             date: checkoutDate,
             entityCode: asset.entityCode,
             entityName: asset.entityName,
@@ -418,7 +418,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
             </div>
             <p className="text-sm text-muted-foreground">
               Assign custody of {asset.brand} {asset.productName}, optionally
-              bundle consumables, and issue an atomic handover BAST.
+              bundle consumables, and issue an atomic handover note.
             </p>
           </div>
         </div>
@@ -592,7 +592,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <CardTitle>Bundle Consumable Supplies (Same BAST)</CardTitle>
+                  <CardTitle>Bundle Consumable Supplies (Same Handover)</CardTitle>
                   <CardDescription>
                     Optional supplies from {asset.entityName} warehouse included
                     in {previewBast}
@@ -678,7 +678,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
             <CardHeader>
               <CardTitle>Dates, Completeness &amp; Handover Notes</CardTitle>
               <CardDescription>
-                Schedule timeline, accessory checklist, and BAST acceptance
+                Schedule timeline, accessory checklist, and handover acceptance
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -755,7 +755,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
                     }
                   />
                   <span className="leading-relaxed text-muted-foreground">
-                    Generate handover BAST{" "}
+                    Generate handover note{" "}
                     <strong className="font-mono text-foreground">
                       {previewBast}
                     </strong>{" "}

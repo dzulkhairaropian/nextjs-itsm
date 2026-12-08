@@ -172,7 +172,7 @@ export function CommandSearch() {
 
           <CommandSeparator />
 
-          <CommandGroup heading="BAST Documents">
+          <CommandGroup heading="Handover Notes">
             {basts.slice(0, 5).map((doc) => (
               <CommandItem
                 key={doc.id}
@@ -227,7 +227,7 @@ export function CommandSearch() {
             </CommandItem>
             <CommandItem onSelect={() => navigate(tenantHref("/bast"))}>
               <DynamicIcon name="file-edit" className="size-4 text-muted-foreground" />
-              <span>Unified BAST Documents</span>
+              <span>Handover Notes</span>
             </CommandItem>
             <CommandItem onSelect={() => navigate(tenantHref("/assets"))}>
               <DynamicIcon name="laptop" className="size-4 text-muted-foreground" />

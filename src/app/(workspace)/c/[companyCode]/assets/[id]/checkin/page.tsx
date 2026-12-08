@@ -8,7 +8,7 @@ import { MOCK_ASSETS } from "@/modules/itam/mock-assets";
 export const metadata: Metadata = {
   title: "Asset Check-in | ITSM & ITAM Platform",
   description:
-    "Inspect returning hardware, update storage condition, and issue a Return BAST document.",
+    "Inspect returning hardware, update storage condition, and issue a Return Handover Note.",
 };
 
 export function generateStaticParams() {

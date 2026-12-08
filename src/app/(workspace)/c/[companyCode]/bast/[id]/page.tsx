@@ -6,9 +6,9 @@ import { BastDetailRouteShell } from "@/modules/bast/components/bast-route-shell
 import { MOCK_BAST_DOCUMENTS } from "@/modules/bast/mock-bast";
 
 export const metadata: Metadata = {
-  title: "BAST Detail | ITSM & ITAM Platform",
+  title: "Handover Note Detail | ITSM & ITAM Platform",
   description:
-    "Inspect BAST line items, digital signature status, and verification QR code.",
+    "Inspect handover line items, digital signature status, and verification QR code.",
 };
 
 export function generateStaticParams() {

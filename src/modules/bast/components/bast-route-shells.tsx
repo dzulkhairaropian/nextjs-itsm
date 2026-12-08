@@ -17,11 +17,11 @@ export function BastDetailRouteShell({ bastId }: { bastId: string }) {
   if (!doc) {
     return (
       <EmptyResourceState
-        title="BAST document not found"
+        title="Handover note not found"
         id={bastId}
-        storeLabel="BAST ledger"
+        storeLabel="Handover ledger"
         backHref={tenantHref("/bast")}
-        backLabel="Back to BAST Ledger"
+        backLabel="Back to Handover Ledger"
         icon="file-edit"
       />
     );

@@ -194,7 +194,7 @@ export function BastLedgerView() {
             className="-ml-2 h-8 px-2 text-xs font-semibold"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
           >
-            BAST Number
+            Handover Number
             <ArrowUpDownIcon data-icon="inline-end" />
           </Button>
         ),
@@ -390,7 +390,7 @@ export function BastLedgerView() {
                       }}
                     >
                       <FileCheck2Icon />
-                      Download A4 BAST
+                      Download A4 Handover PDF
                     </DropdownMenuItem>
                     {doc.status.isPendingSignature && canIssueBast ? (
                       <>
@@ -434,7 +434,7 @@ export function BastLedgerView() {
     const res = voidBastInStore(voidTarget.id, {
       actorEmail: "admin@group-a.local",
       actorName: "Alex Pratama",
-      reason: "Voided by IT Admin from BAST Ledger.",
+      reason: "Voided by IT Admin from Handover Ledger.",
     });
     if (!res.ok) {
       toast.error(res.error);
@@ -450,8 +450,8 @@ export function BastLedgerView() {
     <div className="flex flex-col gap-6">
       <BastSectionHeader
         activeSection="ledger"
-        title="Unified BAST Documents"
-        description="Official digital Berita Acara Serah Terima bundling multiple IT Assets & Consumables with signature verification and atomic rollback."
+        title="Handover Notes"
+        description="Official digital equipment handover notes bundling multiple IT Assets & Consumables with signature verification and atomic rollback."
         actions={
           <>
             {isModified ? (
@@ -460,7 +460,7 @@ export function BastLedgerView() {
                 size="sm"
                 onClick={() => {
                   resetBastStore();
-                  toast.info("Restored default BAST documents");
+                  toast.info("Restored default handover notes");
                 }}
               >
                 <RotateCcwIcon data-icon="inline-start" />
@@ -471,18 +471,18 @@ export function BastLedgerView() {
               label="Export"
               onExportCsv={() => {
                 exportBastsToCsv(filteredDocs);
-                toast.success(`Exported ${filteredDocs.length} BAST document(s) to CSV`);
+                toast.success(`Exported ${filteredDocs.length} handover note(s) to CSV`);
               }}
               onExportXlsx={async () => {
                 await exportBastsToXlsx(filteredDocs);
-                toast.success(`Exported ${filteredDocs.length} BAST document(s) to XLSX`);
+                toast.success(`Exported ${filteredDocs.length} handover note(s) to XLSX`);
               }}
             />
             {canIssueBast ? (
               <Button asChild>
                 <Link href={tenantHref("/bast/new")}>
                   <PlusIcon data-icon="inline-start" />
-                  New Unified BAST
+                  New Handover Note
                 </Link>
               </Button>
             ) : null}
@@ -493,7 +493,7 @@ export function BastLedgerView() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
-          label="Total BAST Documents"
+          label="Total Handover Notes"
           value={summary.total}
           hint="All handover, loan & return records"
           icon={<FileCheck2Icon className="size-4 text-primary" />}
@@ -568,7 +568,7 @@ export function BastLedgerView() {
                   <SearchIcon />
                 </InputGroupAddon>
                 <InputGroupInput
-                  placeholder="Search BAST no, employee, tag..."
+                  placeholder="Search handover no, employee, tag..."
                   value={search}
                   onChange={(e) => void setSearch(e.target.value)}
                 />
@@ -613,7 +613,7 @@ export function BastLedgerView() {
                     colSpan={columns.length}
                     className="h-32 text-center text-sm text-muted-foreground"
                   >
-                    No BAST documents match your current filters.
+                    No handover notes match your current filters.
                   </TableCell>
                 </TableRow>
               ) : (
@@ -644,7 +644,7 @@ export function BastLedgerView() {
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span>
               Showing {table.getRowModel().rows.length} of {filteredDocs.length}{" "}
-              BAST record(s)
+              handover record(s)
             </span>
             <CodeChip code={tenant.scopeCode} />
           </div>
@@ -683,7 +683,7 @@ export function BastLedgerView() {
               Void {voidTarget?.bastNumber} &amp; Rollback Items?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This marks the pending BAST as Voided and atomically restores any
+              This marks the pending handover note as Voided and atomically restores any
               linked IT Assets back to Ready to Deploy and restores deducted
               Consumable quantities.
             </AlertDialogDescription>

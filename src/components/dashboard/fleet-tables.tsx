@@ -101,7 +101,7 @@ export function WorkspaceOperationsQueueCard() {
       <CardHeader>
         <CardTitle>Action Queue</CardTitle>
         <CardDescription>
-          BAST handovers awaiting confirmation, active SLA tickets, and recent
+          Handover notes awaiting confirmation, active SLA tickets, and recent
           checkouts
         </CardDescription>
         <CardAction>
@@ -123,7 +123,7 @@ export function WorkspaceOperationsQueueCard() {
         >
           <TabsList className="flex flex-wrap">
             <TabsTrigger value="bast">
-              BAST Handovers ({PENDING_BAST_QUEUE.length})
+              Handover Notes ({PENDING_BAST_QUEUE.length})
             </TabsTrigger>
             <TabsTrigger value="tickets">
               Service Tickets ({OPEN_TICKET_QUEUE.length})

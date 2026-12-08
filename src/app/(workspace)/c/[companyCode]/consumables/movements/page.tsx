@@ -5,7 +5,7 @@ import { ConsumablesMovementsView } from "@/modules/consumables/components/consu
 export const metadata: Metadata = {
   title: "Stock Movements | ITSM & ITAM Platform",
   description:
-    "Audit consumable restocks, BAST issuance deductions, and stock opname adjustments.",
+    "Audit consumable restocks, handover issuance deductions, and stock opname adjustments.",
 };
 
 export default function ConsumablesMovementsPage() {

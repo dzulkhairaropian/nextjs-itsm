@@ -127,7 +127,7 @@ type ViewMode = "table" | "board";
 
 const TOGGLEABLE_COLUMNS: Array<{ id: string; label: string }> = [
   { id: "productName", label: "Model & Serial" },
-  { id: "assignedUser", label: "Custody & Active BAST" },
+  { id: "assignedUser", label: "Custody & Handover" },
   { id: "service", label: "Service & Warranty" },
   { id: "status", label: "Status" },
 ];
@@ -335,7 +335,7 @@ export function AssetsDataTable() {
       },
       {
         accessorKey: "assignedUser",
-        header: "Custody & Active BAST",
+        header: "Custody & Handover",
         cell: ({ row }) => {
           const asset = row.original;
           const latestBast = asset.custodyHistory[0]?.bastNumber ?? null;
@@ -447,7 +447,7 @@ export function AssetsDataTable() {
                       <DropdownMenuItem asChild>
                         <Link href={tenantHref(`/assets/${asset.id}/checkout`)}>
                           <LogOutIcon />
-                          Checkout &amp; BAST
+                          Checkout &amp; Handover
                         </Link>
                       </DropdownMenuItem>
                     ) : null}
@@ -528,7 +528,7 @@ export function AssetsDataTable() {
       <ItamSectionHeader
         activeSection="inventory"
         title="Asset & Custody Registry"
-        description="Track hardware lifecycle, active BAST handovers, and linked service tickets across Group A."
+        description="Track hardware lifecycle, active equipment handovers, and linked service tickets across Group A."
         actions={
           <>
             {isModified ? (
@@ -591,7 +591,7 @@ export function AssetsDataTable() {
           tone="mint"
           label="Ready to Deploy"
           value={counts.RTD}
-          hint="Available for BAST checkout"
+          hint="Available for handover checkout"
           icon={<CheckCircle2Icon className="size-4 text-(--status-emerald-fg)" />}
         />
         <KpiMetricCard
@@ -649,7 +649,7 @@ export function AssetsDataTable() {
               }}
             >
               <FileCheck2Icon data-icon="inline-start" />
-              Checkout &amp; BAST
+              Checkout &amp; Handover
             </Button>
             <Button
               size="sm"
@@ -714,7 +714,7 @@ export function AssetsDataTable() {
                     <SearchIcon />
                   </InputGroupAddon>
                   <InputGroupInput
-                    placeholder="Search tag, device, holder, BAST, ticket..."
+                    placeholder="Search tag, device, holder, handover, ticket..."
                     value={search}
                     onChange={(e) => {
                       void setSearch(e.target.value || null);
@@ -893,7 +893,7 @@ export function AssetsDataTable() {
             </div>
 
             <span className="text-xs text-muted-foreground">
-              Click any item to quick-inspect specs, BAST &amp; QR
+              Click any item to quick-inspect specs, handover &amp; QR
             </span>
           </div>
         </CardHeader>

@@ -179,14 +179,14 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
               <Button variant="outline" asChild>
                 <Link href={tenantHref(`/bast/${ticket.linkedBastId}`)}>
                   <FileCheck2Icon data-icon="inline-start" />
-                  View BAST ({ticket.linkedBastNumber})
+                  View Handover ({ticket.linkedBastNumber})
                 </Link>
               </Button>
             ) : (
               <Button asChild>
                 <Link href={tenantHref(`/bast/new?ticketId=${ticket.id}`)}>
                   <FileCheck2Icon data-icon="inline-start" />
-                  Buat BAST dari Tiket
+                  Issue Handover Note
                 </Link>
               </Button>
             )}
@@ -481,7 +481,7 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
               </div>
               <Separator />
               <div>
-                <span className="text-muted-foreground">Linked BAST</span>
+                <span className="text-muted-foreground">Linked Handover</span>
                 {ticket.linkedBastId && ticket.linkedBastNumber ? (
                   <Link
                     href={tenantHref(`/bast/${ticket.linkedBastId}`)}
@@ -499,7 +499,7 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
                   >
                     <Link href={tenantHref(`/bast/new?ticketId=${ticket.id}`)}>
                       <FileCheck2Icon data-icon="inline-start" />
-                      Buat BAST dari Tiket
+                      Issue Handover Note
                     </Link>
                   </Button>
                 )}

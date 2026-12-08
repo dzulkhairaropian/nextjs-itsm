@@ -281,7 +281,7 @@ export function BastNewWizard() {
     );
 
     if (!result.ok) {
-      toast.error("Cannot issue BAST", { description: result.error });
+      toast.error("Cannot issue handover note", { description: result.error });
       return;
     }
 
@@ -305,8 +305,8 @@ export function BastNewWizard() {
     <div className="flex flex-col gap-6">
       <BastSectionHeader
         activeSection="new"
-        title="Unified BAST Builder"
-        description="Bundle multiple IT Assets and Consumables into one official BAST document with Same-Entity verification and atomic stock deduction."
+        title="Handover Note Builder"
+        description="Bundle multiple IT Assets and Consumables into one official handover note with Same-Entity verification and atomic stock deduction."
       />
 
       <form
@@ -349,7 +349,7 @@ export function BastNewWizard() {
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="bast-type">BAST Document Type</FieldLabel>
+                  <FieldLabel htmlFor="bast-type">Handover Document Type</FieldLabel>
                   <Select
                     value={docType}
                     onValueChange={(v) => {
@@ -504,7 +504,7 @@ export function BastNewWizard() {
                 <Alert>
                   <AlertTitle>No eligible IT Assets in {entityCode}</AlertTitle>
                   <AlertDescription>
-                    You can still issue a Consumables-only BAST below, or
+                    You can still issue a Consumables-only handover below, or
                     register/return hardware units in {entityCode}.
                   </AlertDescription>
                 </Alert>
@@ -700,7 +700,7 @@ export function BastNewWizard() {
             <CardHeader className="bg-(--pastel-lavender) border-b border-border">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  BAST Preview
+                  Handover Preview
                 </span>
                 <Badge variant="outline" className="font-mono">
                   {entityCode}
@@ -761,8 +761,8 @@ export function BastNewWizard() {
                   <UserCheckIcon data-icon="inline-start" />
                 )}
                 {signInPersonNow
-                  ? "Issue & Sign BAST Now"
-                  : "Issue BAST (Pending Signature)"}
+                  ? "Issue & Sign Handover Now"
+                  : "Issue Handover (Pending Signature)"}
               </Button>
               <Button variant="ghost" className="w-full" asChild>
                 <Link href={tenantHref("/bast")}>

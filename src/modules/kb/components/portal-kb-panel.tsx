@@ -69,7 +69,7 @@ export function PortalKbPanel({ entityCode }: { entityCode: string }) {
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search VPN, BitLocker, BAST..."
+              placeholder="Search VPN, BitLocker, handover..."
               className="pl-8"
             />
           </div>

@@ -540,7 +540,7 @@ export function AppearanceSettingsView() {
               </div>
               <CardDescription>
                 Choose your primary UI sans font and monospace typeface for
-                asset tags, serial numbers, and BAST identifiers.
+                asset tags, serial numbers, and handover identifiers.
               </CardDescription>
             </CardHeader>
 

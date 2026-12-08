@@ -182,7 +182,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
     const res = voidBastInStore(doc.id, {
       actorEmail: "admin@group-a.local",
       actorName: "Alex Pratama",
-      reason: "Voided by IT Admin from BAST Detail.",
+      reason: "Voided by IT Admin from Handover Note Detail.",
     });
     if (!res.ok) {
       toast.error(res.error);
@@ -206,7 +206,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href={tenantHref("/bast")}>BAST Documents</Link>
+                <Link href={tenantHref("/bast")}>Handover Notes</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -221,7 +221,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
         <Button variant="ghost" size="sm" asChild>
           <Link href={tenantHref("/bast")}>
             <ArrowLeftIcon data-icon="inline-start" />
-            Back to BAST Ledger
+            Back to Handover Ledger
           </Link>
         </Button>
       </div>
@@ -250,7 +250,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" onClick={handleDownloadA4}>
               <DownloadIcon data-icon="inline-start" />
-              Download A4 BAST
+              Download A4 Handover PDF
             </Button>
             {doc.status.isPendingSignature ? (
               <>
@@ -332,7 +332,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
       {doc.status.isRejected && doc.rejectionReason ? (
         <Alert variant="destructive">
           <XCircleIcon />
-          <AlertTitle>BAST Rejected ({doc.rejectedAt})</AlertTitle>
+          <AlertTitle>Handover Rejected ({doc.rejectedAt})</AlertTitle>
           <AlertDescription>
             Reason: {doc.rejectionReason} — Linked assets and consumables were
             rolled back once ({doc.rolledBackAt}).

@@ -8,7 +8,7 @@ import { MOCK_ASSETS } from "@/modules/itam/mock-assets";
 export const metadata: Metadata = {
   title: "Asset Checkout | ITSM & ITAM Platform",
   description:
-    "Assign an IT hardware asset to an employee holder, set return dates, and issue a handover BAST.",
+    "Assign an IT hardware asset to an employee holder, set return dates, and issue an Equipment Handover Note.",
 };
 
 export function generateStaticParams() {

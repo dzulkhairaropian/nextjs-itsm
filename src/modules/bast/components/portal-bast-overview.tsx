@@ -107,7 +107,7 @@ export function PortalBastOverview({
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
-            <CardTitle>BAST Handover Signatures</CardTitle>
+            <CardTitle>Handover Signatures</CardTitle>
             <Badge variant="outline">
               <PenToolIcon data-icon="inline-start" />
               {pendingBasts.length} Pending
@@ -120,7 +120,7 @@ export function PortalBastOverview({
         <CardContent className="flex flex-col gap-3">
           {pendingBasts.length === 0 && recentSigned.length === 0 ? (
             <p className="text-xs text-muted-foreground">
-              No BAST documents queued for {session.name}.
+              No handover notes queued for {session.name}.
             </p>
           ) : (
             <>
