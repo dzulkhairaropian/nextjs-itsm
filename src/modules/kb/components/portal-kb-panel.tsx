@@ -90,7 +90,7 @@ export function PortalKbPanel({ entityCode }: { entityCode: string }) {
                   className="flex flex-col items-start gap-2 rounded-xl border border-border bg-muted/20 p-3.5 text-left transition-colors hover:border-primary/40 hover:bg-muted/40"
                 >
                   <div className="flex w-full items-center justify-between gap-2">
-                    <CodeChip code={article.code} />
+                    <CodeChip code={article.code} copyable={false} />
                     <ToneBadge
                       label={article.category}
                       icon="tag"

@@ -18,7 +18,8 @@ export function CodeChip({
 }) {
   const [copied, setCopied] = useState(false);
 
-  async function handleCopy() {
+  async function handleCopy(event: React.MouseEvent<HTMLButtonElement>) {
+    event.stopPropagation();
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
