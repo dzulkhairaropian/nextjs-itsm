@@ -15,17 +15,20 @@ export type AppSubject =
   | "iam"
   | "portal"
   | "bast"
+  | "tickets"
   | "all";
 
 export type AppAction =
   | "read"
   | "write"
+  | "issue"
   | "checkout"
   | "checkin"
   | "transfer"
   | "view_keys"
   | "manage"
-  | "sign_own";
+  | "sign_own"
+  | "create_own";
 
 export interface ScopedResource {
   entityCode?: string;
@@ -42,18 +45,21 @@ const VALID_SUBJECTS = new Set<AppSubject>([
   "iam",
   "portal",
   "bast",
+  "tickets",
   "all",
 ]);
 
 const VALID_ACTIONS = new Set<AppAction>([
   "read",
   "write",
+  "issue",
   "checkout",
   "checkin",
   "transfer",
   "view_keys",
   "manage",
   "sign_own",
+  "create_own",
 ]);
 
 export function parsePermissionKey(

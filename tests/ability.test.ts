@@ -43,6 +43,23 @@ describe("CASL RBAC ability builder", () => {
     expect(canPermission(empAbility, "bast:sign_own")).toBe(true);
     expect(canPermission(empAbility, "assets:write")).toBe(false);
 
+    const dynamicStaffAbility = buildAbility([
+      "assets:read",
+      "bast:issue",
+      "tickets:manage",
+    ]);
+    expect(canPermission(dynamicStaffAbility, "bast:issue")).toBe(true);
+    expect(canPermission(dynamicStaffAbility, "tickets:manage")).toBe(true);
+    expect(canPermission(dynamicStaffAbility, "iam:manage")).toBe(false);
+
+    const dynamicEmpAbility = buildAbility([
+      "portal:read",
+      "bast:sign_own",
+      "tickets:create_own",
+    ]);
+    expect(canPermission(dynamicEmpAbility, "tickets:create_own")).toBe(true);
+    expect(canPermission(dynamicEmpAbility, "tickets:manage")).toBe(false);
+
     expect(canPermission(adminAbility, "licenses:view_keys")).toBe(true);
     expect(canPermission(adminAbility, "iam:manage")).toBe(true);
   });

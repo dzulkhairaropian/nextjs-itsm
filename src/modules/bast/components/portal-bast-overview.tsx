@@ -9,6 +9,7 @@ import {
   PenToolIcon,
 } from "lucide-react";
 
+import { useAppAbility } from "@/components/ability-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,27 +30,28 @@ export function PortalBastOverview({
 }: {
   session: DemoAccountProfile;
 }) {
+  const { roleSlug } = useAppAbility();
   const assets = useAssets();
   const basts = useBastDocuments();
+  const isStaffView = session.role === "admin" && roleSlug !== "employee";
 
   const myAssets = useMemo(() => {
     const emailLower = session.email.toLowerCase();
     const matched = assets.filter(
       (a) =>
         a.assignedEmail?.toLowerCase() === emailLower ||
-        (session.role === "admin" && a.entityCode === "DB" && a.status.isDeployed),
+        (isStaffView && a.entityCode === "DB" && a.status.isDeployed),
     );
     return matched.slice(0, 5);
-  }, [assets, session.email, session.role]);
+  }, [assets, isStaffView, session.email]);
 
   const relevantBasts = useMemo(() => {
     const emailLower = session.email.toLowerCase();
     return basts.filter(
       (doc) =>
-        doc.receivedByEmail.toLowerCase() === emailLower ||
-        session.role === "admin",
+        doc.receivedByEmail.toLowerCase() === emailLower || isStaffView,
     );
-  }, [basts, session.email, session.role]);
+  }, [basts, isStaffView, session.email]);
 
   const pendingBasts = relevantBasts.filter(
     (d) => d.status.isPendingSignature,
@@ -58,7 +60,7 @@ export function PortalBastOverview({
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <Card>
+      <Card id="assets" className="scroll-mt-20">
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
             <CardTitle>My Assigned Assets</CardTitle>
@@ -104,7 +106,7 @@ export function PortalBastOverview({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card id="handovers" className="scroll-mt-20">
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
             <CardTitle>Handover Signatures</CardTitle>

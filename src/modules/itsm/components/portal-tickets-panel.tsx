@@ -5,6 +5,7 @@ import Link from "next/link";
 import { LifeBuoyIcon, PlusIcon, SendIcon } from "lucide-react";
 import { toast } from "sonner";
 
+import { useAppAbility } from "@/components/ability-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -55,6 +56,7 @@ export function PortalTicketsPanel({
 }: {
   session: DemoAccountProfile;
 }) {
+  const { roleSlug } = useAppAbility();
   const tickets = useTickets();
   const [open, setOpen] = useState(false);
   const [subject, setSubject] = useState("");
@@ -65,14 +67,15 @@ export function PortalTicketsPanel({
     useState<TicketPriorityCode>("P3_MED");
   const [description, setDescription] = useState("");
 
+  const isStaffView = session.role === "admin" && roleSlug !== "employee";
+
   const myTickets = useMemo(() => {
     const emailLower = session.email.toLowerCase();
     return tickets.filter(
       (t) =>
-        t.requesterEmail.toLowerCase() === emailLower ||
-        session.role === "admin",
+        t.requesterEmail.toLowerCase() === emailLower || isStaffView,
     );
-  }, [session.email, session.role, tickets]);
+  }, [isStaffView, session.email, tickets]);
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
