@@ -15,6 +15,10 @@ const STANDALONE_PREFIXES = [
 
 const SWITCHABLE_SUBPATHS = new Set([
   "/dashboard",
+  "/dashboard/assets",
+  "/dashboard/inventory",
+  "/dashboard/licenses",
+  "/dashboard/service-desk",
   "/assets",
   "/assets/new",
   "/assets/replacements",
@@ -84,8 +88,11 @@ export function buildTenantHref(
   }
 
   if (isGroupScopeCode(scopeCode)) {
-    if (normalizedPath === "/dashboard") {
-      return "/g/dashboard";
+    if (
+      normalizedPath === "/dashboard" ||
+      normalizedPath.startsWith("/dashboard/")
+    ) {
+      return `/g${normalizedPath}`;
     }
     return `/c/${DEFAULT_COMPANY_CODE}${normalizedPath}`;
   }
@@ -103,13 +110,17 @@ export function buildSwitchScopeHref(
   currentPathname: string,
   targetScopeCode: string,
 ): string {
+  const subPath = stripTenantPrefix(currentPathname);
+
   if (isGroupScopeCode(targetScopeCode)) {
+    if (subPath === "/dashboard" || subPath.startsWith("/dashboard/")) {
+      return `/g${subPath}`;
+    }
     return "/g/dashboard";
   }
 
   const targetCompany: TenantEntityCode =
     normalizeCompanyCode(targetScopeCode) ?? DEFAULT_COMPANY_CODE;
-  const subPath = stripTenantPrefix(currentPathname);
 
   if (SWITCHABLE_SUBPATHS.has(subPath)) {
     return `/c/${targetCompany}${subPath}`;

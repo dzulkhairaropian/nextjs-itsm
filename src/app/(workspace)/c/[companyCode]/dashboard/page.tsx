@@ -7,15 +7,11 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentActor } from "@/core/auth/session";
 import { getTenantEntity } from "@/lib/design-system";
-import { BastDbHydrator } from "@/modules/bast/components/bast-db-hydrator";
-import { loadWorkspaceBastsForCurrentActor } from "@/modules/bast/queries";
-import { ItamDbHydrator } from "@/modules/itam/components/itam-db-hydrator";
-import { loadWorkspaceAssetsForCurrentActor } from "@/modules/itam/queries";
 
 export const metadata: Metadata = {
-  title: "Company Operations Command Center | ITSM & ITAM Platform",
+  title: "Company Operations Overview | ITSM & ITAM Platform",
   description:
-    "Unified company-scoped dashboard across IT Assets, Consumables, Components, Licenses, Handover Notes, and Service Desk.",
+    "Company-scoped overview across IT Assets, Consumables, Licenses, Handovers, and Service Desk.",
 };
 
 async function CompanyDashboardSection({
@@ -27,17 +23,11 @@ async function CompanyDashboardSection({
     params,
     getCurrentActor(),
   ]);
-  const [dbAssets, dbBasts] = await Promise.all([
-    loadWorkspaceAssetsForCurrentActor(companyCode),
-    loadWorkspaceBastsForCurrentActor(companyCode),
-  ]);
   const entity = getTenantEntity(companyCode);
   const userEmail = actor?.email ?? "admin@group-a.local";
 
   return (
     <>
-      <ItamDbHydrator assets={dbAssets} />
-      <BastDbHydrator basts={dbBasts} />
       <Alert>
         <InfoIcon />
         <AlertTitle>

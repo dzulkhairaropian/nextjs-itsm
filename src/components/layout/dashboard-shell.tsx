@@ -89,10 +89,17 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
     label: "Overview",
     items: [
       {
-        label: "Dashboard",
+        label: "Dashboards",
         path: "/dashboard",
-        exact: true,
+        matchPrefix: "/dashboard",
         icon: LayoutDashboardIcon,
+        subItems: [
+          { label: "Executive Overview", path: "/dashboard" },
+          { label: "IT Assets", path: "/dashboard/assets", requiredPermission: "assets:read" },
+          { label: "Consumables & Parts", path: "/dashboard/inventory", requiredPermission: "consumables:read" },
+          { label: "Licenses & Seats", path: "/dashboard/licenses", requiredPermission: "licenses:read" },
+          { label: "Service Desk & BAST", path: "/dashboard/service-desk", requiredPermission: "tickets:read" },
+        ],
       },
     ],
   },
