@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { OperationsCalendarView } from "@/modules/operations/components/operations-calendar-view";
 
 export const metadata: Metadata = {
-  title: "Operations Calendar | ITSM & ITAM Platform",
+  title: "Asset Calendar | ITSM & ITAM Platform",
 };
 
 async function CalendarDbWrapper({

@@ -265,7 +265,7 @@ export function CommandSearch() {
             </CommandItem>
             <CommandItem onSelect={() => navigate(tenantHref("/calendar"))}>
               <DynamicIcon name="calendar-clock" className="size-4 text-muted-foreground" />
-              <span>Operations &amp; Renewal Calendar</span>
+              <span>Asset Calendar &amp; Renewals</span>
             </CommandItem>
             <CommandItem onSelect={() => navigate(tenantHref("/import"))}>
               <DynamicIcon name="file-spreadsheet" className="size-4 text-muted-foreground" />

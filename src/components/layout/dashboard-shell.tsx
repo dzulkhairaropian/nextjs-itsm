@@ -224,7 +224,7 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
         ],
       },
       {
-        label: "Operations Calendar",
+        label: "Asset Calendar",
         path: "/calendar",
         matchPrefix: "/calendar",
         icon: CalendarClockIcon,
