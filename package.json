@@ -15,6 +15,7 @@
     "db:verify": "tsx src/db/verify-phase1.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:migrate-mysql": "tsx src/db/migrate-from-mysql-dump.ts",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "typecheck": "next typegen && tsc --noEmit",
