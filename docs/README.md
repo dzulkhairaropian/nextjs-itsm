@@ -22,6 +22,7 @@ Platform terpadu **IT Service Management (ITSM)** dan **IT Asset Management (ITA
 | **9** | **[07-UIUX-DESIGN-AUDIT.md](./07-UIUX-DESIGN-AUDIT.md)** | Laporan **UI/UX & Design System Audit** (`impeccable` + `hallmark`) beserta pembaruan post-prototype (*Pastel Theme*, Sidebar Collapsible, & Appearance Settings). |
 | **10** | **[08-LOCAL-SETUP-AND-ENV.md](./08-LOCAL-SETUP-AND-ENV.md)** | Panduan **Local Dev Setup** (`docker-compose.yml` Postgres 16 + MinIO + Mailpit, `.env.example`, role `app_runtime` RLS, & scripts `package.json`). |
 | **11** | **[09-MODULE-BLUEPRINTS.md](./09-MODULE-BLUEPRINTS.md)** | Blueprint kode inti siap tulis: `ModuleRegistry`, `withDbContext()`, `numbering.service.ts` (batch + `toSafeFilename`), `bast.service.ts`, & baseline `seed.ts`. |
+| **12** | **[10-UIUX-STANDARDIZATION.md](./10-UIUX-STANDARDIZATION.md)** | Standarisasi **Ukuran, Spasi, Layout & UI/UX** untuk seluruh halaman view (container, header, KPI strip, tabel, badge, & Asset Calendar grid). |
 
 ---
 
