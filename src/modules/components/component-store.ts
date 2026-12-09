@@ -95,6 +95,14 @@ export function useComponents(): ComponentRecord[] {
   return useSyncExternalStore(subscribe, readSnapshot, getServerSnapshot);
 }
 
+export function hydrateComponentsFromServer(
+  serverItems: ComponentRecord[],
+): void {
+  const nextJson = JSON.stringify(serverItems);
+  if (cachedRawJson === nextJson) return;
+  writeSnapshot(serverItems);
+}
+
 export function useComponentById(id: string): ComponentRecord | undefined {
   const items = useComponents();
   return items.find((item) => item.id === id);

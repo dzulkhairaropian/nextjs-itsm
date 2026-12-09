@@ -16,6 +16,7 @@ import {
 import {
   assetDefinitions,
   assetModels,
+  depreciationRules,
   statusLabels,
   suppliers,
 } from "@/modules/master/schema";
@@ -49,6 +50,10 @@ export const assets = pgTable(
     supplierId: uuid("supplier_id").references(() => suppliers.id, {
       onDelete: "set null",
     }),
+    depreciationId: uuid("depreciation_id").references(
+      () => depreciationRules.id,
+      { onDelete: "set null" },
+    ),
     assetTag: varchar("asset_tag", { length: 100 }).notNull(),
     deviceName: varchar("device_name", { length: 120 }),
     name: varchar("name", { length: 200 }),

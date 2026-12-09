@@ -9,11 +9,17 @@ import { MOCK_SERVICE_TICKETS } from "../modules/itsm/mock-tickets";
 import { MOCK_KB_ARTICLES } from "../modules/kb/mock-kb";
 import { MOCK_LICENSES } from "../modules/licenses/mock-licenses";
 import { deriveCategoryCode } from "../modules/master/mock-master";
+import {
+  MOCK_ASSET_KITS,
+  MOCK_ASSET_REQUESTS,
+} from "../modules/requests/mock-requests";
 import { MOCK_STOCK_COUNTS } from "../modules/stock-counts/mock-stock-counts";
 import { createCliAdminDb } from "./cli-client";
 import {
   assetDefinitions,
+  assetKits,
   assetModels,
+  assetRequests,
   assets,
   auditEvents,
   authAccount,
@@ -25,6 +31,7 @@ import {
   components,
   consumables,
   departments,
+  depreciationRules,
   entities,
   kbArticles,
   licenseSeats,
@@ -1075,6 +1082,68 @@ async function seed() {
         })),
       )
       .onConflictDoNothing();
+
+    // 15b. Seed Depreciation Rules, Asset Kits & Asset Requests
+    await db
+      .insert(depreciationRules)
+      .values([
+        {
+          id: seedUuid("dep:nb-36m"),
+          name: "Corporate Laptops & Notebooks (36 Months)",
+          months: 36,
+          minimumValue: "500000.00",
+          method: "straight_line",
+        },
+        {
+          id: seedUuid("dep:pc-48m"),
+          name: "Desktop Workstations & Monitors (48 Months)",
+          months: 48,
+          minimumValue: "250000.00",
+          method: "straight_line",
+        },
+        {
+          id: seedUuid("dep:prn-60m"),
+          name: "Enterprise Printers & Office Equipment (60 Months)",
+          months: 60,
+          minimumValue: "500000.00",
+          method: "straight_line",
+        },
+      ])
+      .onConflictDoNothing();
+
+    const kitRows = MOCK_ASSET_KITS.map((k) => ({
+      id: seedUuid(`kit:${k.id}`),
+      entityId: entityIdByCode.get(k.entityCode)!,
+      isRecursive: k.isRecursive,
+      code: k.code,
+      name: k.name,
+      description: k.description,
+      items: k.items,
+      isActive: k.isActive,
+    }));
+    await db.insert(assetKits).values(kitRows).onConflictDoNothing();
+
+    const requestRows = MOCK_ASSET_REQUESTS.map((r) => ({
+      id: seedUuid(`req:${r.id}`),
+      entityId: entityIdByCode.get(r.entityCode)!,
+      requestNumber: r.requestNumber,
+      requestType: r.requestType,
+      requesterId: userIdByName.get(r.requesterName) ?? null,
+      requesterName: r.requesterName,
+      requesterEmail: r.requesterEmail,
+      consumableId:
+        r.targetCode && consumableIdByMockId.has(r.targetCode.toLowerCase())
+          ? (consumableIdByMockId.get(r.targetCode.toLowerCase()) ?? null)
+          : null,
+      itemName: r.itemName,
+      quantity: r.quantity,
+      reason: r.reason,
+      statusCode: r.statusCode,
+      reviewedByName: r.reviewedByName,
+      reviewedAt: r.reviewedAt ? new Date(r.reviewedAt.replace(" ", "T")) : null,
+      reviewNotes: r.reviewNotes,
+    }));
+    await db.insert(assetRequests).values(requestRows).onConflictDoNothing();
 
     // 16. Baseline Audit Ledger entry
     await db

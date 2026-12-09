@@ -26,6 +26,7 @@ import {
   markKbArticleHelpfulInStore,
   useKbArticles,
 } from "@/modules/kb/kb-store";
+import { markKbArticleHelpfulFromUiAction } from "@/modules/kb/ui-actions";
 import {
   KB_CATEGORY_TONE,
   type KbArticleRecord,
@@ -148,7 +149,14 @@ export function PortalKbPanel({ entityCode }: { entityCode: string }) {
                   type="button"
                   size="sm"
                   variant="outline"
-                  onClick={() => {
+                  onClick={async () => {
+                    const dbRes = await markKbArticleHelpfulFromUiAction({
+                      id: selected.id,
+                    });
+                    if (!dbRes.ok) {
+                      toast.error(dbRes.error);
+                      return;
+                    }
                     markKbArticleHelpfulInStore(selected.id);
                     toast.success("Thanks! Marked article as helpful.");
                   }}

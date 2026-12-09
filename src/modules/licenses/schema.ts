@@ -68,6 +68,8 @@ export const licenseSeats = pgTable(
       onDelete: "set null",
     }),
     notes: text("notes"),
+    previousAssigneeName: varchar("previous_assignee_name", { length: 180 }),
+    previousAssignedAt: timestamp("previous_assigned_at", { withTimezone: true }),
     assignedAt: timestamp("assigned_at", { withTimezone: true }),
   },
   (table) => [

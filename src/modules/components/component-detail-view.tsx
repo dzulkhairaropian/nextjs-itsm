@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeftIcon,
   Building2Icon,
@@ -40,6 +41,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { detachComponentInstallationInStore } from "@/modules/components/component-store";
+import { detachComponentInstallationFromUiAction } from "@/modules/components/ui-actions";
 import {
   type ComponentRecord,
   getComponentInstalledQty,
@@ -55,6 +57,7 @@ import {
 } from "./component-dialogs";
 
 export function ComponentDetailView({ item }: { item: ComponentRecord }) {
+  const router = useRouter();
   const tenantHref = useTenantHref();
   const [installOpen, setInstallOpen] = useState(false);
   const [receiveOpen, setReceiveOpen] = useState(false);
@@ -234,8 +237,20 @@ export function ComponentDetailView({ item }: { item: ComponentRecord }) {
                           <Button
                             size="xs"
                             variant="outline"
-                            onClick={() => {
+                            onClick={async () => {
+                              const dbRes =
+                                await detachComponentInstallationFromUiAction({
+                                  componentId: item.id,
+                                  installationId: inst.id,
+                                });
+                              if (!dbRes.ok) {
+                                toast.error("Failed to detach component", {
+                                  description: dbRes.error,
+                                });
+                                return;
+                              }
                               detachComponentInstallationInStore(item.id, inst.id);
+                              if (dbRes.persisted) router.refresh();
                               toast.success(
                                 `Detached from ${inst.assetTag} (+${inst.quantity} spare)`,
                               );

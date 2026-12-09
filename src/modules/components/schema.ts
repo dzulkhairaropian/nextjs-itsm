@@ -59,6 +59,7 @@ export const componentInstallations = pgTable(
     quantity: integer("quantity").notNull().default(1),
     installedBy: varchar("installed_by", { length: 120 }).notNull(),
     installedAt: date("installed_at").notNull(),
+    detachedAt: date("detached_at"),
     notes: text("notes"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

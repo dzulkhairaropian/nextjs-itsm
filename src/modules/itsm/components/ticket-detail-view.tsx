@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeftIcon,
   CheckCircle2Icon,
@@ -61,6 +62,11 @@ import {
   transitionTicketStatusInStore,
 } from "@/modules/itsm/ticket-store";
 import {
+  addTicketActivityFromUiAction,
+  assignTicketFromUiAction,
+  transitionTicketStatusFromUiAction,
+} from "@/modules/itsm/ui-actions";
+import {
   SlaHealthBadge,
   TicketPriorityBadge,
   TicketStatusBadge,
@@ -68,6 +74,7 @@ import {
 } from "./ticket-badges";
 
 export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
+  const router = useRouter();
   const tenantHref = useTenantHref();
   const iam = useIamDataset();
   const [commentBody, setCommentBody] = useState("");
@@ -86,7 +93,15 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
       u.roleSlug === "it_technician",
   );
 
-  function handleTransition(nextCode: TicketStatusCode) {
+  async function handleTransition(nextCode: TicketStatusCode) {
+    const dbRes = await transitionTicketStatusFromUiAction({
+      ticketId: ticket.id,
+      nextStatusCode: nextCode,
+    });
+    if (!dbRes.ok) {
+      toast.error("Failed to transition ticket", { description: dbRes.error });
+      return;
+    }
     const res = transitionTicketStatusInStore(ticket.id, nextCode, {
       name: "Alex Pratama",
       email: "admin@group-a.local",
@@ -95,6 +110,7 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
       toast.error(res.error);
       return;
     }
+    if (dbRes.persisted) router.refresh();
     toast.success(`${ticket.ticketCode} → ${res.updated.status.label}`, {
       description: res.updated.status.isPaused
         ? "SLA resolution timer paused while awaiting requester."
@@ -102,8 +118,17 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
     });
   }
 
-  function handlePostComment(event: React.FormEvent) {
+  async function handlePostComment(event: React.FormEvent) {
     event.preventDefault();
+    const dbRes = await addTicketActivityFromUiAction({
+      ticketId: ticket.id,
+      isPrivate: isPrivateNote,
+      body: commentBody,
+    });
+    if (!dbRes.ok) {
+      toast.error("Failed to post activity", { description: dbRes.error });
+      return;
+    }
     const res = addTicketActivityInStore(ticket.id, {
       authorName: "Alex Pratama",
       authorEmail: "admin@group-a.local",
@@ -115,6 +140,7 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
       toast.error(res.error ?? "Failed to add update.");
       return;
     }
+    if (dbRes.persisted) router.refresh();
     toast.success(
       isPrivateNote
         ? "Added internal technician note (hidden from portal)"
@@ -247,18 +273,36 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
             <span className="text-xs text-muted-foreground">Assignee</span>
             <Select
               value={ticket.assigneeEmail ?? "unassigned"}
-              onValueChange={(val) => {
+              onValueChange={async (val) => {
                 if (val === "unassigned") {
+                  const dbRes = await assignTicketFromUiAction({
+                    ticketId: ticket.id,
+                    assigneeName: null,
+                  });
+                  if (!dbRes.ok) {
+                    toast.error(dbRes.error);
+                    return;
+                  }
                   assignTicketInStore(ticket.id, { name: null, email: null });
+                  if (dbRes.persisted) router.refresh();
                   toast.info("Cleared ticket assignee");
                   return;
                 }
                 const tech = technicians.find((u) => u.email === val);
                 if (tech) {
+                  const dbRes = await assignTicketFromUiAction({
+                    ticketId: ticket.id,
+                    assigneeName: tech.fullName,
+                  });
+                  if (!dbRes.ok) {
+                    toast.error(dbRes.error);
+                    return;
+                  }
                   assignTicketInStore(ticket.id, {
                     name: tech.fullName,
                     email: tech.email,
                   });
+                  if (dbRes.persisted) router.refresh();
                   toast.success(`Assigned to ${tech.fullName}`);
                 }
               }}

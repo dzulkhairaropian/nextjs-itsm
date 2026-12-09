@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   CheckCircle2Icon,
   FileCheck2Icon,
@@ -45,6 +46,11 @@ import {
   getTodayIsoDate,
   useAssets,
 } from "@/modules/itam/asset-store";
+import {
+  checkinAssetFromUiAction,
+  checkoutAssetFromUiAction,
+  createMaintenanceLogFromUiAction,
+} from "@/modules/itam/ui-actions";
 import type { AssetRecord } from "@/modules/itam/mock-assets";
 import { CodeTagBadge } from "./asset-badges";
 
@@ -120,6 +126,7 @@ function CheckoutFormBody({
   const [notes, setNotes] = useState(
     "Standard workstation handover with 65W adapter and sleeve.",
   );
+  const router = useRouter();
   const [eulaAccepted, setEulaAccepted] = useState(true);
 
   function applyPreset(user: (typeof DEMO_DIRECTORY_USERS)[number]) {
@@ -129,7 +136,7 @@ function CheckoutFormBody({
     setLocationName(user.location);
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!holderName.trim()) {
       toast.error("Holder name is required");
@@ -140,6 +147,20 @@ function CheckoutFormBody({
       return;
     }
 
+    const dbRes = await checkoutAssetFromUiAction({
+      assetIdOrTag: asset.id,
+      recipientEmail: holderEmail.trim() || undefined,
+      recipientName: holderName.trim(),
+      departmentCode: deptCode,
+      locationName,
+      notes,
+    });
+    if (!dbRes.ok) {
+      toast.error("Checkout failed", { description: dbRes.error });
+      return;
+    }
+
+    const bastNumber = dbRes.persisted ? dbRes.bastNumber : previewBast;
     checkoutAssetInStore(asset.id, {
       assignedUser: holderName.trim(),
       assignedEmail:
@@ -148,12 +169,13 @@ function CheckoutFormBody({
       departmentCode: deptCode,
       departmentName: DEPT_MAP[deptCode] ?? deptCode,
       locationName,
-      bastNumber: previewBast,
+      bastNumber,
       notes,
     });
+    if (dbRes.persisted) router.refresh();
 
     toast.success(`Checked out ${asset.assetTag}`, {
-      description: `Assigned to ${holderName.trim()} with ${previewBast}.`,
+      description: `Assigned to ${holderName.trim()} with ${bastNumber}.`,
     });
     onClose();
   }
@@ -341,13 +363,26 @@ function CheckinFormBody({
     "Hardware inspected and returned cleanly to IT storage.",
   );
 
-  function handleSubmit(e: React.FormEvent) {
+  const router = useRouter();
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const dbRes = await checkinAssetFromUiAction({
+      assetIdOrTag: asset.id,
+      returnLocationName: returnLocation,
+      nextStatusCode,
+      notes,
+    });
+    if (!dbRes.ok) {
+      toast.error("Check-in failed", { description: dbRes.error });
+      return;
+    }
     checkinAssetInStore(asset.id, {
       returnLocation,
       nextStatusCode,
       notes,
     });
+    if (dbRes.persisted) router.refresh();
     toast.success(`Checked in ${asset.assetTag}`, {
       description: `Returned to ${returnLocation} (${nextStatusCode === "RTD" ? "Ready to Deploy" : "In Repair"}).`,
     });
@@ -479,26 +514,46 @@ function MaintenanceFormBody({
   const [costIdr, setCostIdr] = useState("450000");
   const [date, setDate] = useState(getTodayIsoDate());
   const [summary, setSummary] = useState("");
+  const router = useRouter();
   const [setInRepair, setSetInRepair] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!summary.trim()) {
       toast.error("Please summarize the service work performed");
       return;
     }
 
-    addMaintenanceLogInStore(asset.id, {
+    const parsedCost = Math.max(0, Number(costIdr) || 0);
+    const dbRes = await createMaintenanceLogFromUiAction({
+      assetIdOrTag: asset.id,
       type,
       vendor: vendor.trim() || "Internal IT Workshop",
-      costIdr: Math.max(0, Number(costIdr) || 0),
+      costIdr: parsedCost,
       date,
       summary: summary.trim(),
       setInRepair,
     });
+    if (!dbRes.ok) {
+      toast.error("Maintenance log failed", { description: dbRes.error });
+      return;
+    }
+
+    addMaintenanceLogInStore(asset.id, {
+      type,
+      vendor: vendor.trim() || "Internal IT Workshop",
+      costIdr: parsedCost,
+      date,
+      summary: summary.trim(),
+      setInRepair,
+    });
+    if (dbRes.persisted) router.refresh();
 
     toast.success(`Logged maintenance for ${asset.assetTag}`, {
-      description: "Maintenance & TCO ledger updated.",
+      description:
+        dbRes.persisted && dbRes.ticketCode
+          ? `Maintenance updated & Service Ticket ${dbRes.ticketCode} created.`
+          : "Maintenance & TCO ledger updated.",
     });
     onClose();
   }

@@ -53,6 +53,13 @@ export interface DomainEventMap {
     countNumber: string;
     discrepancyCount: number;
   };
+  "consumable.low_stock": {
+    entityId: string;
+    consumableId: string;
+    code: string;
+    qtyRemaining: number;
+    minAmt: number;
+  };
 }
 
 export type DomainEventName = keyof DomainEventMap;

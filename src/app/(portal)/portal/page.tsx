@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { WorkspaceAllDbLoader } from "@/components/layout/workspace-all-db-loader";
 import { PortalDashboardView } from "@/components/portal/portal-dashboard-view";
 import { Skeleton } from "@/components/ui/skeleton";
 import { actorToSessionProfile, getCurrentActor } from "@/core/auth/session";
@@ -39,7 +40,11 @@ async function PortalContent() {
   }
   const session = actorToSessionProfile(actor);
 
-  return <PortalDashboardView session={session} />;
+  return (
+    <WorkspaceAllDbLoader companyCode={session.entityCode}>
+      <PortalDashboardView session={session} />
+    </WorkspaceAllDbLoader>
+  );
 }
 
 export default function PortalPage() {

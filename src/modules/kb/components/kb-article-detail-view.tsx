@@ -10,6 +10,7 @@ import {
   UserIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CodeChip } from "@/components/ds/code-chip";
 import { EmptyResourceState } from "@/components/ds/empty-resource-state";
@@ -30,6 +31,10 @@ import {
   useKbArticles,
 } from "@/modules/kb/kb-store";
 import {
+  markKbArticleHelpfulFromUiAction,
+  updateKbArticleFromUiAction,
+} from "@/modules/kb/ui-actions";
+import {
   KB_AUDIENCE_META,
   KB_CATEGORY_TONE,
 } from "@/modules/kb/mock-kb";
@@ -37,6 +42,7 @@ import { KbArticleForm } from "./kb-article-form";
 import { KbSectionHeader } from "./kb-section-header";
 
 export function KbArticleDetailView({ articleId }: { articleId: string }) {
+  const router = useRouter();
   const articles = useKbArticles();
   const tenantHref = useTenantHref();
   const article = articles.find((a) => a.id === articleId);
@@ -137,8 +143,16 @@ export function KbArticleDetailView({ articleId }: { articleId: string }) {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => {
+                onClick={async () => {
+                  const dbRes = await markKbArticleHelpfulFromUiAction({
+                    id: article.id,
+                  });
+                  if (!dbRes.ok) {
+                    toast.error(dbRes.error);
+                    return;
+                  }
                   markKbArticleHelpfulInStore(article.id);
+                  if (dbRes.persisted) router.refresh();
                   toast.success("Thanks for the feedback!");
                 }}
               >
@@ -193,10 +207,29 @@ export function KbArticleDetailView({ articleId }: { articleId: string }) {
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => {
+              onClick={async () => {
+                const dbRes = await updateKbArticleFromUiAction({
+                  id: article.id,
+                  patch: {
+                    title: article.title,
+                    category: article.category,
+                    audience: article.audience,
+                    entityCode: article.entityCode,
+                    summary: article.summary,
+                    steps: article.steps,
+                    tags: article.tags,
+                    isPinned: article.isPinned,
+                    isPublished: !article.isPublished,
+                  },
+                });
+                if (!dbRes.ok) {
+                  toast.error(dbRes.error);
+                  return;
+                }
                 updateKbArticleInStore(article.id, {
                   isPublished: !article.isPublished,
                 });
+                if (dbRes.persisted) router.refresh();
                 toast.success(
                   article.isPublished
                     ? "Moved article to Draft."

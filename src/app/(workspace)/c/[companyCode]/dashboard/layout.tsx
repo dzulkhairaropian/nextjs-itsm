@@ -1,10 +1,7 @@
 import { Suspense } from "react";
-import { BastDbHydrator } from "@/modules/bast/components/bast-db-hydrator";
-import { loadWorkspaceBastsForCurrentActor } from "@/modules/bast/queries";
-import { ItamDbHydrator } from "@/modules/itam/components/itam-db-hydrator";
-import { loadWorkspaceAssetsForCurrentActor } from "@/modules/itam/queries";
+import { WorkspaceAllDbLoader } from "@/components/layout/workspace-all-db-loader";
 
-async function CompanyDashboardDbLoader({
+async function CompanyDashboardDbWrapper({
   params,
   children,
 }: {
@@ -12,17 +9,10 @@ async function CompanyDashboardDbLoader({
   children: React.ReactNode;
 }) {
   const { companyCode } = await params;
-  const [dbAssets, dbBasts] = await Promise.all([
-    loadWorkspaceAssetsForCurrentActor(companyCode),
-    loadWorkspaceBastsForCurrentActor(companyCode),
-  ]);
-
   return (
-    <>
-      <ItamDbHydrator assets={dbAssets} />
-      <BastDbHydrator basts={dbBasts} />
+    <WorkspaceAllDbLoader companyCode={companyCode}>
       {children}
-    </>
+    </WorkspaceAllDbLoader>
   );
 }
 
@@ -35,9 +25,9 @@ export default function CompanyDashboardLayout({
 }) {
   return (
     <Suspense fallback={children}>
-      <CompanyDashboardDbLoader params={params}>
+      <CompanyDashboardDbWrapper params={params}>
         {children}
-      </CompanyDashboardDbLoader>
+      </CompanyDashboardDbWrapper>
     </Suspense>
   );
 }

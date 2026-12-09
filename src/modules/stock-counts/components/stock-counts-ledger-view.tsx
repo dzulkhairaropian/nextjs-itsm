@@ -11,6 +11,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { parseAsString, useQueryState } from "nuqs";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -63,9 +64,11 @@ import {
   resetStockCountsStore,
   useStockCounts,
 } from "@/modules/stock-counts/stock-count-store";
+import { deleteStockCountFromUiAction } from "@/modules/stock-counts/ui-actions";
 import { StockCountSectionHeader } from "./stock-count-section-header";
 
 export function StockCountsLedgerView() {
+  const router = useRouter();
   const sessions = useStockCounts();
   const tenant = useTenantScope();
   const tenantHref = useTenantHref();
@@ -410,11 +413,19 @@ export function StockCountsLedgerView() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => {
+              onClick={async () => {
                 if (deleteTarget) {
+                  const dbRes = await deleteStockCountFromUiAction({
+                    sessionId: deleteTarget.id,
+                  });
+                  if (!dbRes.ok) {
+                    toast.error(dbRes.error);
+                    return;
+                  }
                   deleteStockCountInStore(deleteTarget.id);
                   toast.success(`Deleted ${deleteTarget.countNumber}.`);
                   setDeleteTarget(null);
+                  if (dbRes.persisted) router.refresh();
                 }
               }}
             >

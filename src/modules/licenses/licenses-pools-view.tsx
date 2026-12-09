@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { parseAsString, useQueryState } from "nuqs";
 import {
   type ColumnDef,
@@ -102,6 +103,7 @@ import {
   resetLicensesStore,
   useLicenses,
 } from "@/modules/licenses/license-store";
+import { deleteLicenseFromUiAction } from "@/modules/licenses/ui-actions";
 import {
   getAllocatedSeatsCount,
   getAvailableSeatsCount,
@@ -117,6 +119,7 @@ import { LicenseSectionHeader } from "./license-section-header";
 type PoolFilter = "all" | "open" | "full" | "attention";
 
 export function LicensesPoolsView() {
+  const router = useRouter();
   const tenant = useTenantScope();
   const tenantHref = useTenantHref();
   const items = useLicenses();
@@ -432,12 +435,18 @@ export function LicensesPoolsView() {
     getPaginationRowModel: getPaginationRowModel(),
   });
 
-  function confirmDelete() {
+  async function confirmDelete() {
     if (!deleteTarget) return;
     const code = deleteTarget.licenseCode;
+    const dbRes = await deleteLicenseFromUiAction({ id: deleteTarget.id });
+    if (!dbRes.ok) {
+      toast.error("Failed to remove license", { description: dbRes.error });
+      return;
+    }
     deleteLicenseInStore(deleteTarget.id);
     if (inspectId === deleteTarget.id) setInspectId(null);
     setDeleteTarget(null);
+    if (dbRes.persisted) router.refresh();
     toast.success(`Removed ${code} from Licenses`);
   }
 

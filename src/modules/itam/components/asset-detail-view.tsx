@@ -26,6 +26,7 @@ import { toast } from "sonner";
 
 import { CodeChip } from "@/components/ds/code-chip";
 import { useTenantHref } from "@/components/tenant-context";
+import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Breadcrumb,
@@ -361,6 +362,29 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
                     {prevHolder ? prevHolder.name : "None (First Custody)"}
                   </span>
                 </div>
+                {asset.expectedReturnDate ? (
+                  <>
+                    <Separator />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground">
+                        Expected Return
+                      </span>
+                      <span
+                        className={cn(
+                          "font-mono font-medium tabular-nums",
+                          new Date(asset.expectedReturnDate) < new Date()
+                            ? "text-rose-600 dark:text-rose-400"
+                            : "text-foreground",
+                        )}
+                      >
+                        {asset.expectedReturnDate}
+                        {new Date(asset.expectedReturnDate) < new Date()
+                          ? " (Overdue)"
+                          : ""}
+                      </span>
+                    </div>
+                  </>
+                ) : null}
                 <Separator />
                 <div className="flex flex-col gap-1 rounded-lg border border-border bg-muted/40 p-2.5">
                   <span className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">

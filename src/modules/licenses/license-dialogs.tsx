@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { KeyRoundIcon, LaptopIcon, UserIcon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -32,6 +33,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAssets } from "@/modules/itam/asset-store";
 import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
 import { allocateLicenseSeatInStore } from "@/modules/licenses/license-store";
+import { allocateLicenseSeatFromUiAction } from "@/modules/licenses/ui-actions";
 import {
   getAvailableSeatsCount,
   type LicenseRecord,
@@ -81,17 +83,31 @@ function AllocateSeatBody({
   const [selectedAssetId, setSelectedAssetId] = useState(
     eligibleAssets[0]?.id ?? "",
   );
+  const router = useRouter();
   const [notes, setNotes] = useState("");
 
   const available = getAvailableSeatsCount(license);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (targetType === "user") {
       const userObj = DIRECTORY_USERS.find((u) => u.id === selectedUserId);
       const name = customName.trim() || userObj?.name || "";
       if (!name) {
         toast.error("Select or enter an employee name");
+        return;
+      }
+      const emailMeta = userObj?.meta.split(" · ")[0];
+      const dbRes = await allocateLicenseSeatFromUiAction({
+        licenseId: license.id,
+        seatId,
+        assignedType: "user",
+        assignedName: name,
+        assignedMeta: emailMeta,
+        notes,
+      });
+      if (!dbRes.ok) {
+        toast.error(dbRes.error);
         return;
       }
       const res = allocateLicenseSeatInStore(license.id, {
@@ -106,6 +122,7 @@ function AllocateSeatBody({
         toast.error(res.error ?? "Unable to allocate seat");
         return;
       }
+      if (dbRes.persisted) router.refresh();
       toast.success(`Allocated seat to ${name}`);
       onClose();
       return;
@@ -114,6 +131,17 @@ function AllocateSeatBody({
     const assetObj = eligibleAssets.find((a) => a.id === selectedAssetId);
     if (!assetObj) {
       toast.error("Select a target asset");
+      return;
+    }
+    const dbRes = await allocateLicenseSeatFromUiAction({
+      licenseId: license.id,
+      seatId,
+      assignedType: "asset",
+      assignedName: assetObj.assetTag,
+      notes,
+    });
+    if (!dbRes.ok) {
+      toast.error(dbRes.error);
       return;
     }
     const res = allocateLicenseSeatInStore(license.id, {
@@ -128,6 +156,7 @@ function AllocateSeatBody({
       toast.error(res.error ?? "Unable to allocate seat");
       return;
     }
+    if (dbRes.persisted) router.refresh();
     toast.success(`Allocated seat to ${assetObj.assetTag}`);
     onClose();
   }

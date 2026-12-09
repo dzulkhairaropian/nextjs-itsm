@@ -45,6 +45,7 @@ import {
   getNextTicketCode,
   useTickets,
 } from "@/modules/itsm/ticket-store";
+import { createTicketFromUiAction } from "@/modules/itsm/ui-actions";
 import { useMasterDataset } from "@/modules/master/master-store";
 import { TicketPriorityBadge } from "./ticket-badges";
 import { TicketSectionHeader } from "./ticket-section-header";
@@ -109,7 +110,7 @@ export function TicketCreateForm() {
   const entityName =
     TENANT_ENTITIES.find((e) => e.code === entityCode)?.name ?? "PT Daya Buana";
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!subject.trim()) {
       toast.error("Ticket subject is required.");
@@ -117,6 +118,21 @@ export function TicketCreateForm() {
     }
     if (!selectedRequester) {
       toast.error("Select a requester employee.");
+      return;
+    }
+
+    const dbRes = await createTicketFromUiAction({
+      entityCode,
+      subject: subject.trim(),
+      description: description.trim() || subject.trim(),
+      ticketType,
+      category,
+      priorityCode,
+      requesterName: selectedRequester.fullName,
+      linkedAssetId: selectedAsset?.id ?? null,
+    });
+    if (!dbRes.ok) {
+      toast.error("Ticket creation failed", { description: dbRes.error });
       return;
     }
 
@@ -149,10 +165,14 @@ export function TicketCreateForm() {
         : null,
     });
 
-    toast.success(`Created ${created.ticketCode}`, {
-      description: `SLA active (${priorityDef.ttoMinutes}m TTO / ${formatDurationMinutes(priorityDef.ttrMinutes)} TTR).`,
-    });
-    router.push(tenantHref(`/tickets/${created.id}`));
+    if (dbRes.persisted) router.refresh();
+    toast.success(
+      `Created ${dbRes.persisted ? dbRes.ticketCode : created.ticketCode}`,
+      {
+        description: `SLA active (${priorityDef.ttoMinutes}m TTO / ${formatDurationMinutes(priorityDef.ttrMinutes)} TTR).`,
+      },
+    );
+    router.push(tenantHref(`/tickets/${dbRes.persisted ? dbRes.id : created.id}`));
   }
 
   return (

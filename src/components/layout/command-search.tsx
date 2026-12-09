@@ -251,6 +251,26 @@ export function CommandSearch() {
               <DynamicIcon name="key-round" className="size-4 text-muted-foreground" />
               <span>Licenses &amp; Seats</span>
             </CommandItem>
+            <CommandItem onSelect={() => navigate(tenantHref("/dashboard/finance"))}>
+              <DynamicIcon name="landmark" className="size-4 text-muted-foreground" />
+              <span>Financial &amp; Book Value Dashboard</span>
+            </CommandItem>
+            <CommandItem onSelect={() => navigate(tenantHref("/requests"))}>
+              <DynamicIcon name="clipboard-list" className="size-4 text-muted-foreground" />
+              <span>Asset &amp; Consumable Requests</span>
+            </CommandItem>
+            <CommandItem onSelect={() => navigate(tenantHref("/kits"))}>
+              <DynamicIcon name="boxes" className="size-4 text-muted-foreground" />
+              <span>Onboarding Asset Kits</span>
+            </CommandItem>
+            <CommandItem onSelect={() => navigate(tenantHref("/calendar"))}>
+              <DynamicIcon name="calendar-clock" className="size-4 text-muted-foreground" />
+              <span>Operations &amp; Renewal Calendar</span>
+            </CommandItem>
+            <CommandItem onSelect={() => navigate(tenantHref("/import"))}>
+              <DynamicIcon name="file-spreadsheet" className="size-4 text-muted-foreground" />
+              <span>Bulk CSV / Excel Import</span>
+            </CommandItem>
             <CommandItem onSelect={() => navigate(tenantHref("/master/rules"))}>
               <DynamicIcon
                 name="sliders-horizontal"

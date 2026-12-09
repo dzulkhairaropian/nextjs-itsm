@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { CpuIcon, PackagePlusIcon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -34,6 +35,10 @@ import {
   installComponentIntoAssetInStore,
 } from "@/modules/components/component-store";
 import {
+  addComponentStockFromUiAction,
+  installComponentFromUiAction,
+} from "@/modules/components/ui-actions";
+import {
   type ComponentRecord,
   getComponentRemainingQty,
 } from "@/modules/components/mock-components";
@@ -59,13 +64,24 @@ function InstallComponentBody({
 
   const [assetId, setAssetId] = useState(defaultAsset?.id ?? "");
   const [qty, setQty] = useState("1");
+  const router = useRouter();
   const [notes, setNotes] = useState("");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const selectedAsset = eligibleAssets.find((a) => a.id === assetId);
     if (!selectedAsset) {
       toast.error("Select a target asset");
+      return;
+    }
+    const dbRes = await installComponentFromUiAction({
+      componentId: item.id,
+      assetTagOrId: selectedAsset.assetTag,
+      quantity: Number(qty) || 1,
+      notes,
+    });
+    if (!dbRes.ok) {
+      toast.error("Installation failed", { description: dbRes.error });
       return;
     }
     const res = installComponentIntoAssetInStore(item.id, {
@@ -77,6 +93,7 @@ function InstallComponentBody({
       toast.error(res.error ?? "Unable to install component");
       return;
     }
+    if (dbRes.persisted) router.refresh();
     toast.success(`Installed ${item.partCode} into ${selectedAsset.assetTag}`);
     onClose();
   }
@@ -192,16 +209,26 @@ function ReceiveComponentBody({
   item: ComponentRecord;
   onClose: () => void;
 }) {
+  const router = useRouter();
   const [addQty, setAddQty] = useState("2");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const num = Number(addQty);
     if (!Number.isFinite(num) || num < 1) {
       toast.error("Quantity must be at least 1");
       return;
     }
+    const dbRes = await addComponentStockFromUiAction({
+      id: item.id,
+      addQty: num,
+    });
+    if (!dbRes.ok) {
+      toast.error("Restock failed", { description: dbRes.error });
+      return;
+    }
     addComponentStockInStore(item.id, num);
+    if (dbRes.persisted) router.refresh();
     toast.success(`Added +${num} spare unit(s) to ${item.partCode}`);
     onClose();
   }

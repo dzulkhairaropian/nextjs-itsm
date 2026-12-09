@@ -93,6 +93,14 @@ export function useConsumables(): ConsumableRecord[] {
   return useSyncExternalStore(subscribe, readSnapshot, getServerSnapshot);
 }
 
+export function hydrateConsumablesFromServer(
+  serverItems: ConsumableRecord[],
+): void {
+  const nextJson = JSON.stringify(serverItems);
+  if (cachedRawJson === nextJson) return;
+  writeSnapshot(serverItems);
+}
+
 export function useConsumableById(id: string): ConsumableRecord | undefined {
   const items = useConsumables();
   return items.find((item) => item.id === id);

@@ -68,6 +68,10 @@ import {
   useLicenses,
 } from "@/modules/licenses/license-store";
 import {
+  createLicenseFromUiAction,
+  updateLicenseFromUiAction,
+} from "@/modules/licenses/ui-actions";
+import {
   getAllocatedSeatsCount,
   type LicenseCategory,
   type LicenseRecord,
@@ -162,7 +166,7 @@ export function LicenseForm({
   const parsedCost = Math.max(0, Number(purchaseCost) || 0);
   const effectiveExpiration = isPerpetual ? null : expirationDate || null;
 
-  function handleSave(actionType: "save" | "another") {
+  async function handleSave(actionType: "save" | "another") {
     if (!name.trim()) {
       toast.error("Software license name is required");
       return;
@@ -172,6 +176,32 @@ export function LicenseForm({
       ENTITY_OPTIONS.find((e) => e.code === entityCode)?.name ?? "PT Daya Buana";
 
     if (mode === "edit" && editItem) {
+      const resolvedKey = productKey.trim() || editItem.productKey;
+      const dbRes = await updateLicenseFromUiAction({
+        id: editItem.id,
+        patch: {
+          entityCode,
+          licenseCode: effectiveCode,
+          name: name.trim(),
+          category,
+          manufacturer: manufacturer.trim() || "Vendor",
+          supplier: supplier.trim() || "Direct Vendor",
+          productKey: resolvedKey,
+          totalSeats: parsedSeats,
+          licensedToName: licensedToName.trim() || entityName,
+          licensedToEmail: licensedToEmail.trim() || "it@company.co.id",
+          purchaseDate,
+          expirationDate: effectiveExpiration,
+          purchaseCostIdr: parsedCost,
+          maintained,
+          reassignable,
+          notes: notes.trim() || null,
+        },
+      });
+      if (!dbRes.ok) {
+        toast.error("Update failed", { description: dbRes.error });
+        return;
+      }
       updateLicenseInStore(editItem.id, {
         licenseCode: effectiveCode,
         name: name.trim(),
@@ -180,7 +210,7 @@ export function LicenseForm({
         supplier: supplier.trim() || "Direct Vendor",
         entityCode,
         entityName,
-        productKey: productKey.trim() || editItem.productKey,
+        productKey: resolvedKey,
         totalSeats: parsedSeats,
         licensedToName: licensedToName.trim() || entityName,
         licensedToEmail: licensedToEmail.trim() || "it@company.co.id",
@@ -191,24 +221,51 @@ export function LicenseForm({
         reassignable,
         notes: notes.trim() || null,
       });
+      if (dbRes.persisted) router.refresh();
       toast.success(`Updated ${effectiveCode}`);
       router.push(tenantHref(`/licenses/${editItem.id}`));
       return;
     }
 
-    const id = toLicenseSlug(effectiveCode);
+    const generatedKey =
+      productKey.trim() ||
+      `KEY-${entityCode}-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+
+    const dbRes = await createLicenseFromUiAction({
+      entityCode,
+      licenseCode: effectiveCode,
+      name: name.trim(),
+      category,
+      manufacturer: manufacturer.trim() || "Vendor",
+      supplier: supplier.trim() || "Direct Vendor",
+      productKey: generatedKey,
+      totalSeats: parsedSeats,
+      licensedToName: licensedToName.trim() || entityName,
+      licensedToEmail: licensedToEmail.trim() || "it@company.co.id",
+      purchaseDate,
+      expirationDate: effectiveExpiration,
+      purchaseCostIdr: parsedCost,
+      maintained,
+      reassignable,
+      notes: notes.trim() || null,
+    });
+    if (!dbRes.ok) {
+      toast.error("Registration failed", { description: dbRes.error });
+      return;
+    }
+
+    const finalCode = dbRes.persisted ? dbRes.licenseCode : effectiveCode;
+    const id = dbRes.persisted ? dbRes.id : toLicenseSlug(finalCode);
     const record: LicenseRecord = {
       id,
-      licenseCode: effectiveCode,
+      licenseCode: finalCode,
       name: name.trim(),
       category,
       manufacturer: manufacturer.trim() || "Vendor",
       supplier: supplier.trim() || "Direct Vendor",
       entityCode,
       entityName,
-      productKey:
-        productKey.trim() ||
-        `KEY-${entityCode}-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+      productKey: generatedKey,
       totalSeats: parsedSeats,
       licensedToName: licensedToName.trim() || entityName,
       licensedToEmail: licensedToEmail.trim() || "it@company.co.id",
@@ -231,7 +288,8 @@ export function LicenseForm({
     };
 
     createLicenseInStore(record);
-    toast.success(`Registered ${effectiveCode} (${parsedSeats} seats)`);
+    if (dbRes.persisted) router.refresh();
+    toast.success(`Registered ${finalCode} (${parsedSeats} seats)`);
     if (actionType === "another") {
       setName("");
       setProductKey("");

@@ -57,6 +57,10 @@ import {
   updateConsumableInStore,
   useConsumables,
 } from "@/modules/consumables/consumable-store";
+import {
+  createConsumableFromUiAction,
+  updateConsumableFromUiAction,
+} from "@/modules/consumables/ui-actions";
 import type {
   ConsumableCategory,
   ConsumableRecord,
@@ -180,7 +184,7 @@ export function ConsumableForm({
     };
   }, [effectiveSku]);
 
-  function handleSave(actionType: "save" | "another") {
+  async function handleSave(actionType: "save" | "another") {
     if (!name.trim()) {
       toast.error("Consumable name is required");
       return;
@@ -190,6 +194,28 @@ export function ConsumableForm({
       ENTITY_OPTIONS.find((e) => e.code === entityCode)?.name ?? "PT Daya Buana";
 
     if (mode === "edit" && editItem) {
+      const dbRes = await updateConsumableFromUiAction({
+        id: editItem.id,
+        patch: {
+          entityCode,
+          sku: effectiveSku,
+          itemCode: itemCode.trim() || editItem.itemCode,
+          name: name.trim(),
+          category,
+          manufacturer: manufacturer.trim() || "Generic",
+          locationName,
+          unit,
+          qtyAvailable: editItem.qtyAvailable,
+          minAmt: parsedMin,
+          unitCostIdr: parsedCost,
+          requestable,
+          notes: notes.trim() || null,
+        },
+      });
+      if (!dbRes.ok) {
+        toast.error("Update failed", { description: dbRes.error });
+        return;
+      }
       updateConsumableInStore(editItem.id, {
         sku: effectiveSku,
         itemCode: itemCode.trim() || editItem.itemCode,
@@ -205,17 +231,39 @@ export function ConsumableForm({
         requestable,
         notes: notes.trim() || null,
       });
+      if (dbRes.persisted) router.refresh();
       toast.success(`Updated ${effectiveSku}`);
       router.push(tenantHref(`/consumables/${editItem.id}`));
       return;
     }
 
-    const today = getTodayIsoDate();
-    const id = toConsumableSlug(effectiveSku);
-    const newRecord: ConsumableRecord = {
-      id,
+    const dbRes = await createConsumableFromUiAction({
+      entityCode,
       sku: effectiveSku,
       itemCode: itemCode.trim() || effectiveSku,
+      name: name.trim(),
+      category,
+      manufacturer: manufacturer.trim() || "Generic",
+      locationName,
+      unit,
+      qtyAvailable: parsedQty,
+      minAmt: parsedMin,
+      unitCostIdr: parsedCost,
+      requestable,
+      notes: notes.trim() || null,
+    });
+    if (!dbRes.ok) {
+      toast.error("Registration failed", { description: dbRes.error });
+      return;
+    }
+
+    const finalSku = dbRes.persisted ? dbRes.sku : effectiveSku;
+    const today = getTodayIsoDate();
+    const id = dbRes.persisted ? dbRes.id : toConsumableSlug(finalSku);
+    const newRecord: ConsumableRecord = {
+      id,
+      sku: finalSku,
+      itemCode: itemCode.trim() || finalSku,
       name: name.trim(),
       category,
       manufacturer: manufacturer.trim() || "Generic",
@@ -241,14 +289,15 @@ export function ConsumableForm({
                 actor: "Admin Demo",
                 recipientOrSource: "Initial Warehouse Intake",
                 date: today,
-                notes: `Registered SKU ${effectiveSku} with ${parsedQty} ${unit}.`,
+                notes: `Registered SKU ${finalSku} with ${parsedQty} ${unit}.`,
               },
             ]
           : [],
     };
 
     createConsumableInStore(newRecord);
-    toast.success(`Registered ${effectiveSku}`, {
+    if (dbRes.persisted) router.refresh();
+    toast.success(`Registered ${finalSku}`, {
       description:
         actionType === "another"
           ? "Saved to Consumables inventory. Ready for next SKU."

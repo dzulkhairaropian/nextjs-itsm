@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { LifeBuoyIcon, PlusIcon, SendIcon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -45,6 +46,7 @@ import {
   createTicketInStore,
   useTickets,
 } from "@/modules/itsm/ticket-store";
+import { createTicketFromUiAction } from "@/modules/itsm/ui-actions";
 import {
   SlaHealthBadge,
   TicketPriorityBadge,
@@ -56,6 +58,7 @@ export function PortalTicketsPanel({
 }: {
   session: DemoAccountProfile;
 }) {
+  const router = useRouter();
   const { roleSlug } = useAppAbility();
   const tickets = useTickets();
   const [open, setOpen] = useState(false);
@@ -77,7 +80,7 @@ export function PortalTicketsPanel({
     );
   }, [isStaffView, session.email, tickets]);
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!subject.trim()) {
       toast.error("Please enter a subject for your request.");
@@ -87,6 +90,19 @@ export function PortalTicketsPanel({
       session.entityCode === "ABC" || session.entityCode === "DEF"
         ? session.entityCode
         : "DB";
+    const dbRes = await createTicketFromUiAction({
+      entityCode,
+      subject: subject.trim(),
+      description: description.trim() || subject.trim(),
+      ticketType,
+      category,
+      priorityCode,
+      requesterName: session.name,
+    });
+    if (!dbRes.ok) {
+      toast.error("Ticket submission failed", { description: dbRes.error });
+      return;
+    }
     const created = createTicketInStore({
       subject,
       description,
@@ -101,9 +117,13 @@ export function PortalTicketsPanel({
       requesterEmail: session.email,
       requesterEmpNo: session.role === "admin" ? "EMP-GRPA-001" : "EMP-DB-014",
     });
-    toast.success(`Submitted ${created.ticketCode}`, {
-      description: "IT Service Desk has been notified.",
-    });
+    if (dbRes.persisted) router.refresh();
+    toast.success(
+      `Submitted ${dbRes.persisted ? dbRes.ticketCode : created.ticketCode}`,
+      {
+        description: "IT Service Desk has been notified.",
+      },
+    );
     setOpen(false);
     setSubject("");
     setDescription("");

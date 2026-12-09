@@ -56,6 +56,10 @@ import {
   useComponents,
 } from "@/modules/components/component-store";
 import {
+  createComponentFromUiAction,
+  updateComponentFromUiAction,
+} from "@/modules/components/ui-actions";
+import {
   type ComponentCategory,
   type ComponentRecord,
   getComponentInstalledQty,
@@ -147,7 +151,7 @@ export function ComponentForm({
   const parsedMin = Math.max(0, Number(minAmt) || 0);
   const parsedCost = Math.max(0, Number(purchaseCost) || 0);
 
-  function handleSave(actionType: "save" | "another") {
+  async function handleSave(actionType: "save" | "another") {
     if (!name.trim()) {
       toast.error("Component name is required");
       return;
@@ -157,6 +161,27 @@ export function ComponentForm({
       ENTITY_OPTIONS.find((e) => e.code === entityCode)?.name ?? "PT Daya Buana";
 
     if (mode === "edit" && editItem) {
+      const dbRes = await updateComponentFromUiAction({
+        id: editItem.id,
+        patch: {
+          entityCode,
+          partCode: effectiveCode,
+          serialOrBatch: serialOrBatch.trim() || effectiveCode,
+          name: name.trim(),
+          category,
+          manufacturer: manufacturer.trim() || "Generic",
+          locationName,
+          qtyTotal: parsedTotal,
+          minAmt: parsedMin,
+          purchaseCostIdr: parsedCost,
+          purchaseDate,
+          notes: notes.trim() || null,
+        },
+      });
+      if (!dbRes.ok) {
+        toast.error("Update failed", { description: dbRes.error });
+        return;
+      }
       updateComponentInStore(editItem.id, {
         partCode: effectiveCode,
         serialOrBatch: serialOrBatch.trim() || effectiveCode,
@@ -172,16 +197,37 @@ export function ComponentForm({
         purchaseDate,
         notes: notes.trim() || null,
       });
+      if (dbRes.persisted) router.refresh();
       toast.success(`Updated ${effectiveCode}`);
       router.push(tenantHref(`/components/${editItem.id}`));
       return;
     }
 
-    const id = toComponentSlug(effectiveCode);
-    const record: ComponentRecord = {
-      id,
+    const dbRes = await createComponentFromUiAction({
+      entityCode,
       partCode: effectiveCode,
       serialOrBatch: serialOrBatch.trim() || effectiveCode,
+      name: name.trim(),
+      category,
+      manufacturer: manufacturer.trim() || "Generic",
+      locationName,
+      qtyTotal: parsedTotal,
+      minAmt: parsedMin,
+      purchaseCostIdr: parsedCost,
+      purchaseDate,
+      notes: notes.trim() || null,
+    });
+    if (!dbRes.ok) {
+      toast.error("Registration failed", { description: dbRes.error });
+      return;
+    }
+
+    const finalCode = dbRes.persisted ? dbRes.partCode : effectiveCode;
+    const id = dbRes.persisted ? dbRes.id : toComponentSlug(finalCode);
+    const record: ComponentRecord = {
+      id,
+      partCode: finalCode,
+      serialOrBatch: serialOrBatch.trim() || finalCode,
       name: name.trim(),
       category,
       manufacturer: manufacturer.trim() || "Generic",
@@ -197,7 +243,8 @@ export function ComponentForm({
     };
 
     createComponentInStore(record);
-    toast.success(`Registered ${effectiveCode}`);
+    if (dbRes.persisted) router.refresh();
+    toast.success(`Registered ${finalCode}`);
     if (actionType === "another") {
       setName("");
       setSerialOrBatch("");

@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangleIcon,
   CalendarClockIcon,
@@ -41,6 +42,7 @@ import {
   renewLicenseOneYearInStore,
   useLicenses,
 } from "@/modules/licenses/license-store";
+import { renewLicenseOneYearFromUiAction } from "@/modules/licenses/ui-actions";
 import {
   getAllocatedSeatsCount,
   getLicenseExpirationState,
@@ -49,6 +51,7 @@ import { LicenseExpirationBadge } from "./license-badges";
 import { LicenseSectionHeader } from "./license-section-header";
 
 export function LicensesExpiringView() {
+  const router = useRouter();
   const tenant = useTenantScope();
   const tenantHref = useTenantHref();
   const licenses = useLicenses();
@@ -242,8 +245,18 @@ export function LicensesExpiringView() {
                     <TableCell className="px-4 py-3 text-right">
                       <Button
                         size="xs"
-                        onClick={() => {
+                        onClick={async () => {
+                          const dbRes = await renewLicenseOneYearFromUiAction({
+                            licenseId: lic.id,
+                          });
+                          if (!dbRes.ok) {
+                            toast.error("Renewal failed", {
+                              description: dbRes.error,
+                            });
+                            return;
+                          }
                           renewLicenseOneYearInStore(lic.id);
+                          if (dbRes.persisted) router.refresh();
                           toast.success(`Renewed ${lic.licenseCode} (+1 Year)`);
                         }}
                       >

@@ -87,6 +87,7 @@ import {
   transitionTicketStatusInStore,
   useTickets,
 } from "@/modules/itsm/ticket-store";
+import { transitionTicketStatusFromUiAction } from "@/modules/itsm/ui-actions";
 import {
   SlaHealthBadge,
   TicketPriorityBadge,
@@ -339,7 +340,15 @@ export function TicketsQueueView() {
                     </DropdownMenuItem>
                     {!t.status.isResolved && !t.status.isClosed ? (
                       <DropdownMenuItem
-                        onSelect={() => {
+                        onSelect={async () => {
+                          const dbRes = await transitionTicketStatusFromUiAction({
+                            ticketId: t.id,
+                            nextStatusCode: "RESOLVED",
+                          });
+                          if (!dbRes.ok) {
+                            toast.error(dbRes.error);
+                            return;
+                          }
                           const res = transitionTicketStatusInStore(
                             t.id,
                             "RESOLVED",
@@ -348,6 +357,7 @@ export function TicketsQueueView() {
                               email: "admin@group-a.local",
                             },
                           );
+                          if (dbRes.persisted) router.refresh();
                           if (res.ok) {
                             toast.success(`Resolved ${t.ticketCode}`);
                           }
@@ -365,7 +375,7 @@ export function TicketsQueueView() {
         },
       },
     ],
-    [tenantHref],
+    [router, tenantHref],
   );
 
   // eslint-disable-next-line react-hooks/incompatible-library

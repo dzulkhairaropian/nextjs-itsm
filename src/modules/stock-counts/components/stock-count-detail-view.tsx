@@ -10,6 +10,7 @@ import {
   ScanBarcodeIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { CodeChip } from "@/components/ds/code-chip";
@@ -52,9 +53,15 @@ import {
   updateOpnameItemQtyInStore,
   useStockCounts,
 } from "@/modules/stock-counts/stock-count-store";
+import {
+  scanBarcodeInOpnameFromUiAction,
+  transitionStockCountStatusFromUiAction,
+  updateOpnameItemQtyFromUiAction,
+} from "@/modules/stock-counts/ui-actions";
 import { StockCountSectionHeader } from "./stock-count-section-header";
 
 export function StockCountDetailView({ sessionId }: { sessionId: string }) {
+  const router = useRouter();
   const sessions = useStockCounts();
   const tenantHref = useTenantHref();
   const [scanInput, setScanInput] = useState("");
@@ -77,15 +84,24 @@ export function StockCountDetailView({ sessionId }: { sessionId: string }) {
   const summary = computeOpnameSummary(session);
   const statusMeta = STOCK_COUNT_STATUS_META[session.statusCode];
 
-  function handleScanSubmit(event: React.FormEvent) {
+  async function handleScanSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!session) return;
+    const dbRes = await scanBarcodeInOpnameFromUiAction({
+      sessionId: session.id,
+      rawCode: scanInput,
+    });
+    if (!dbRes.ok) {
+      toast.error(dbRes.error);
+      return;
+    }
     const res = scanBarcodeInOpnameStore(session.id, scanInput, "Alex Pratama");
-    if (res.matched) {
-      toast.success(res.message);
+    if (res.matched || (dbRes.persisted && dbRes.matched)) {
+      if (dbRes.persisted) router.refresh();
+      toast.success(dbRes.persisted ? dbRes.message : res.message);
       setScanInput("");
     } else {
-      toast.error(res.message);
+      toast.error(dbRes.persisted ? dbRes.message : res.message);
     }
   }
 
@@ -180,8 +196,17 @@ export function StockCountDetailView({ sessionId }: { sessionId: string }) {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => {
+                onClick={async () => {
+                  const dbRes = await transitionStockCountStatusFromUiAction({
+                    sessionId: session.id,
+                    statusCode: "IN_PROGRESS",
+                  });
+                  if (!dbRes.ok) {
+                    toast.error(dbRes.error);
+                    return;
+                  }
                   reopenStockCountInStore(session.id);
+                  if (dbRes.persisted) router.refresh();
                   toast.success("Audit session reopened for scanning.");
                 }}
               >
@@ -192,8 +217,17 @@ export function StockCountDetailView({ sessionId }: { sessionId: string }) {
               <Button
                 type="button"
                 size="sm"
-                onClick={() => {
+                onClick={async () => {
+                  const dbRes = await transitionStockCountStatusFromUiAction({
+                    sessionId: session.id,
+                    statusCode: "COMPLETED",
+                  });
+                  if (!dbRes.ok) {
+                    toast.error(dbRes.error);
+                    return;
+                  }
                   completeStockCountInStore(session.id);
+                  if (dbRes.persisted) router.refresh();
                   toast.success(`${session.countNumber} finalized and locked.`);
                 }}
               >
@@ -321,14 +355,25 @@ export function StockCountDetailView({ sessionId }: { sessionId: string }) {
                             size="icon-xs"
                             disabled={statusMeta.isLocked || item.countedQty <= 0}
                             aria-label={`Decrease counted qty for ${item.code}`}
-                            onClick={() =>
+                            onClick={async () => {
+                              const nextQty = item.countedQty - 1;
+                              const dbRes = await updateOpnameItemQtyFromUiAction({
+                                sessionId: session.id,
+                                itemId: item.id,
+                                countedQty: nextQty,
+                              });
+                              if (!dbRes.ok) {
+                                toast.error(dbRes.error);
+                                return;
+                              }
                               updateOpnameItemQtyInStore(
                                 session.id,
                                 item.id,
-                                item.countedQty - 1,
+                                nextQty,
                                 "Alex Pratama",
-                              )
-                            }
+                              );
+                              if (dbRes.persisted) router.refresh();
+                            }}
                           >
                             <MinusIcon className="size-3" />
                           </Button>
@@ -341,14 +386,25 @@ export function StockCountDetailView({ sessionId }: { sessionId: string }) {
                             size="icon-xs"
                             disabled={statusMeta.isLocked}
                             aria-label={`Increase counted qty for ${item.code}`}
-                            onClick={() =>
+                            onClick={async () => {
+                              const nextQty = item.countedQty + 1;
+                              const dbRes = await updateOpnameItemQtyFromUiAction({
+                                sessionId: session.id,
+                                itemId: item.id,
+                                countedQty: nextQty,
+                              });
+                              if (!dbRes.ok) {
+                                toast.error(dbRes.error);
+                                return;
+                              }
                               updateOpnameItemQtyInStore(
                                 session.id,
                                 item.id,
-                                item.countedQty + 1,
+                                nextQty,
                                 "Alex Pratama",
-                              )
-                            }
+                              );
+                              if (dbRes.persisted) router.refresh();
+                            }}
                           >
                             <PlusIcon className="size-3" />
                           </Button>

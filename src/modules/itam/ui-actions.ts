@@ -14,6 +14,7 @@ import { recordAuditEvent } from "@/modules/audit/audit.service";
 import { bastDocuments, bastItems, custodyTransactions } from "@/modules/bast/schema";
 import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";
+import { createAutoAssetTicketInTx } from "@/modules/itsm/auto-ticket.service";
 import { assetDefinitions, assetModels, statusLabels } from "@/modules/master/schema";
 import { generateNextCodes } from "@/modules/numbering/numbering.service";
 import { departments, entities, locations } from "@/modules/org/schema";
@@ -269,6 +270,7 @@ const checkoutFromUiSchema = z.object({
   recipientName: z.string().trim().min(1),
   departmentCode: z.string().trim().optional(),
   locationName: z.string().trim().optional(),
+  expectedReturnDate: z.string().trim().optional(),
   notes: z.string().optional(),
 });
 
@@ -376,13 +378,14 @@ export async function checkoutAssetFromUiAction(
         .values({
           entityId: entityRow.id,
           bastNumber,
-          bastTypeCode: "HO",
+          bastTypeCode: parsed.expectedReturnDate ? "LN" : "HO",
           statusCode: "PENDING_SIG",
           issuedById: ctx.actor.userId,
           receivedById: recipient.id,
           receivedByName: recipientFullName,
           departmentId: deptId,
           verificationToken: randomUUID().slice(0, 16).toUpperCase(),
+          expectedReturnDate: parsed.expectedReturnDate || null,
           notes: parsed.notes ?? "Standard asset handover",
         })
         .returning({ id: bastDocuments.id, bastNumber: bastDocuments.bastNumber });
@@ -419,6 +422,21 @@ export async function checkoutAssetFromUiAction(
         actorName: ctx.actor.name,
         targetName: recipientFullName,
         notes: parsed.notes ?? "Checked out via BAST",
+      });
+
+      await createAutoAssetTicketInTx(tx, {
+        kind: "checkout",
+        entityId: entityRow.id,
+        entityCode: entityRow.code,
+        assetId: assetRow.id,
+        assetTag: assetRow.assetTag,
+        assetName: assetRow.name ?? assetRow.assetTag,
+        bastId: bastDoc.id,
+        actorUserId: ctx.actor.userId,
+        actorName: ctx.actor.name,
+        targetUserId: recipient.id,
+        targetUserName: recipientFullName,
+        notes: parsed.notes ?? null,
       });
 
       await recordAuditEvent(tx, {
@@ -570,6 +588,20 @@ export async function checkinAssetFromUiAction(
         notes: parsed.notes ?? "Returned to storage",
       });
 
+      await createAutoAssetTicketInTx(tx, {
+        kind: "checkin",
+        entityId: entityRow.id,
+        entityCode: entityRow.code,
+        assetId: assetRow.id,
+        assetTag: assetRow.assetTag,
+        assetName: assetRow.name ?? assetRow.assetTag,
+        actorUserId: ctx.actor.userId,
+        actorName: ctx.actor.name,
+        targetUserId: assetRow.assignedId,
+        targetUserName: previousHolderName ?? ctx.actor.name,
+        notes: parsed.notes ?? null,
+      });
+
       await recordAuditEvent(tx, {
         entityId: entityRow.id,
         actorUserId: ctx.actor.userId,
@@ -592,6 +624,7 @@ export async function checkinAssetFromUiAction(
 
     await domainEventBus.emit("asset.checked_in", result);
     revalidatePath("/c/[companyCode]/assets", "layout");
+    revalidatePath("/c/[companyCode]/tickets", "layout");
     return { ok: true, persisted: true };
   } catch (error) {
     return {
@@ -660,6 +693,131 @@ export async function deleteAssetFromUiAction(input: {
     return {
       ok: false,
       error: error instanceof Error ? error.message : "Failed to delete asset from PostgreSQL.",
+    };
+  }
+}
+
+const createMaintenanceSchema = z.object({
+  assetIdOrTag: z.string().trim().min(1),
+  type: z.string().trim().min(1),
+  vendor: z.string().trim().min(1),
+  costIdr: z.number().nonnegative().default(0),
+  date: z.string().optional(),
+  summary: z.string().trim().min(1),
+  setInRepair: z.boolean().default(false),
+});
+
+export async function createMaintenanceLogFromUiAction(
+  input: z.infer<typeof createMaintenanceSchema>,
+): Promise<
+  | { ok: true; persisted: false }
+  | { ok: true; persisted: true; ticketCode?: string }
+  | { ok: false; error: string }
+> {
+  try {
+    const parsed = createMaintenanceSchema.parse(input);
+    const ctx = await resolveBetterAuthContext();
+    if (!ctx) return { ok: true, persisted: false };
+
+    const result = await withDbContext(ctx.actor, ctx.activePath, async (tx) => {
+      const [assetRow] = await tx
+        .select()
+        .from(assets)
+        .where(
+          and(
+            UUID_REGEX.test(parsed.assetIdOrTag)
+              ? eq(assets.id, parsed.assetIdOrTag)
+              : eq(assets.assetTag, parsed.assetIdOrTag),
+            isNull(assets.deletedAt),
+          ),
+        )
+        .for("update");
+      if (!assetRow) throw new Error("Asset record not found in PostgreSQL.");
+
+      const [entityRow] = await tx
+        .select()
+        .from(entities)
+        .where(eq(entities.id, assetRow.entityId))
+        .limit(1);
+      if (!entityRow) throw new Error("Entity not found.");
+
+      assertAllowedEntity(ctx.actor, entityRow.id);
+      assertPermission(ctx.actor.ability, "assets:write", entityRow.code);
+
+      if (parsed.setInRepair) {
+        const [repairStatus] = await tx
+          .select({ id: statusLabels.id })
+          .from(statusLabels)
+          .where(eq(statusLabels.code, "REPAIR"))
+          .limit(1);
+        if (repairStatus) {
+          await tx
+            .update(assets)
+            .set({ statusId: repairStatus.id, updatedAt: new Date() })
+            .where(eq(assets.id, assetRow.id));
+        }
+      }
+
+      const payload = JSON.stringify({
+        type: parsed.type,
+        vendor: parsed.vendor,
+        costIdr: parsed.costIdr,
+        date: parsed.date || new Date().toISOString().slice(0, 10),
+        summary: parsed.summary,
+      });
+
+      await tx.insert(custodyTransactions).values({
+        entityId: entityRow.id,
+        resourceType: "asset",
+        assetId: assetRow.id,
+        eventType: "Maintenance",
+        qtyDelta: 0,
+        actorName: ctx.actor.name,
+        targetName: parsed.vendor,
+        notes: payload,
+      });
+
+      const autoTicket = await createAutoAssetTicketInTx(tx, {
+        kind: "maintenance",
+        entityId: entityRow.id,
+        entityCode: entityRow.code,
+        assetId: assetRow.id,
+        assetTag: assetRow.assetTag,
+        assetName: assetRow.name ?? assetRow.assetTag,
+        actorUserId: ctx.actor.userId,
+        actorName: ctx.actor.name,
+        targetUserName: parsed.vendor,
+        notes: `${parsed.type}: ${parsed.summary}`,
+      });
+
+      await recordAuditEvent(tx, {
+        entityId: entityRow.id,
+        actorUserId: ctx.actor.userId,
+        actionType: "asset.maintenance_logged",
+        itemType: "asset",
+        itemId: assetRow.id,
+        diffMeta: {
+          type: parsed.type,
+          vendor: parsed.vendor,
+          costIdr: parsed.costIdr,
+          setInRepair: parsed.setInRepair,
+          ticketCode: autoTicket.ticketCode,
+        },
+      });
+
+      return { ticketCode: autoTicket.ticketCode };
+    });
+
+    revalidatePath("/c/[companyCode]/assets", "layout");
+    revalidatePath("/c/[companyCode]/tickets", "layout");
+    return { ok: true, persisted: true, ticketCode: result.ticketCode };
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to log maintenance in PostgreSQL.",
     };
   }
 }

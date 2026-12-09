@@ -104,6 +104,12 @@ export function useTickets(): ServiceTicketRecord[] {
   return useSyncExternalStore(subscribe, readSnapshot, getServerSnapshot);
 }
 
+export function hydrateTicketsFromServer(serverTickets: ServiceTicketRecord[]) {
+  const nextJson = JSON.stringify(serverTickets);
+  if (cachedRawJson === nextJson) return;
+  writeSnapshot(serverTickets);
+}
+
 export function getNextTicketCode(
   tickets: ServiceTicketRecord[],
   entityCode: "DB" | "ABC" | "DEF",

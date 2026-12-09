@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   check,
+  date,
   integer,
   jsonb,
   pgTable,
@@ -38,6 +39,7 @@ export const bastDocuments = pgTable("bast_documents", {
     .notNull()
     .unique(),
   signaturePayload: jsonb("signature_payload").$type<Record<string, unknown>>(),
+  expectedReturnDate: date("expected_return_date"),
   signedAt: timestamp("signed_at", { withTimezone: true }),
   rejectedReason: text("rejected_reason"),
   notes: text("notes"),

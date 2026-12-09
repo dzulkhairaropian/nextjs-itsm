@@ -79,6 +79,16 @@ export function useKbArticles(): KbArticleRecord[] {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
+export function hydrateKbArticlesFromServer(
+  serverItems: KbArticleRecord[],
+): void {
+  if (hasHydrated && JSON.stringify(cachedArticles) === JSON.stringify(serverItems)) {
+    return;
+  }
+  hasHydrated = true;
+  writeStorage(serverItems);
+}
+
 export function getNextKbCode(existing: KbArticleRecord[]): string {
   const seq = existing.length + 1;
   return `KB-IT-${String(seq).padStart(3, "0")}`;

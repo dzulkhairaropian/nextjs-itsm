@@ -9,9 +9,12 @@ import { isGroupScopeCode } from "@/lib/design-system";
 import { bastDocuments } from "@/modules/bast/schema";
 import { users } from "@/modules/iam/schema";
 import type {
+  AssetComponentRecord,
   AssetCustodyRecord,
+  AssetMaintenanceRecord,
   AssetRecord,
   AssetStatusDef,
+  AssetTicketRecord,
   StatusTone,
 } from "@/modules/itam/mock-assets";
 import { assets } from "@/modules/itam/schema";
@@ -224,9 +227,20 @@ export async function listFullAssetRecordsFromDb(
 
     const assetIds = rows.map((r) => r.id);
     const custodyMap = new Map<string, AssetCustodyRecord[]>();
+    const maintenanceMap = new Map<string, AssetMaintenanceRecord[]>();
+    const ticketMap = new Map<string, AssetTicketRecord[]>();
+    const componentMap = new Map<string, AssetComponentRecord[]>();
+    const expectedReturnMap = new Map<string, string>();
 
     if (assetIds.length > 0) {
-      const { custodyTransactions } = await import("@/modules/bast/schema");
+      const { bastItems, custodyTransactions } = await import(
+        "@/modules/bast/schema"
+      );
+      const { tickets } = await import("@/modules/itsm/schema");
+      const { componentInstallations, components } = await import(
+        "@/modules/components/schema"
+      );
+
       const custodyRows = await tx
         .select({
           id: custodyTransactions.id,
@@ -245,6 +259,33 @@ export async function listFullAssetRecordsFromDb(
 
       for (const c of custodyRows) {
         if (!c.assetId) continue;
+        if (c.eventType === "Maintenance") {
+          const list = maintenanceMap.get(c.assetId) ?? [];
+          let parsed: {
+            type?: string;
+            vendor?: string;
+            costIdr?: number;
+            date?: string;
+            summary?: string;
+          } = {};
+          try {
+            if (c.notes?.startsWith("{")) {
+              parsed = JSON.parse(c.notes) as typeof parsed;
+            }
+          } catch {
+            parsed = {};
+          }
+          list.push({
+            id: c.id,
+            type: parsed.type ?? "Corrective Repair",
+            vendor: parsed.vendor ?? c.targetName,
+            costIdr: Number(parsed.costIdr ?? 0) || 0,
+            date: parsed.date ?? c.occurredAt.toISOString().slice(0, 10),
+            summary: parsed.summary ?? c.notes ?? "",
+          });
+          maintenanceMap.set(c.assetId, list);
+          continue;
+        }
         const list = custodyMap.get(c.assetId) ?? [];
         const evtType =
           c.eventType === "Return" ||
@@ -262,6 +303,85 @@ export async function listFullAssetRecordsFromDb(
           notes: c.notes ?? "",
         });
         custodyMap.set(c.assetId, list);
+      }
+
+      const linkedTicketRows = await tx
+        .select({
+          assetId: tickets.assetId,
+          ticketCode: tickets.ticketCode,
+          subject: tickets.subject,
+          priorityCode: tickets.priorityCode,
+          statusCode: tickets.statusCode,
+          updatedAt: tickets.updatedAt,
+        })
+        .from(tickets)
+        .where(inArray(tickets.assetId, assetIds))
+        .orderBy(desc(tickets.updatedAt));
+
+      for (const t of linkedTicketRows) {
+        if (!t.assetId) continue;
+        const list = ticketMap.get(t.assetId) ?? [];
+        const priority =
+          t.priorityCode === "P1_CRIT"
+            ? "Critical"
+            : t.priorityCode === "P2_HIGH"
+              ? "High"
+              : t.priorityCode === "P4_LOW"
+                ? "Low"
+                : "Medium";
+        list.push({
+          code: t.ticketCode,
+          subject: t.subject,
+          priority,
+          status: t.statusCode,
+          updatedAt: t.updatedAt.toISOString().slice(0, 10),
+        });
+        ticketMap.set(t.assetId, list);
+      }
+
+      const compInstRows = await tx
+        .select({
+          assetId: componentInstallations.assetId,
+          partCode: components.partCode,
+          name: components.name,
+          categoryName: categories.name,
+          installedAt: componentInstallations.installedAt,
+        })
+        .from(componentInstallations)
+        .innerJoin(components, eq(componentInstallations.componentId, components.id))
+        .leftJoin(categories, eq(components.categoryId, categories.id))
+        .where(
+          and(
+            inArray(componentInstallations.assetId, assetIds),
+            isNull(componentInstallations.detachedAt),
+          ),
+        );
+
+      for (const ci of compInstRows) {
+        const list = componentMap.get(ci.assetId) ?? [];
+        list.push({
+          code: ci.partCode,
+          name: ci.name,
+          category: ci.categoryName ?? "Component",
+          installedAt: ci.installedAt,
+        });
+        componentMap.set(ci.assetId, list);
+      }
+
+      const bastLoanRows = await tx
+        .select({
+          assetId: bastItems.assetId,
+          expectedReturnDate: bastDocuments.expectedReturnDate,
+        })
+        .from(bastItems)
+        .innerJoin(bastDocuments, eq(bastItems.bastId, bastDocuments.id))
+        .where(inArray(bastItems.assetId, assetIds))
+        .orderBy(desc(bastDocuments.createdAt));
+
+      for (const bl of bastLoanRows) {
+        if (bl.assetId && bl.expectedReturnDate && !expectedReturnMap.has(bl.assetId)) {
+          expectedReturnMap.set(bl.assetId, bl.expectedReturnDate);
+        }
       }
     }
 
@@ -299,6 +419,7 @@ export async function listFullAssetRecordsFromDb(
         locationName: row.locationName ?? "IT Storage Room A",
         assignedUser,
         assignedEmail: row.assignedEmail ?? null,
+        expectedReturnDate: expectedReturnMap.get(row.id) ?? null,
         notes: row.notes ?? null,
         status: {
           code: mapStatusCode(row.statusCode),
@@ -323,9 +444,9 @@ export async function listFullAssetRecordsFromDb(
           os: String(specsObj.os ?? "-"),
         },
         custodyHistory: custodyMap.get(row.id) ?? [],
-        maintenanceHistory: [],
-        installedComponents: [],
-        linkedTickets: [],
+        maintenanceHistory: maintenanceMap.get(row.id) ?? [],
+        installedComponents: componentMap.get(row.id) ?? [],
+        linkedTickets: ticketMap.get(row.id) ?? [],
         auditTrail: [],
       };
     });

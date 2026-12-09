@@ -80,6 +80,16 @@ export function useStockCounts(): StockCountSessionRecord[] {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
+export function hydrateStockCountsFromServer(
+  serverItems: StockCountSessionRecord[],
+): void {
+  if (hydrated && JSON.stringify(cachedCounts) === JSON.stringify(serverItems)) {
+    return;
+  }
+  hydrated = true;
+  writeStorage(serverItems);
+}
+
 export function computeOpnameSummary(session: StockCountSessionRecord): {
   totalItems: number;
   verifiedCount: number;

@@ -96,6 +96,14 @@ export function useLicenses(): LicenseRecord[] {
   return useSyncExternalStore(subscribe, readSnapshot, getServerSnapshot);
 }
 
+export function hydrateLicensesFromServer(
+  serverItems: LicenseRecord[],
+): void {
+  const nextJson = JSON.stringify(serverItems);
+  if (cachedRawJson === nextJson) return;
+  writeSnapshot(serverItems);
+}
+
 export function useLicenseById(id: string): LicenseRecord | undefined {
   const items = useLicenses();
   return items.find((item) => item.id === id);

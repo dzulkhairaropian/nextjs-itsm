@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   CpuIcon,
   Layers3Icon,
@@ -38,6 +39,7 @@ import {
   detachComponentInstallationInStore,
   useComponents,
 } from "@/modules/components/component-store";
+import { detachComponentInstallationFromUiAction } from "@/modules/components/ui-actions";
 import {
   downloadFormulaSafeCsv,
   downloadFormulaSafeXlsx,
@@ -50,6 +52,7 @@ import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import { ComponentSectionHeader } from "./component-section-header";
 
 export function ComponentsInstallationsView() {
+  const router = useRouter();
   const tenant = useTenantScope();
   const tenantHref = useTenantHref();
   const components = useComponents();
@@ -302,11 +305,23 @@ export function ComponentsInstallationsView() {
                       <Button
                         size="xs"
                         variant="outline"
-                        onClick={() => {
+                        onClick={async () => {
+                          const dbRes =
+                            await detachComponentInstallationFromUiAction({
+                              componentId: r.componentId,
+                              installationId: r.id,
+                            });
+                          if (!dbRes.ok) {
+                            toast.error("Failed to detach component", {
+                              description: dbRes.error,
+                            });
+                            return;
+                          }
                           detachComponentInstallationInStore(
                             r.componentId,
                             r.id,
                           );
+                          if (dbRes.persisted) router.refresh();
                           toast.success(
                             `Detached ${r.partCode} from ${r.assetTag}`,
                             {

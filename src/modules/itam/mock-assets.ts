@@ -83,6 +83,7 @@ export type AssetRecord = {
   locationName: string;
   assignedUser: string | null;
   assignedEmail: string | null;
+  expectedReturnDate?: string | null;
   notes: string | null;
   addedToday?: boolean;
   status: AssetStatusDef;

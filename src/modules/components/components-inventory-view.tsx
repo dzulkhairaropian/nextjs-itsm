@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { parseAsString, useQueryState } from "nuqs";
 import {
   type ColumnDef,
@@ -94,6 +95,7 @@ import {
   resetComponentsStore,
   useComponents,
 } from "@/modules/components/component-store";
+import { deleteComponentFromUiAction } from "@/modules/components/ui-actions";
 import { ExportMenuButton } from "@/components/ds/export-menu-button";
 import {
   type ComponentRecord,
@@ -118,6 +120,7 @@ import { ComponentSectionHeader } from "./component-section-header";
 type HealthFilter = "all" | ComponentStockHealth;
 
 export function ComponentsInventoryView() {
+  const router = useRouter();
   const tenant = useTenantScope();
   const tenantHref = useTenantHref();
   const canWriteComponents = useCan("components:write", tenant.companyCode ?? undefined);
@@ -421,12 +424,18 @@ export function ComponentsInventoryView() {
     getPaginationRowModel: getPaginationRowModel(),
   });
 
-  function confirmDelete() {
+  async function confirmDelete() {
     if (!deleteTarget) return;
     const code = deleteTarget.partCode;
+    const dbRes = await deleteComponentFromUiAction({ id: deleteTarget.id });
+    if (!dbRes.ok) {
+      toast.error("Failed to remove component", { description: dbRes.error });
+      return;
+    }
     deleteComponentInStore(deleteTarget.id);
     if (inspectId === deleteTarget.id) setInspectId(null);
     setDeleteTarget(null);
+    if (dbRes.persisted) router.refresh();
     toast.success(`Removed ${code} from Components catalog`);
   }
 

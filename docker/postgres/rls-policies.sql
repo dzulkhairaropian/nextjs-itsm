@@ -80,6 +80,7 @@ BEGIN
     'tickets',
     'kb_articles',
     'stock_counts',
+    'asset_requests',
     'audit_events'
   ]
   LOOP
@@ -108,7 +109,8 @@ BEGIN
     'groups',
     'suppliers',
     'categories',
-    'numbering_rules'
+    'numbering_rules',
+    'asset_kits'
   ]
   LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', tbl);

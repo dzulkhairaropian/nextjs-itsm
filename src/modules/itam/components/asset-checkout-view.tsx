@@ -286,6 +286,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
       recipientName: recipientName.trim(),
       departmentCode: deptCode,
       locationName,
+      expectedReturnDate: expectedReturnDate.trim() || undefined,
       notes: combinedNotes || undefined,
     });
 
@@ -320,7 +321,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
       nextDeviceName: syncDeviceName ? nextDeviceName : null,
       supervisorName,
       checkoutDate,
-      expectedReturnDate: expectedReturnDate.trim() || null,
+      expectedReturnDate: expectedReturnDate.trim() || undefined,
       bundledSummary: bundledSummary || null,
     });
     if (dbRes.persisted) {

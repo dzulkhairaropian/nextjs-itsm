@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeftIcon,
   Building2Icon,
@@ -53,6 +54,10 @@ import {
   revokeLicenseSeatInStore,
 } from "@/modules/licenses/license-store";
 import {
+  renewLicenseOneYearFromUiAction,
+  revokeLicenseSeatFromUiAction,
+} from "@/modules/licenses/ui-actions";
+import {
   getAllocatedSeatsCount,
   getAvailableSeatsCount,
   type LicenseRecord,
@@ -62,6 +67,7 @@ import { LicenseExpirationBadge } from "./license-badges";
 import { AllocateSeatDialog } from "./license-dialogs";
 
 export function LicenseDetailView({ license }: { license: LicenseRecord }) {
+  const router = useRouter();
   const tenantHref = useTenantHref();
   const canViewKeysPerm = useCan("licenses:view_keys", license.entityCode);
   const canWriteLicenses = useCan("licenses:write", license.entityCode);
@@ -149,8 +155,16 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
             {license.expirationDate ? (
               <Button
                 variant="outline"
-                onClick={() => {
+                onClick={async () => {
+                  const dbRes = await renewLicenseOneYearFromUiAction({
+                    licenseId: license.id,
+                  });
+                  if (!dbRes.ok) {
+                    toast.error("Renewal failed", { description: dbRes.error });
+                    return;
+                  }
                   renewLicenseOneYearInStore(license.id);
+                  if (dbRes.persisted) router.refresh();
                   toast.success(`Renewed ${license.licenseCode} (+1 Year)`);
                 }}
               >
@@ -313,7 +327,16 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
                           <Button
                             size="xs"
                             variant="outline"
-                            onClick={() => {
+                            onClick={async () => {
+                              const dbRes =
+                                await revokeLicenseSeatFromUiAction({
+                                  licenseId: license.id,
+                                  seatId: seat.id,
+                                });
+                              if (!dbRes.ok) {
+                                toast.error(dbRes.error);
+                                return;
+                              }
                               const res = revokeLicenseSeatInStore(
                                 license.id,
                                 seat.id,
@@ -322,6 +345,7 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
                                 toast.error(res.error);
                                 return;
                               }
+                              if (dbRes.persisted) router.refresh();
                               toast.success(
                                 `Released Seat #${seat.seatNumber}`,
                               );

@@ -13,6 +13,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { parseAsString, useQueryState } from "nuqs";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -61,6 +62,10 @@ import {
   useKbArticles,
 } from "@/modules/kb/kb-store";
 import {
+  deleteKbArticleFromUiAction,
+  markKbArticleHelpfulFromUiAction,
+} from "@/modules/kb/ui-actions";
+import {
   KB_AUDIENCE_META,
   KB_CATEGORY_TONE,
   type KbArticleRecord,
@@ -68,6 +73,7 @@ import {
 import { KbSectionHeader } from "./kb-section-header";
 
 export function KbArticlesView() {
+  const router = useRouter();
   const articles = useKbArticles();
   const tenant = useTenantScope();
   const tenantHref = useTenantHref();
@@ -367,7 +373,14 @@ export function KbArticlesView() {
                       variant="ghost"
                       size="xs"
                       className="h-6 gap-1 px-1.5 text-xs"
-                      onClick={() => {
+                      onClick={async () => {
+                        const dbRes = await markKbArticleHelpfulFromUiAction({
+                          id: article.id,
+                        });
+                        if (!dbRes.ok) {
+                          toast.error(dbRes.error);
+                          return;
+                        }
                         markKbArticleHelpfulInStore(article.id);
                         toast.success("Marked helpful.");
                       }}
@@ -413,11 +426,19 @@ export function KbArticlesView() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => {
+              onClick={async () => {
                 if (deleteTarget) {
+                  const dbRes = await deleteKbArticleFromUiAction({
+                    id: deleteTarget.id,
+                  });
+                  if (!dbRes.ok) {
+                    toast.error(dbRes.error);
+                    return;
+                  }
                   deleteKbArticleInStore(deleteTarget.id);
                   toast.success(`Deleted ${deleteTarget.code}.`);
                   setDeleteTarget(null);
+                  if (dbRes.persisted) router.refresh();
                 }
               }}
             >

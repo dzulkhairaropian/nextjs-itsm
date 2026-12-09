@@ -23,6 +23,7 @@ import { PortalTicketsPanel } from "@/modules/itsm/components/portal-tickets-pan
 import { useTickets } from "@/modules/itsm/ticket-store";
 import { PortalKbPanel } from "@/modules/kb/components/portal-kb-panel";
 import { useKbArticles } from "@/modules/kb/kb-store";
+import { PortalRequestsPanel } from "@/modules/requests/components/portal-requests-panel";
 
 export function PortalDashboardView({
   session,
@@ -162,6 +163,10 @@ export function PortalDashboardView({
       ) : null}
 
       <PortalBastOverview session={session} />
+
+      <section id="requests" className="scroll-mt-20">
+        <PortalRequestsPanel session={session} />
+      </section>
 
       <section id="tickets" className="scroll-mt-20">
         <PortalTicketsPanel session={session} />

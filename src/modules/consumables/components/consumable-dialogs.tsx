@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import {
   ClipboardCheckIcon,
@@ -36,6 +37,11 @@ import {
   restockConsumableInStore,
   useConsumables,
 } from "@/modules/consumables/consumable-store";
+import {
+  adjustConsumableStockFromUiAction,
+  issueConsumableFromUiAction,
+  restockConsumableFromUiAction,
+} from "@/modules/consumables/ui-actions";
 import type { ConsumableRecord } from "@/modules/consumables/mock-consumables";
 import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
 
@@ -58,13 +64,25 @@ function RestockBody({
   const [qty, setQty] = useState(String(suggestedQty && suggestedQty > 0 ? suggestedQty : 10));
   const [referenceNo, setReferenceNo] = useState(`PO-${item.entityCode}-2612-015`);
   const [source, setSource] = useState("PT Bhinneka Mentari Dimensi");
+  const router = useRouter();
   const [notes, setNotes] = useState("");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const numQty = Number(qty);
     if (!Number.isFinite(numQty) || numQty < 1) {
       toast.error("Quantity must be at least 1");
+      return;
+    }
+    const dbRes = await restockConsumableFromUiAction({
+      id: item.id,
+      quantity: numQty,
+      referenceNo,
+      source,
+      notes,
+    });
+    if (!dbRes.ok) {
+      toast.error("Restock failed", { description: dbRes.error });
       return;
     }
     restockConsumableInStore(item.id, {
@@ -73,8 +91,9 @@ function RestockBody({
       source,
       notes,
     });
+    if (dbRes.persisted) router.refresh();
     toast.success(`Restocked +${numQty} ${item.unit} of ${item.sku}`, {
-      description: `New balance: ${item.qtyAvailable + Math.round(numQty)} ${item.unit}.`,
+      description: `New balance: ${dbRes.persisted ? dbRes.qtyAvailable : item.qtyAvailable + Math.round(numQty)} ${item.unit}.`,
     });
     onClose();
   }
@@ -214,13 +233,25 @@ function IssueBody({
   );
   const [qty, setQty] = useState("1");
   const [recipient, setRecipient] = useState(DIRECTORY_RECIPIENTS[0]);
+  const router = useRouter();
   const [notes, setNotes] = useState("Issued for daily employee IT operations.");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const numQty = Number(qty);
     if (!Number.isFinite(numQty) || numQty < 1) {
       toast.error("Quantity must be at least 1");
+      return;
+    }
+    const dbRes = await issueConsumableFromUiAction({
+      id: item.id,
+      quantity: numQty,
+      recipient,
+      referenceNo: previewBast,
+      notes,
+    });
+    if (!dbRes.ok) {
+      toast.error(dbRes.error);
       return;
     }
     const res = issueConsumableInStore(item.id, {
@@ -233,6 +264,7 @@ function IssueBody({
       toast.error(res.error ?? "Unable to issue stock");
       return;
     }
+    if (dbRes.persisted) router.refresh();
     toast.success(`Issued ${numQty} ${item.unit} of ${item.sku}`, {
       description: `Recorded under ${previewBast} for ${recipient}.`,
     });
@@ -362,21 +394,32 @@ function AdjustBody({
   onClose: () => void;
 }) {
   const [newQty, setNewQty] = useState(String(item.qtyAvailable));
+  const router = useRouter();
   const [reason, setReason] = useState(
     "Physical rack stock opname verification.",
   );
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const parsed = Number(newQty);
     if (!Number.isFinite(parsed) || parsed < 0) {
       toast.error("Counted stock cannot be negative");
       return;
     }
+    const dbRes = await adjustConsumableStockFromUiAction({
+      id: item.id,
+      newQty: parsed,
+      reason,
+    });
+    if (!dbRes.ok) {
+      toast.error("Adjustment failed", { description: dbRes.error });
+      return;
+    }
     adjustConsumableStockInStore(item.id, {
       newQty: parsed,
       reason,
     });
+    if (dbRes.persisted) router.refresh();
     toast.success(`Adjusted ${item.sku} balance to ${parsed} ${item.unit}`);
     onClose();
   }

@@ -29,6 +29,10 @@ import {
   createKbArticleInStore,
   updateKbArticleInStore,
 } from "@/modules/kb/kb-store";
+import {
+  createKbArticleFromUiAction,
+  updateKbArticleFromUiAction,
+} from "@/modules/kb/ui-actions";
 import type {
   KbArticleRecord,
   KbAudience,
@@ -70,7 +74,7 @@ export function KbArticleForm({
     editArticle?.isPublished ?? true,
   );
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!title.trim() || !summary.trim()) {
       toast.error("Title and Summary are required.");
@@ -86,20 +90,60 @@ export function KbArticleForm({
       .map((tag) => tag.trim().toLowerCase())
       .filter(Boolean);
 
+    const finalSteps =
+      steps.length > 0
+        ? steps
+        : ["Review affected asset or configuration and verify network access."];
+
     if (mode === "edit" && editArticle) {
+      const dbRes = await updateKbArticleFromUiAction({
+        id: editArticle.id,
+        patch: {
+          title: title.trim(),
+          category,
+          audience,
+          entityCode,
+          summary: summary.trim(),
+          steps: finalSteps,
+          tags,
+          isPinned,
+          isPublished,
+        },
+      });
+      if (!dbRes.ok) {
+        toast.error("Update failed", { description: dbRes.error });
+        return;
+      }
       updateKbArticleInStore(editArticle.id, {
         title: title.trim(),
         category,
         audience,
         entityCode,
         summary: summary.trim(),
-        steps,
+        steps: finalSteps,
         tags,
         isPinned,
         isPublished,
       });
+      if (dbRes.persisted) router.refresh();
       toast.success(`Updated ${editArticle.code}.`);
       router.push(tenantHref(`/kb/${editArticle.id}`));
+      return;
+    }
+
+    const dbRes = await createKbArticleFromUiAction({
+      title: title.trim(),
+      category,
+      audience,
+      entityCode,
+      summary: summary.trim(),
+      steps: finalSteps,
+      tags,
+      isPinned,
+      isPublished,
+    });
+    if (!dbRes.ok) {
+      toast.error("Publish failed", { description: dbRes.error });
       return;
     }
 
@@ -109,17 +153,15 @@ export function KbArticleForm({
       audience,
       entityCode,
       summary,
-      steps:
-        steps.length > 0
-          ? steps
-          : ["Review affected asset or configuration and verify network access."],
+      steps: finalSteps,
       tags,
       authorName: "Alex Pratama",
       isPinned,
       isPublished,
     });
-    toast.success(`Published ${created.code}.`);
-    router.push(tenantHref(`/kb/${created.id}`));
+    if (dbRes.persisted) router.refresh();
+    toast.success(`Published ${dbRes.persisted ? dbRes.code : created.code}.`);
+    router.push(tenantHref(`/kb/${dbRes.persisted ? dbRes.id : created.id}`));
   }
 
   return (

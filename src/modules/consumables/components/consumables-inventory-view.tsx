@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { parseAsString, useQueryState } from "nuqs";
 import {
   type ColumnDef,
@@ -94,6 +95,7 @@ import {
   resetConsumablesStore,
   useConsumables,
 } from "@/modules/consumables/consumable-store";
+import { deleteConsumableFromUiAction } from "@/modules/consumables/ui-actions";
 import {
   type ConsumableRecord,
   getStockHealth,
@@ -115,6 +117,7 @@ type HealthFilter = "all" | StockHealth;
 type ViewMode = "table" | "cards";
 
 export function ConsumablesInventoryView() {
+  const router = useRouter();
   const tenant = useTenantScope();
   const tenantHref = useTenantHref();
   const canWriteConsumables = useCan("consumables:write", tenant.companyCode ?? undefined);
@@ -444,12 +447,18 @@ export function ConsumablesInventoryView() {
     getPaginationRowModel: getPaginationRowModel(),
   });
 
-  function confirmDelete() {
+  async function confirmDelete() {
     if (!deleteTarget) return;
     const sku = deleteTarget.sku;
+    const dbRes = await deleteConsumableFromUiAction({ id: deleteTarget.id });
+    if (!dbRes.ok) {
+      toast.error("Failed to remove consumable", { description: dbRes.error });
+      return;
+    }
     deleteConsumableInStore(deleteTarget.id);
     if (inspectId === deleteTarget.id) setInspectId(null);
     setDeleteTarget(null);
+    if (dbRes.persisted) router.refresh();
     toast.success(`Removed ${sku} from Consumables inventory`);
   }
 

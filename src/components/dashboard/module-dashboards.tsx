@@ -64,7 +64,7 @@ import {
   useLiveDashboardMetrics,
 } from "./use-live-dashboard-metrics";
 
-function DashboardModuleHeader({
+export function DashboardModuleHeader({
   title,
   description,
   activeModule,
@@ -72,7 +72,13 @@ function DashboardModuleHeader({
 }: {
   title: string;
   description: string;
-  activeModule: "overview" | "assets" | "inventory" | "licenses" | "service-desk";
+  activeModule:
+    | "overview"
+    | "assets"
+    | "inventory"
+    | "licenses"
+    | "service-desk"
+    | "finance";
   primaryAction?: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -113,6 +119,12 @@ function DashboardModuleHeader({
       label: "Service Desk & BAST",
       href: "/dashboard/service-desk",
       show: canReadTickets,
+    },
+    {
+      id: "finance",
+      label: "Financial & Depreciation",
+      href: "/dashboard/finance",
+      show: canReadAssets,
     },
   ].filter((t) => t.show);
 
@@ -177,8 +189,6 @@ function DashboardModuleHeader({
     </section>
   );
 }
-
-export { DashboardModuleHeader };
 
 /**
  * Dedicated IT Assets Fleet Dashboard (/dashboard/assets).

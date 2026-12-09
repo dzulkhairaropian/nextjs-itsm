@@ -5,12 +5,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpenIcon,
+  BoxesIcon,
+  CalendarClockIcon,
   CheckIcon,
   ChevronRightIcon,
   ChevronsUpDownIcon,
   ClipboardCheckIcon,
+  ClipboardListIcon,
   CpuIcon,
   FileCheck2Icon,
+  FileSpreadsheetIcon,
   GlobeIcon,
   KeyRoundIcon,
   LaptopIcon,
@@ -99,6 +103,7 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
           { label: "Consumables & Parts", path: "/dashboard/inventory", requiredPermission: "consumables:read" },
           { label: "Licenses & Seats", path: "/dashboard/licenses", requiredPermission: "licenses:read" },
           { label: "Service Desk & BAST", path: "/dashboard/service-desk", requiredPermission: "tickets:read" },
+          { label: "Financial & Depreciation", path: "/dashboard/finance", requiredPermission: "assets:read" },
         ],
       },
     ],
@@ -153,11 +158,24 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
           { label: "Expiring & Renewals", path: "/licenses/expiring" },
         ],
       },
+      {
+        label: "Onboarding Kits",
+        path: "/kits",
+        matchPrefix: "/kits",
+        icon: BoxesIcon,
+        requiredPermission: "assets:read",
+      },
     ],
   },
   {
     label: "Handover & Service Desk",
     items: [
+      {
+        label: "Asset Requests",
+        path: "/requests",
+        matchPrefix: "/requests",
+        icon: ClipboardListIcon,
+      },
       {
         label: "Handover Notes",
         path: "/bast",
@@ -204,6 +222,19 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
           { label: "Opname Sessions", path: "/stock-counts" },
           { label: "Start New Count", path: "/stock-counts/new" },
         ],
+      },
+      {
+        label: "Operations Calendar",
+        path: "/calendar",
+        matchPrefix: "/calendar",
+        icon: CalendarClockIcon,
+      },
+      {
+        label: "Bulk Import",
+        path: "/import",
+        matchPrefix: "/import",
+        icon: FileSpreadsheetIcon,
+        requiredPermission: "assets:write",
       },
       {
         label: "Appearance & Branding",

@@ -32,6 +32,7 @@ import type {
   StockCountScopeType,
 } from "@/modules/stock-counts/mock-stock-counts";
 import { createStockCountSessionInStore } from "@/modules/stock-counts/stock-count-store";
+import { createStockCountFromUiAction } from "@/modules/stock-counts/ui-actions";
 import { StockCountSectionHeader } from "./stock-count-section-header";
 
 export function StockCountNewForm() {
@@ -119,7 +120,7 @@ export function StockCountNewForm() {
     return list;
   }, [assets, consumables, entityCode, locationName, scopeType]);
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!title.trim()) {
       toast.error("Session title is required.");
@@ -130,20 +131,42 @@ export function StockCountNewForm() {
       return;
     }
 
+    const resolvedLoc =
+      locationName === "ALL" ? `${entityCode} — All Locations` : locationName;
+    const dbRes = await createStockCountFromUiAction({
+      title: title.trim(),
+      entityCode,
+      locationName: resolvedLoc,
+      scopeType,
+      notes,
+      items: snapshotItems.map((i) => ({
+        itemType: i.itemType,
+        code: i.code,
+        secondaryCode: i.secondaryCode,
+        name: i.name,
+        locationName: i.locationName,
+        expectedQty: i.expectedQty,
+      })),
+    });
+    if (!dbRes.ok) {
+      toast.error("Failed to create opname session", { description: dbRes.error });
+      return;
+    }
+
     const created = createStockCountSessionInStore({
       title,
       entityCode,
-      locationName:
-        locationName === "ALL" ? `${entityCode} — All Locations` : locationName,
+      locationName: resolvedLoc,
       scopeType,
       auditorName: "Alex Pratama",
       notes,
       items: snapshotItems,
     });
+    if (dbRes.persisted) router.refresh();
     toast.success(
-      `Started ${created.countNumber} with ${snapshotItems.length} snapshot items.`,
+      `Started ${dbRes.persisted ? dbRes.countNumber : created.countNumber} with ${snapshotItems.length} snapshot items.`,
     );
-    router.push(tenantHref(`/stock-counts/${created.id}`));
+    router.push(tenantHref(`/stock-counts/${dbRes.persisted ? dbRes.id : created.id}`));
   }
 
   return (
