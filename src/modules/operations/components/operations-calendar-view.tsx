@@ -25,11 +25,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -51,6 +47,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { useBastDocuments } from "@/modules/bast/bast-store";
 import { useAssets } from "@/modules/itam/asset-store";
 import { getDefaultUsefulLifeMonths } from "@/modules/itam/finance-utils";
 import { formatIdr } from "@/modules/itam/mock-assets";
@@ -72,12 +69,11 @@ type CalendarFilterKey =
   | "custom";
 
 type CalendarViewMode = "month" | "week" | "day" | "list";
-
 type PillVariant = "blue" | "orange" | "red" | "emerald" | "teal" | "purple";
 
 interface CalendarEventItem {
   id: string;
-  date: string; // YYYY-MM-DD
+  date: string;
   filterGroup: Exclude<CalendarFilterKey, "all">;
   categoryLabel: string;
   badgeText: string;
@@ -91,14 +87,46 @@ interface CalendarEventItem {
   details: Array<{ label: string; value: string }>;
 }
 
-const PILL_STYLES: Record<PillVariant, string> = {
-  blue: "border-blue-600/20 bg-blue-600 text-white hover:bg-blue-700",
-  orange: "border-amber-500/30 bg-amber-500 text-white hover:bg-amber-600",
-  red: "border-rose-600/25 bg-rose-600 text-white hover:bg-rose-700",
-  emerald:
-    "border-emerald-700/20 bg-emerald-700 text-white hover:bg-emerald-800",
-  teal: "border-teal-700/20 bg-teal-700 text-white hover:bg-teal-800",
-  purple: "border-violet-600/25 bg-violet-600 text-white hover:bg-violet-700",
+const PILL_HEX: Record<
+  PillVariant,
+  { bg: string; fg: string; border: string; dot: string }
+> = {
+  blue: {
+    bg: "#2563eb",
+    fg: "#ffffff",
+    border: "#1d4ed8",
+    dot: "#2563eb",
+  },
+  orange: {
+    bg: "#d97706",
+    fg: "#ffffff",
+    border: "#b45309",
+    dot: "#f59e0b",
+  },
+  red: {
+    bg: "#e11d48",
+    fg: "#ffffff",
+    border: "#be123c",
+    dot: "#e11d48",
+  },
+  emerald: {
+    bg: "#059669",
+    fg: "#ffffff",
+    border: "#047857",
+    dot: "#10b981",
+  },
+  teal: {
+    bg: "#0f766e",
+    fg: "#ffffff",
+    border: "#115e59",
+    dot: "#0d9488",
+  },
+  purple: {
+    bg: "#7c3aed",
+    fg: "#ffffff",
+    border: "#6d28d9",
+    dot: "#7c3aed",
+  },
 };
 
 const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as const;
@@ -155,6 +183,7 @@ export function OperationsCalendarView() {
   const tenant = useTenantScope();
   const tenantHref = useTenantHref();
   const assets = useAssets();
+  const basts = useBastDocuments();
   const licenses = useLicenses();
   const tickets = useTickets();
   const stockCounts = useStockCounts();
@@ -172,7 +201,6 @@ export function OperationsCalendarView() {
   const [dayOverflowIso, setDayOverflowIso] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
 
-  // Add Event modal state
   const [newTitle, setNewTitle] = useState("");
   const [newDate, setNewDate] = useState(todayIso);
   const [newColor, setNewColor] = useState<CustomCalendarColor>("teal");
@@ -181,44 +209,72 @@ export function OperationsCalendarView() {
   const allEvents = useMemo(() => {
     const items: CalendarEventItem[] = [];
 
+    // Index active Handover BASTs by primary asset code for fallback dates
+    const bastByAssetTag = new Map<string, (typeof basts)[number]>();
+    for (const b of basts) {
+      if (tenant.companyCode && b.entityCode !== tenant.companyCode) continue;
+      if (b.docType === "HO" || b.docType === "LN") {
+        for (const item of b.items) {
+          if (item.itemKind === "asset" && !bastByAssetTag.has(item.primaryCode)) {
+            bastByAssetTag.set(item.primaryCode, b);
+          }
+        }
+      }
+    }
+
     for (const a of assets) {
       if (tenant.companyCode && a.entityCode !== tenant.companyCode) continue;
 
-      // 1. Active / historical handovers (Checked Out)
+      // 1. Checked Out Assets (Handover custody, linked BAST, or deployed fallback)
       const handovers = a.custodyHistory.filter(
         (c) => c.eventType === "Handover",
       );
-      if (handovers.length > 0) {
-        const latest = handovers[0];
-        const dateIso = normalizeDatePrefix(latest.date);
-        if (dateIso) {
-          items.push({
-            id: `co-${a.id}-${latest.id}`,
-            date: dateIso,
-            filterGroup: "checked_out",
-            categoryLabel: "Checked Out",
-            badgeText: a.status.isDeployed ? "Active Custody" : "Returned",
-            pillTitle: `Checked out: ${a.assetTag} -> ${latest.target}`,
-            subtitle: `${a.brand} ${a.productName}`,
-            variant: "blue",
-            entityCode: a.entityCode,
-            href: tenantHref(`/assets/${a.id}`),
-            checkinHref: a.status.isDeployed
-              ? tenantHref(`/assets/${a.id}/checkin`)
-              : undefined,
-            details: [
-              { label: "Asset Tag", value: a.assetTag },
-              { label: "Model", value: `${a.brand} ${a.productName}` },
-              { label: "Holder", value: latest.target },
-              { label: "Handover Note", value: latest.bastNumber ?? "-" },
-              {
-                label: "Expected Return",
-                value: a.expectedReturnDate ?? "Standard Assignment",
-              },
-              { label: "Notes", value: latest.notes || "-" },
-            ],
-          });
-        }
+      const matchedBast = bastByAssetTag.get(a.assetTag);
+      const latestHandover = handovers[0];
+      const checkoutDateIso =
+        normalizeDatePrefix(latestHandover?.date) ??
+        normalizeDatePrefix(matchedBast?.issuedAt) ??
+        (a.status.isDeployed
+          ? normalizeDatePrefix(a.lastAuditAt) ??
+            normalizeDatePrefix(a.purchaseDate)
+          : null);
+
+      if (checkoutDateIso && (latestHandover || a.status.isDeployed)) {
+        const holder =
+          latestHandover?.target ??
+          a.assignedUser ??
+          matchedBast?.receivedByName ??
+          "Assigned Staff";
+
+        items.push({
+          id: `co-${a.id}`,
+          date: checkoutDateIso,
+          filterGroup: "checked_out",
+          categoryLabel: "Checked Out",
+          badgeText: a.status.isDeployed ? "Active Custody" : "Returned",
+          pillTitle: `Out: ${a.assetTag} -> ${holder}`,
+          subtitle: `${a.brand} ${a.productName}`,
+          variant: "blue",
+          entityCode: a.entityCode,
+          href: tenantHref(`/assets/${a.id}`),
+          checkinHref: a.status.isDeployed
+            ? tenantHref(`/assets/${a.id}/checkin`)
+            : undefined,
+          details: [
+            { label: "Asset Tag", value: a.assetTag },
+            { label: "Model", value: `${a.brand} ${a.productName}` },
+            { label: "Holder", value: holder },
+            {
+              label: "Handover Note",
+              value: latestHandover?.bastNumber ?? matchedBast?.bastNumber ?? "-",
+            },
+            {
+              label: "Expected Return",
+              value: a.expectedReturnDate ?? "Standard Assignment",
+            },
+            { label: "Notes", value: latestHandover?.notes ?? a.notes ?? "-" },
+          ],
+        });
       }
 
       // 2. Expected Check-in / Loan return due dates
@@ -230,7 +286,7 @@ export function OperationsCalendarView() {
           filterGroup: "checkin_due",
           categoryLabel: "Expected Check-in",
           badgeText: overdue ? "Overdue" : "Return Due",
-          pillTitle: `Expected Check-in: ${a.assetTag} (${a.assignedUser ?? "Holder"})`,
+          pillTitle: `${overdue ? "Overdue" : "Due"}: ${a.assetTag} (${a.assignedUser ?? "Holder"})`,
           subtitle: `${a.brand} ${a.productName}`,
           variant: overdue ? "red" : "orange",
           entityCode: a.entityCode,
@@ -254,8 +310,8 @@ export function OperationsCalendarView() {
           date: mDate,
           filterGroup: "custom",
           categoryLabel: "Maintenance",
-          badgeText: a.status.isInRepair ? "In Repair" : "Logged",
-          pillTitle: `Maintenance: ${a.assetTag} - ${m.vendor}`,
+          badgeText: a.status.isInRepair ? "In Repair" : "Completed",
+          pillTitle: `Maint: ${a.assetTag} (${m.vendor})`,
           subtitle: m.summary,
           variant: "emerald",
           entityCode: a.entityCode,
@@ -305,7 +361,7 @@ export function OperationsCalendarView() {
           filterGroup: "custom",
           categoryLabel: "Asset EOL",
           badgeText: `${Math.round(lifeMonths / 12)}y Useful Life`,
-          pillTitle: `Asset EOL: ${a.assetTag} - ${a.productName}`,
+          pillTitle: `EOL: ${a.assetTag} - ${a.productName}`,
           subtitle: `Acquired ${a.purchaseDate}`,
           variant: "teal",
           entityCode: a.entityCode,
@@ -315,6 +371,41 @@ export function OperationsCalendarView() {
             { label: "Acquired Date", value: a.purchaseDate },
             { label: "Projected EOL", value: eolIso },
             { label: "Status", value: a.status.label },
+          ],
+        });
+      }
+    }
+
+    // Include BAST Handovers not already matched above
+    for (const b of basts) {
+      if (tenant.companyCode && b.entityCode !== tenant.companyCode) continue;
+      if (b.docType !== "HO" && b.docType !== "LN") continue;
+      const dateIso = normalizeDatePrefix(b.issuedAt);
+      if (!dateIso) continue;
+      const firstAssetCode = b.items[0]?.primaryCode ?? b.bastNumber;
+      const duplicate = items.some(
+        (ev) =>
+          ev.filterGroup === "checked_out" &&
+          ev.pillTitle.includes(firstAssetCode) &&
+          ev.date === dateIso,
+      );
+      if (!duplicate) {
+        items.push({
+          id: `bast-ho-${b.id}`,
+          date: dateIso,
+          filterGroup: "checked_out",
+          categoryLabel: b.docType === "LN" ? "Equipment Loan" : "Checked Out",
+          badgeText: b.status.label,
+          pillTitle: `Handover: ${firstAssetCode} -> ${b.receivedByName}`,
+          subtitle: b.bastNumber,
+          variant: "blue",
+          entityCode: b.entityCode,
+          href: tenantHref(`/bast/${b.id}`),
+          details: [
+            { label: "Handover Note", value: b.bastNumber },
+            { label: "Recipient", value: b.receivedByName },
+            { label: "Issued At", value: b.issuedAt },
+            { label: "Status", value: b.status.label },
           ],
         });
       }
@@ -358,7 +449,7 @@ export function OperationsCalendarView() {
         filterGroup: "tickets",
         categoryLabel: "Ticket",
         badgeText: t.status.label,
-        pillTitle: `Ticket #${t.ticketCode}: ${t.subject}`,
+        pillTitle: `${t.ticketCode}: ${t.subject}`,
         subtitle: `${t.requesterName} · ${t.priority.name}`,
         variant: isDone ? "emerald" : "red",
         entityCode: t.entityCode,
@@ -385,8 +476,8 @@ export function OperationsCalendarView() {
         filterGroup: "custom",
         categoryLabel: "Stock Audit",
         badgeText: sc.statusCode,
-        pillTitle: `Audit: ${sc.countNumber} - ${sc.title}`,
-        subtitle: sc.locationName,
+        pillTitle: `Audit: ${sc.countNumber} (${sc.locationName})`,
+        subtitle: sc.title,
         variant: sc.statusCode === "COMPLETED" ? "emerald" : "purple",
         entityCode: sc.entityCode,
         href: tenantHref(`/stock-counts/${sc.id}`),
@@ -440,6 +531,7 @@ export function OperationsCalendarView() {
     return items.sort((a, b) => a.date.localeCompare(b.date));
   }, [
     assets,
+    basts,
     customEvents,
     licenses,
     stockCounts,
@@ -534,32 +626,32 @@ export function OperationsCalendarView() {
   const filterChips: Array<{
     key: CalendarFilterKey;
     label: string;
-    dotClass?: string;
+    dotHex?: string;
     count: number;
   }> = [
     { key: "all", label: "All Events", count: counts.all },
     {
       key: "checked_out",
       label: "Checked Out",
-      dotClass: "bg-blue-600",
+      dotHex: PILL_HEX.blue.dot,
       count: counts.checked_out,
     },
     {
       key: "checkin_due",
       label: "Expected Check-in",
-      dotClass: "bg-amber-500",
+      dotHex: PILL_HEX.orange.dot,
       count: counts.checkin_due,
     },
     {
       key: "tickets",
       label: "Tickets",
-      dotClass: "bg-rose-600",
+      dotHex: PILL_HEX.red.dot,
       count: counts.tickets,
     },
     {
       key: "custom",
-      label: "Maintenance, Licenses & Custom",
-      dotClass: "bg-emerald-600",
+      label: "Maint & Renewals",
+      dotHex: PILL_HEX.emerald.dot,
       count: counts.custom,
     },
   ];
@@ -574,9 +666,9 @@ export function OperationsCalendarView() {
   );
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Page Title & Breadcrumb */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="flex flex-col gap-4">
+      {/* Header Row */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Asset Calendar
@@ -601,9 +693,9 @@ export function OperationsCalendarView() {
         </Breadcrumb>
       </div>
 
-      {/* Category Filter Pills + Search + Jump Date + Add Event */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3.5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Single-row Controls Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 shadow-2xs">
+        <div className="flex flex-wrap items-center gap-1.5">
           {filterChips.map((chip) => {
             const active = activeFilter === chip.key;
             return (
@@ -611,20 +703,35 @@ export function OperationsCalendarView() {
                 key={chip.key}
                 type="button"
                 onClick={() => setActiveFilter(chip.key)}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors",
+                style={
                   active
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border bg-background text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+                    ? {
+                        borderColor: "var(--primary)",
+                        backgroundColor: "var(--pastel-lavender)",
+                        color: "var(--primary)",
+                      }
+                    : undefined
+                }
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors",
+                  !active &&
+                    "border-border bg-background text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                 )}
               >
-                {chip.dotClass ? (
+                {chip.dotHex ? (
                   <span
-                    className={cn("size-2 rounded-full", chip.dotClass)}
+                    aria-hidden
+                    style={{
+                      width: "8px",
+                      height: "8px",
+                      borderRadius: "9999px",
+                      backgroundColor: chip.dotHex,
+                      flexShrink: 0,
+                    }}
                   />
                 ) : null}
                 <span>{chip.label}</span>
-                <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-foreground">
+                <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-foreground">
                   {chip.count}
                 </span>
               </button>
@@ -633,8 +740,8 @@ export function OperationsCalendarView() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative w-full sm:w-56">
-            <SearchIcon className="pointer-events-none absolute top-2.5 left-2.5 size-3.5 text-muted-foreground" />
+          <div className="relative w-52">
+            <SearchIcon className="pointer-events-none absolute top-2 left-2.5 size-3.5 text-muted-foreground" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -658,11 +765,12 @@ export function OperationsCalendarView() {
             value={jumpDate}
             onChange={(e) => handleJumpDate(e.target.value)}
             aria-label="Jump to date"
-            className="h-8 w-36 text-xs font-mono"
+            className="h-8 w-36 font-mono text-xs"
           />
 
           <Button
             size="sm"
+            className="h-8"
             onClick={() => {
               setNewDate(jumpDate || todayIso);
               setAddOpen(true);
@@ -674,9 +782,9 @@ export function OperationsCalendarView() {
         </div>
       </div>
 
-      {/* Main Interactive Calendar Card */}
-      <Card className="overflow-hidden">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-border py-3.5">
+      {/* Interactive Calendar Card */}
+      <Card className="gap-0 overflow-hidden py-0">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
           <div className="flex items-center gap-2">
             <div className="inline-flex overflow-hidden rounded-lg border border-border bg-background">
               <Button
@@ -704,6 +812,7 @@ export function OperationsCalendarView() {
               type="button"
               variant="secondary"
               size="sm"
+              className="h-8"
               onClick={() => {
                 const now = new Date();
                 setCursorDate(now);
@@ -741,75 +850,117 @@ export function OperationsCalendarView() {
         <CardContent className="p-0">
           {viewMode === "month" ? (
             <div>
-              {/* Weekday headers */}
-              <div className="grid grid-cols-7 border-b border-border bg-muted/40">
+              {/* Weekday Header Row */}
+              <div className="grid grid-cols-7 border-b border-border bg-muted/50">
                 {WEEKDAYS.map((day) => (
                   <div
                     key={day}
-                    className="border-r border-border px-3 py-2 text-center text-[11px] font-semibold tracking-wide text-muted-foreground last:border-r-0"
+                    className="border-r border-border px-3 py-2 text-center text-[11px] font-semibold tracking-wider text-muted-foreground last:border-r-0"
                   >
                     {day}
                   </div>
                 ))}
               </div>
 
-              {/* 42-day Grid */}
-              <div className="grid grid-cols-7">
-                {monthGridDays.map((dayDate) => {
+              {/* 42-Day Uniform Grid */}
+              <div
+                className="grid grid-cols-7"
+                style={{ gridAutoRows: "minmax(116px, auto)" }}
+              >
+                {monthGridDays.map((dayDate, idx) => {
                   const dateIso = toIsoDate(dayDate);
                   const isCurrentMonth =
                     dayDate.getMonth() === cursorDate.getMonth();
                   const isToday = dateIso === todayIso;
                   const dayEvents = eventsByDate.get(dateIso) ?? [];
                   const overflowCount = Math.max(0, dayEvents.length - 3);
+                  const isLastCol = idx % 7 === 6;
 
                   return (
                     <div
                       key={dateIso}
-                      className={cn(
-                        "flex min-h-28 flex-col gap-1 border-r border-b border-border p-1.5 transition-colors last:border-r-0",
-                        !isCurrentMonth && "bg-muted/20 text-muted-foreground/60",
-                        isToday && "bg-primary/5 ring-1 ring-inset ring-primary/30",
-                      )}
+                      style={{
+                        minHeight: "116px",
+                        backgroundColor: isToday
+                          ? "var(--pastel-lavender)"
+                          : !isCurrentMonth
+                            ? "var(--muted)"
+                            : "var(--card)",
+                        opacity: !isCurrentMonth && !isToday ? 0.65 : 1,
+                        borderRight: isLastCol
+                          ? "none"
+                          : "1px solid var(--border)",
+                        borderBottom: "1px solid var(--border)",
+                        boxShadow: isToday
+                          ? "inset 0 0 0 1.5px var(--primary)"
+                          : undefined,
+                      }}
+                      className="group flex flex-col gap-1 p-1.5"
                     >
-                      <div className="flex items-center justify-between px-1">
+                      <div className="flex items-center justify-between px-0.5">
                         <button
                           type="button"
                           onClick={() => {
                             setCursorDate(dayDate);
                             setViewMode("day");
                           }}
+                          style={
+                            isToday
+                              ? {
+                                  backgroundColor: "var(--primary)",
+                                  color: "var(--primary-foreground)",
+                                }
+                              : undefined
+                          }
                           className={cn(
-                            "rounded px-1 text-xs font-medium tabular-nums hover:bg-muted",
-                            isToday &&
-                              "bg-primary font-semibold text-primary-foreground hover:bg-primary/90",
+                            "inline-flex size-6 items-center justify-center rounded-full text-xs font-medium tabular-nums transition-colors hover:bg-muted",
+                            isToday && "font-semibold",
                           )}
                         >
                           {dayDate.getDate()}
                         </button>
+
+                        <button
+                          type="button"
+                          title={`Schedule event on ${dateIso}`}
+                          aria-label={`Add event on ${dateIso}`}
+                          onClick={() => {
+                            setNewDate(dateIso);
+                            setAddOpen(true);
+                          }}
+                          className="inline-flex size-5 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100"
+                        >
+                          <PlusIcon className="size-3" />
+                        </button>
                       </div>
 
                       <div className="flex flex-col gap-1">
-                        {dayEvents.slice(0, 3).map((ev) => (
-                          <button
-                            key={ev.id}
-                            type="button"
-                            onClick={() => setSelectedEvent(ev)}
-                            className={cn(
-                              "w-full truncate rounded border px-1.5 py-0.5 text-left text-[11px] font-medium transition-colors",
-                              PILL_STYLES[ev.variant],
-                            )}
-                            title={ev.pillTitle}
-                          >
-                            {ev.pillTitle}
-                          </button>
-                        ))}
+                        {dayEvents.slice(0, 3).map((ev) => {
+                          const colors = PILL_HEX[ev.variant];
+                          return (
+                            <button
+                              key={ev.id}
+                              type="button"
+                              onClick={() => setSelectedEvent(ev)}
+                              style={{
+                                backgroundColor: colors.bg,
+                                color: colors.fg,
+                                borderColor: colors.border,
+                              }}
+                              className="w-full truncate rounded-md border px-2 py-0.5 text-left text-[11px] font-medium shadow-2xs transition-opacity hover:opacity-90"
+                              title={ev.pillTitle}
+                            >
+                              {ev.pillTitle}
+                            </button>
+                          );
+                        })}
 
                         {overflowCount > 0 ? (
                           <button
                             type="button"
                             onClick={() => setDayOverflowIso(dateIso)}
-                            className="px-1 text-left text-[11px] font-semibold text-primary hover:underline"
+                            style={{ color: "var(--primary)" }}
+                            className="px-1 text-left text-[11px] font-semibold hover:underline"
                           >
                             +{overflowCount} more
                           </button>
@@ -831,48 +982,61 @@ export function OperationsCalendarView() {
                 return (
                   <div
                     key={dateIso}
-                    className={cn(
-                      "flex min-h-80 flex-col gap-2 p-2.5",
-                      isToday && "bg-primary/5",
-                    )}
+                    style={{
+                      minHeight: "340px",
+                      backgroundColor: isToday
+                        ? "var(--pastel-lavender)"
+                        : undefined,
+                    }}
+                    className="flex flex-col gap-2 p-2.5"
                   >
                     <div className="flex items-center justify-between border-b border-border pb-1.5">
                       <span className="text-xs font-semibold text-muted-foreground">
                         {WEEKDAYS[dayDate.getDay()]}
                       </span>
                       <span
-                        className={cn(
-                          "rounded px-1.5 py-0.5 font-mono text-xs font-semibold",
-                          isToday && "bg-primary text-primary-foreground",
-                        )}
+                        style={
+                          isToday
+                            ? {
+                                backgroundColor: "var(--primary)",
+                                color: "var(--primary-foreground)",
+                              }
+                            : undefined
+                        }
+                        className="inline-flex size-6 items-center justify-center rounded-full font-mono text-xs font-semibold"
                       >
                         {dayDate.getDate()}
                       </span>
                     </div>
                     <div className="flex flex-col gap-1.5">
                       {dayEvents.length === 0 ? (
-                        <span className="py-4 text-center text-xs text-muted-foreground">
+                        <span className="py-6 text-center text-xs text-muted-foreground">
                           No events
                         </span>
                       ) : (
-                        dayEvents.map((ev) => (
-                          <button
-                            key={ev.id}
-                            type="button"
-                            onClick={() => setSelectedEvent(ev)}
-                            className={cn(
-                              "flex flex-col gap-0.5 rounded border p-1.5 text-left text-xs transition-colors",
-                              PILL_STYLES[ev.variant],
-                            )}
-                          >
-                            <span className="line-clamp-2 font-medium">
-                              {ev.pillTitle}
-                            </span>
-                            <span className="truncate text-[10px] opacity-85">
-                              {ev.categoryLabel}
-                            </span>
-                          </button>
-                        ))
+                        dayEvents.map((ev) => {
+                          const colors = PILL_HEX[ev.variant];
+                          return (
+                            <button
+                              key={ev.id}
+                              type="button"
+                              onClick={() => setSelectedEvent(ev)}
+                              style={{
+                                backgroundColor: colors.bg,
+                                color: colors.fg,
+                                borderColor: colors.border,
+                              }}
+                              className="flex flex-col gap-0.5 rounded-md border p-2 text-left text-xs transition-opacity hover:opacity-90"
+                            >
+                              <span className="line-clamp-2 font-medium">
+                                {ev.pillTitle}
+                              </span>
+                              <span className="truncate text-[10px] opacity-85">
+                                {ev.categoryLabel}
+                              </span>
+                            </button>
+                          );
+                        })
                       )}
                     </div>
                   </div>
@@ -882,39 +1046,49 @@ export function OperationsCalendarView() {
           ) : null}
 
           {viewMode === "day" ? (
-            <div className="flex flex-col gap-2 p-5">
+            <div className="flex flex-col gap-2.5 p-5">
               {(eventsByDate.get(toIsoDate(cursorDate)) ?? []).length === 0 ? (
-                <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-sm text-muted-foreground">
+                <div className="flex flex-col items-center justify-center gap-2 py-14 text-center text-sm text-muted-foreground">
                   <CalendarIcon className="size-8 opacity-40" />
-                  <p>No scheduled asset, ticket, or renewal events on {toIsoDate(cursorDate)}.</p>
+                  <p>
+                    No scheduled asset, ticket, or renewal events on{" "}
+                    {toIsoDate(cursorDate)}.
+                  </p>
                 </div>
               ) : (
-                (eventsByDate.get(toIsoDate(cursorDate)) ?? []).map((ev) => (
-                  <button
-                    key={ev.id}
-                    type="button"
-                    onClick={() => setSelectedEvent(ev)}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 p-3.5 text-left transition-colors hover:bg-muted/40"
-                  >
-                    <div className="flex min-w-0 flex-col gap-1">
-                      <div className="flex items-center gap-2">
-                        <Badge
-                          className={cn("border", PILL_STYLES[ev.variant])}
-                        >
-                          {ev.categoryLabel}
-                        </Badge>
-                        <Badge variant="outline">{ev.entityCode}</Badge>
+                (eventsByDate.get(toIsoDate(cursorDate)) ?? []).map((ev) => {
+                  const colors = PILL_HEX[ev.variant];
+                  return (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      onClick={() => setSelectedEvent(ev)}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 p-3.5 text-left transition-colors hover:bg-muted/40"
+                    >
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <div className="flex items-center gap-2">
+                          <span
+                            style={{
+                              backgroundColor: colors.bg,
+                              color: colors.fg,
+                            }}
+                            className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
+                          >
+                            {ev.categoryLabel}
+                          </span>
+                          <Badge variant="outline">{ev.entityCode}</Badge>
+                        </div>
+                        <span className="font-medium text-foreground">
+                          {ev.pillTitle}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {ev.subtitle}
+                        </span>
                       </div>
-                      <span className="font-medium text-foreground">
-                        {ev.pillTitle}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {ev.subtitle}
-                      </span>
-                    </div>
-                    <Badge variant="secondary">{ev.badgeText}</Badge>
-                  </button>
-                ))
+                      <Badge variant="secondary">{ev.badgeText}</Badge>
+                    </button>
+                  );
+                })
               )}
             </div>
           ) : null}
@@ -926,29 +1100,38 @@ export function OperationsCalendarView() {
                   No events scheduled in {formatMonthTitle(cursorDate)}.
                 </div>
               ) : (
-                listEvents.map((ev) => (
-                  <button
-                    key={ev.id}
-                    type="button"
-                    onClick={() => setSelectedEvent(ev)}
-                    className="flex w-full flex-wrap items-center justify-between gap-3 px-5 py-3 text-left transition-colors hover:bg-muted/30"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="w-24 shrink-0 font-mono text-xs font-semibold tabular-nums text-foreground">
-                        {ev.date}
+                listEvents.map((ev) => {
+                  const colors = PILL_HEX[ev.variant];
+                  return (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      onClick={() => setSelectedEvent(ev)}
+                      className="flex w-full flex-wrap items-center justify-between gap-3 px-5 py-3 text-left transition-colors hover:bg-muted/30"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="w-24 shrink-0 font-mono text-xs font-semibold tabular-nums text-foreground">
+                          {ev.date}
+                        </span>
+                        <span
+                          style={{
+                            backgroundColor: colors.bg,
+                            color: colors.fg,
+                          }}
+                          className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
+                        >
+                          {ev.categoryLabel}
+                        </span>
+                        <span className="text-sm font-medium text-foreground">
+                          {ev.pillTitle}
+                        </span>
+                      </div>
+                      <span className="text-xs text-muted-foreground">
+                        {ev.entityCode} · {ev.badgeText}
                       </span>
-                      <Badge className={cn("border", PILL_STYLES[ev.variant])}>
-                        {ev.categoryLabel}
-                      </Badge>
-                      <span className="text-sm font-medium text-foreground">
-                        {ev.pillTitle}
-                      </span>
-                    </div>
-                    <span className="text-xs text-muted-foreground">
-                      {ev.entityCode} · {ev.badgeText}
-                    </span>
-                  </button>
-                ))
+                    </button>
+                  );
+                })
               )}
             </div>
           ) : null}
@@ -969,23 +1152,28 @@ export function OperationsCalendarView() {
           </DialogHeader>
           <div className="flex max-h-80 flex-col gap-2 overflow-y-auto pr-1">
             {(dayOverflowIso ? eventsByDate.get(dayOverflowIso) ?? [] : []).map(
-              (ev) => (
-                <button
-                  key={ev.id}
-                  type="button"
-                  onClick={() => {
-                    setDayOverflowIso(null);
-                    setSelectedEvent(ev);
-                  }}
-                  className={cn(
-                    "w-full rounded-lg border px-3 py-2 text-left text-xs font-medium",
-                    PILL_STYLES[ev.variant],
-                  )}
-                >
-                  <div>{ev.pillTitle}</div>
-                  <div className="text-[11px] opacity-85">{ev.subtitle}</div>
-                </button>
-              ),
+              (ev) => {
+                const colors = PILL_HEX[ev.variant];
+                return (
+                  <button
+                    key={ev.id}
+                    type="button"
+                    onClick={() => {
+                      setDayOverflowIso(null);
+                      setSelectedEvent(ev);
+                    }}
+                    style={{
+                      backgroundColor: colors.bg,
+                      color: colors.fg,
+                      borderColor: colors.border,
+                    }}
+                    className="w-full rounded-lg border px-3 py-2 text-left text-xs font-medium transition-opacity hover:opacity-90"
+                  >
+                    <div>{ev.pillTitle}</div>
+                    <div className="text-[11px] opacity-85">{ev.subtitle}</div>
+                  </button>
+                );
+              },
             )}
           </div>
         </DialogContent>
@@ -1001,11 +1189,15 @@ export function OperationsCalendarView() {
             <>
               <DialogHeader>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge
-                    className={cn("border", PILL_STYLES[selectedEvent.variant])}
+                  <span
+                    style={{
+                      backgroundColor: PILL_HEX[selectedEvent.variant].bg,
+                      color: PILL_HEX[selectedEvent.variant].fg,
+                    }}
+                    className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
                   >
                     {selectedEvent.categoryLabel}
-                  </Badge>
+                  </span>
                   <Badge variant="outline">{selectedEvent.entityCode}</Badge>
                   <Badge variant="secondary">{selectedEvent.badgeText}</Badge>
                 </div>
@@ -1110,11 +1302,19 @@ export function OperationsCalendarView() {
                     <SelectContent>
                       <SelectGroup>
                         <SelectItem value="teal">Teal (Renewal / EOL)</SelectItem>
-                        <SelectItem value="emerald">Emerald (Maintenance)</SelectItem>
-                        <SelectItem value="blue">Blue (Rollout / Handover)</SelectItem>
+                        <SelectItem value="emerald">
+                          Emerald (Maintenance)
+                        </SelectItem>
+                        <SelectItem value="blue">
+                          Blue (Rollout / Handover)
+                        </SelectItem>
                         <SelectItem value="amber">Orange (Deadline)</SelectItem>
-                        <SelectItem value="rose">Red (Critical Window)</SelectItem>
-                        <SelectItem value="purple">Purple (Audit / Review)</SelectItem>
+                        <SelectItem value="rose">
+                          Red (Critical Window)
+                        </SelectItem>
+                        <SelectItem value="purple">
+                          Purple (Audit / Review)
+                        </SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>

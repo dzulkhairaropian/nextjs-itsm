@@ -315,6 +315,7 @@ export const MOCK_ASSETS: AssetRecord[] = [
     locationName: "Jakarta HQ - Floor 2",
     assignedUser: "Bramasta",
     assignedEmail: "bramasta@pt-db.local",
+    expectedReturnDate: "2026-12-18",
     notes: "Field diagnostic workstation",
     status: ASSET_STATUS_MAP.DEPLOYED,
     purchaseDate: "2024-02-09",
