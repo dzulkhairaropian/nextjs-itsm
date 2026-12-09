@@ -48,7 +48,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { TENANT_ENTITIES } from "@/lib/design-system";
 import { OperationsSectionHeader } from "@/modules/operations/components/operations-section-header";
 import {
   REQUEST_STATUS_META,
@@ -143,7 +142,7 @@ export function RequestsQueueView() {
       return;
     }
     const entityName =
-      TENANT_ENTITIES.find((e) => e.code === entityCode)?.name ?? "PT Daya Buana";
+      tenant.scopeOptions.find((e) => e.code === entityCode)?.name ?? entityCode;
     const qtyNum = Math.max(1, Number(quantity) || 1);
 
     const dbRes = await submitRequestFromUiAction({

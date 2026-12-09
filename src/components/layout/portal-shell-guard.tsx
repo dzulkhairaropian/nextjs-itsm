@@ -10,6 +10,7 @@ import { BastDbHydrator } from "@/modules/bast/components/bast-db-hydrator";
 import { loadWorkspaceBastsForCurrentActor } from "@/modules/bast/queries";
 import { ItamDbHydrator } from "@/modules/itam/components/itam-db-hydrator";
 import { loadWorkspaceAssetsForCurrentActor } from "@/modules/itam/queries";
+import { loadTenantScopeDataForCurrentActor } from "@/modules/org/queries";
 
 function PortalShellSkeleton() {
   return (
@@ -51,8 +52,17 @@ async function AuthenticatedPortalInner({
         ])
       : [null, null];
 
+  const tenantScope =
+    actor.authSource === "better-auth"
+      ? await loadTenantScopeDataForCurrentActor(scopeCode)
+      : null;
+
   return (
-    <TenantProvider scopeCode={scopeCode}>
+    <TenantProvider
+      scopeCode={scopeCode}
+      scopeOptions={tenantScope?.companies}
+      groupOption={tenantScope?.group}
+    >
       <AbilityProvider
         sessionRole={session.role}
         sessionEmail={session.email}

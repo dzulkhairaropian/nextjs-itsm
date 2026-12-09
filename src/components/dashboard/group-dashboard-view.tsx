@@ -30,7 +30,7 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { Separator } from "@/components/ui/separator";
-import { TENANT_ENTITIES } from "@/lib/design-system";
+import { useTenantScope } from "@/components/tenant-context";
 import { formatIdr } from "@/modules/itam/mock-assets";
 import { WorkspaceOperationsQueueCard } from "./fleet-tables";
 import { DashboardModuleHeader } from "./module-dashboards";
@@ -52,13 +52,14 @@ const SUBSIDIARY_CHART_CONFIG = {
 } satisfies ChartConfig;
 
 export function GroupDashboardView({ userEmail }: { userEmail: string }) {
+  const tenant = useTenantScope();
   const metrics = useLiveDashboardMetrics("GRPA");
 
   return (
     <div className="flex flex-col gap-5">
       <DashboardModuleHeader
         title="Group Executive Consolidated Dashboard"
-        description={`Live holding rollup across ${TENANT_ENTITIES.length} subsidiaries for ${userEmail}`}
+        description={`Live holding rollup across ${tenant.scopeOptions.length} subsidiaries for ${userEmail}`}
         activeModule="overview"
         primaryAction={
           <>
@@ -83,7 +84,7 @@ export function GroupDashboardView({ userEmail }: { userEmail: string }) {
           tone="lavender"
           label="Total Holding Assets"
           value={metrics.assets.length}
-          hint={`Across ${TENANT_ENTITIES.length} active subsidiaries`}
+          hint={`Across ${tenant.scopeOptions.length} active subsidiaries`}
           icon={<LaptopIcon className="size-4 text-primary" />}
         />
         <KpiMetricCard

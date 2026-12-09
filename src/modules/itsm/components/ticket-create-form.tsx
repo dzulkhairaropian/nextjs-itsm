@@ -29,7 +29,6 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { TENANT_ENTITIES } from "@/lib/design-system";
 import { useIamDataset } from "@/modules/iam/iam-store";
 import { useAssets } from "@/modules/itam/asset-store";
 import {
@@ -108,7 +107,7 @@ export function TicketCreateForm() {
   );
   const priorityDef = TICKET_PRIORITY_MAP[priorityCode];
   const entityName =
-    TENANT_ENTITIES.find((e) => e.code === entityCode)?.name ?? "PT Daya Buana";
+    tenant.scopeOptions.find((e) => e.code === entityCode)?.name ?? entityCode;
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -217,7 +216,7 @@ export function TicketCreateForm() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      {TENANT_ENTITIES.map((ent) => (
+                      {tenant.scopeOptions.map((ent) => (
                         <SelectItem key={ent.code} value={ent.code}>
                           {ent.name} ({ent.code})
                         </SelectItem>

@@ -178,6 +178,38 @@ export const TENANT_ENTITIES: TenantEntityOption[] = [
 
 export const DEFAULT_COMPANY_CODE: TenantEntityCode = "DB";
 
+/**
+ * Runtime tenant scope option (code is free-form string so DB-backed entities
+ * are not constrained to the build-time TENANT_ENTITIES list).
+ */
+export interface TenantScopeOption {
+  code: string;
+  name: string;
+  shortName: string;
+  icon: string;
+  tone: StatusTone;
+  city: string;
+}
+
+export const STATIC_TENANT_SCOPE_OPTIONS: TenantScopeOption[] =
+  TENANT_ENTITIES.map((entity) => ({
+    code: entity.code,
+    name: entity.name,
+    shortName: entity.shortName,
+    icon: entity.icon,
+    tone: entity.tone,
+    city: entity.city,
+  }));
+
+export const STATIC_GROUP_SCOPE_OPTION: TenantScopeOption = {
+  code: GROUP_ENTITY.code,
+  name: GROUP_ENTITY.name,
+  shortName: GROUP_ENTITY.shortName,
+  icon: GROUP_ENTITY.icon,
+  tone: GROUP_ENTITY.tone,
+  city: "",
+};
+
 export function isGroupScopeCode(code?: string | null): boolean {
   const normalized = code?.trim().toUpperCase();
   return normalized === "GRPA" || normalized === "ALL" || normalized === "GROUP";

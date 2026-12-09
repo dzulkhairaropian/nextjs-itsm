@@ -43,7 +43,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { TENANT_ENTITIES } from "@/lib/design-system";
 import { downloadFormulaSafeCsv } from "@/lib/export-tabular";
 import {
   createConsumableInStore,
@@ -264,7 +263,7 @@ export function BulkImportView() {
             : `${p.entityCode}/${p.productCode}/${stamp}/${String(seqTag).padStart(3, "0")}`;
           const devName = `${p.entityCode}${p.productCode}${p.departmentCode}-${String(seqDev).padStart(3, "0")}`;
           const entityName =
-            TENANT_ENTITIES.find((e) => e.code === p.entityCode)?.name ??
+            tenant.scopeOptions.find((e) => e.code === p.entityCode)?.name ??
             p.entityCode;
 
           createdAssets.push({
@@ -328,7 +327,7 @@ export function BulkImportView() {
           }
           if (dbRes.persisted) persistedCount++;
           const entityName =
-            TENANT_ENTITIES.find((e) => e.code === p.entityCode)?.name ??
+            tenant.scopeOptions.find((e) => e.code === p.entityCode)?.name ??
             p.entityCode;
 
           createConsumableInStore({

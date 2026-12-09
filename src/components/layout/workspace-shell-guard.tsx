@@ -7,6 +7,7 @@ import { TenantProvider } from "@/components/tenant-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { actorToSessionProfile, getCurrentActor } from "@/core/auth/session";
 import { isGroupScopeCode } from "@/lib/design-system";
+import { loadTenantScopeDataForCurrentActor } from "@/modules/org/queries";
 
 function WorkspaceShellSkeleton() {
   return (
@@ -51,8 +52,17 @@ async function AuthenticatedWorkspaceInner({
 
   const session = actorToSessionProfile(actor);
 
+  const tenantScope =
+    actor.authSource === "better-auth"
+      ? await loadTenantScopeDataForCurrentActor(scopeCode)
+      : null;
+
   return (
-    <TenantProvider scopeCode={scopeCode}>
+    <TenantProvider
+      scopeCode={scopeCode}
+      scopeOptions={tenantScope?.companies}
+      groupOption={tenantScope?.group}
+    >
       <AbilityProvider
         sessionRole={session.role}
         sessionEmail={session.email}
@@ -61,7 +71,9 @@ async function AuthenticatedWorkspaceInner({
         actorRoleName={actor.roleLabel}
         authSource={actor.authSource}
       >
-        <DashboardShell session={session}>{children}</DashboardShell>
+        <DashboardShell session={session} authSource={actor.authSource}>
+          {children}
+        </DashboardShell>
       </AbilityProvider>
     </TenantProvider>
   );

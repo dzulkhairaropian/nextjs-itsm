@@ -67,7 +67,6 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { GROUP_ENTITY, TENANT_ENTITIES } from "@/lib/design-system";
 import { buildSwitchScopeHref, stripTenantPrefix } from "@/lib/tenant-routes";
 import type { DemoAccountProfile } from "@/modules/iam/demo-session";
 
@@ -262,9 +261,11 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
 export function DashboardShell({
   session,
   children,
+  authSource,
 }: {
   session: DemoAccountProfile;
   children: React.ReactNode;
+  authSource?: string;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -508,11 +509,11 @@ export function DashboardShell({
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                  <DropdownMenuItem onSelect={() => switchScope(GROUP_ENTITY.code)}>
+                  <DropdownMenuItem onSelect={() => switchScope(tenant.groupOption.code)}>
                     <GlobeIcon />
                     <div className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate text-xs font-medium">
-                        {GROUP_ENTITY.name}
+                        {tenant.groupOption.name}
                       </span>
                       <span className="font-mono text-[11px] text-muted-foreground">
                         /g/dashboard
@@ -523,8 +524,9 @@ export function DashboardShell({
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                  {TENANT_ENTITIES.map((entity) => {
-                    const isSelected = tenant.companyCode === entity.code;
+                  {tenant.scopeOptions.map((entity) => {
+                    const isSelected =
+                      tenant.scopeCode.toUpperCase() === entity.code.toUpperCase();
                     return (
                       <DropdownMenuItem
                         key={entity.code}
@@ -536,7 +538,8 @@ export function DashboardShell({
                             {entity.name}
                           </span>
                           <span className="font-mono text-[11px] text-muted-foreground">
-                            /c/{entity.code}/... · {entity.city}
+                            /c/{entity.code}/...
+                            {entity.city ? ` · ${entity.city}` : null}
                           </span>
                         </div>
                         {isSelected ? <CheckIcon /> : null}
@@ -547,13 +550,15 @@ export function DashboardShell({
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Badge
-              variant="secondary"
-              className="hidden bg-(--pastel-mint) text-(--status-emerald-fg) sm:inline-flex"
-            >
-              <ShieldCheckIcon data-icon="inline-start" />
-              Demo Mode
-            </Badge>
+            {authSource !== "better-auth" ? (
+              <Badge
+                variant="secondary"
+                className="hidden bg-(--pastel-mint) text-(--status-emerald-fg) sm:inline-flex"
+              >
+                <ShieldCheckIcon data-icon="inline-start" />
+                Demo Mode
+              </Badge>
+            ) : null}
             {previewRoleSlug ? (
               <Button
                 type="button"

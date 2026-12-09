@@ -16,7 +16,6 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
-import { GROUP_ENTITY, TENANT_ENTITIES } from "@/lib/design-system";
 import { useBastDocuments } from "@/modules/bast/bast-store";
 import { useComponents } from "@/modules/components/component-store";
 import { useConsumables } from "@/modules/consumables/consumable-store";
@@ -322,13 +321,13 @@ export function CommandSearch() {
 
           <CommandGroup heading="Switch Workspace Scope">
             <CommandItem onSelect={() => navigate("/g/dashboard")}>
-              <DynamicIcon name={GROUP_ENTITY.icon} className="size-4 text-muted-foreground" />
-              <span>{GROUP_ENTITY.name}</span>
+              <DynamicIcon name={tenant.groupOption.icon} className="size-4 text-muted-foreground" />
+              <span>{tenant.groupOption.name}</span>
               <span className="ml-auto font-mono text-xs text-muted-foreground">
                 /g/dashboard
               </span>
             </CommandItem>
-            {TENANT_ENTITIES.map((entity) => (
+            {tenant.scopeOptions.map((entity) => (
               <CommandItem
                 key={entity.code}
                 onSelect={() => navigate(`/c/${entity.code}/dashboard`)}

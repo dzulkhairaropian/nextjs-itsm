@@ -42,7 +42,6 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { TENANT_ENTITIES } from "@/lib/design-system";
 import {
   getNextBastDocNumber,
   issueUnifiedBastInStore,
@@ -169,7 +168,7 @@ export function BastNewWizard() {
   }>({ strokes: [], pngDataUrl: null });
 
   const entityName =
-    TENANT_ENTITIES.find((e) => e.code === entityCode)?.name ?? "PT Daya Buana";
+    tenant.scopeOptions.find((e) => e.code === entityCode)?.name ?? entityCode;
 
   const eligibleAssets = useMemo(() => {
     return assets.filter((a) => {
@@ -384,7 +383,7 @@ export function BastNewWizard() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
-                        {TENANT_ENTITIES.map((ent) => (
+                        {tenant.scopeOptions.map((ent) => (
                           <SelectItem key={ent.code} value={ent.code}>
                             {ent.name} ({ent.code})
                           </SelectItem>

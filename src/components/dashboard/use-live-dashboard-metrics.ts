@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-import { TENANT_ENTITIES } from "@/lib/design-system";
+import { useTenantScope } from "@/components/tenant-context";
 import { useBastDocuments } from "@/modules/bast/bast-store";
 import { getComponentRemainingQty } from "@/modules/components/mock-components";
 import { useComponents } from "@/modules/components/component-store";
@@ -48,6 +48,7 @@ export function useLiveDashboardMetrics(scopeCode: DashboardScopeCode) {
   const allStockCounts = useStockCounts();
   const allKbArticles = useKbArticles();
   const [referenceNowMs] = useState(() => Date.now());
+  const tenant = useTenantScope();
 
   return useMemo(() => {
     const assets = inScope(allAssets, scopeCode);
@@ -184,7 +185,7 @@ export function useLiveDashboardMetrics(scopeCode: DashboardScopeCode) {
         prevHolder: getPreviousAssetHolder(asset),
       }));
 
-    const companyRollups = TENANT_ENTITIES.map((entity) => {
+    const companyRollups = tenant.scopeOptions.map((entity) => {
       const eAssets = allAssets.filter((a) => a.entityCode === entity.code);
       const eDeployed = eAssets.filter((a) => a.status.isDeployed).length;
       const eReady = eAssets.filter((a) => a.status.isDeployable).length;
@@ -293,6 +294,7 @@ export function useLiveDashboardMetrics(scopeCode: DashboardScopeCode) {
     allTickets,
     referenceNowMs,
     scopeCode,
+    tenant.scopeOptions,
   ]);
 }
 

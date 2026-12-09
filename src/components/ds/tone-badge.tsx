@@ -1,7 +1,9 @@
+"use client";
+
+import { useTenantScope } from "@/components/tenant-context";
 import { Badge } from "@/components/ui/badge";
 import {
   getTenantEntity,
-  GROUP_ENTITY,
   isGroupScopeCode,
   type StatusTone,
   TONE_CLASS_MAP,
@@ -40,18 +42,24 @@ export function EntityBadge({
   showName?: boolean;
   className?: string;
 }) {
+  const tenant = useTenantScope();
+
   if (isGroupScopeCode(companyCode)) {
+    const group = tenant.groupOption;
     return (
       <ToneBadge
-        label={showName ? GROUP_ENTITY.name : GROUP_ENTITY.code}
-        tone={GROUP_ENTITY.tone}
-        icon={GROUP_ENTITY.icon}
+        label={showName ? group.name : group.code}
+        tone={group.tone}
+        icon={group.icon}
         className={className}
       />
     );
   }
 
-  const entity = getTenantEntity(companyCode);
+  const dynamicOption = tenant.scopeOptions.find(
+    (option) => option.code.toUpperCase() === companyCode.toUpperCase(),
+  );
+  const entity = dynamicOption ?? getTenantEntity(companyCode);
   return (
     <ToneBadge
       label={showName ? `${entity.name} (${entity.code})` : entity.code}
