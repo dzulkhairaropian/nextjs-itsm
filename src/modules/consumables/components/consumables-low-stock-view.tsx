@@ -176,7 +176,7 @@ export function ConsumablesLowStockView() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <ConsumableSectionHeader
         activeSection="low-stock"
         title="Low-Stock & Reorder Queue"
@@ -190,7 +190,7 @@ export function ConsumablesLowStockView() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="blush"
           label="Out of Stock (Critical)"

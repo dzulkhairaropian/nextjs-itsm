@@ -39,7 +39,7 @@ Seluruh halaman modul dan sub-halaman operasional **wajib** memakai `ModuleSecti
 1. **Breadcrumb**: `Dashboard / <Module> / <Active Tab>` menggunakan teks ringkas dan separator konsisten.
 2. **Judul Halaman (`<h1>`)**: `text-2xl font-semibold tracking-tight text-foreground` (`24px`).
 3. **Deskripsi Singkat**: `text-sm text-muted-foreground` (`14px`), maksimal 1-2 baris penjelas konteks.
-4. **Action Group (Kanan Header)**: Jarak antar tombol `gap-2`. Gunakan tombol primary/secondary berukuran `size="sm"` (`h-8`) untuk aksi di header agar tetap proporsional dan tidak mendominasi judul.
+4. **Action Group (Kanan Header)**: Jarak antar tombol `gap-2`. Gunakan tombol primary/secondary berukuran `size="sm"` (`h-7`, ringkas) secara seragam di seluruh aksi header (termasuk `ExportMenuButton`) agar sejajar dan tidak mendominasi judul.
 5. **Horizontal Tab Strip** (jika modul memiliki sub-halaman):
    - Wadah strip: `flex items-center gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1`
    - Item tab: `px-3 py-1.5 text-sm font-medium rounded-lg`

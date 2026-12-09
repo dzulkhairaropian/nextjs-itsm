@@ -165,7 +165,7 @@ export function KbArticleForm({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <KbSectionHeader
         activeSection="new"
         title={

@@ -123,7 +123,7 @@ export function AppearanceSettingsView() {
     "JetBrains Mono";
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
         <Breadcrumb>
           <BreadcrumbList>
@@ -162,8 +162,8 @@ export function AppearanceSettingsView() {
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex min-w-0 flex-col gap-5">
           <Card>
             <CardHeader className="border-b border-border pb-4">
               <div className="flex items-center gap-2">
@@ -636,7 +636,7 @@ export function AppearanceSettingsView() {
           </Card>
         </div>
 
-        <aside className="flex flex-col gap-6 xl:sticky xl:top-20 xl:self-start">
+        <aside className="flex flex-col gap-5 xl:sticky xl:top-20 xl:self-start">
           <Card className="overflow-hidden pt-0">
             <CardHeader className="border-b border-border bg-(--pastel-lavender) pt-4 pb-4">
               <div className="flex items-center justify-between gap-2">

@@ -493,7 +493,7 @@ export function MasterCatalogView() {
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <MasterSectionHeader
         title="Master Data — Item Catalog"
         description="Manage product models, extensible CI definitions, EULA categories, manufacturers, and approved vendors."
@@ -509,7 +509,7 @@ export function MasterCatalogView() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <ItamKpiCard
           label="Products & Models"
           value={data.productModels.length}
@@ -549,7 +549,7 @@ export function MasterCatalogView() {
             </CardDescription>
           </div>
           <div className="relative w-full sm:w-64">
-            <SearchIcon className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
+            <SearchIcon className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}

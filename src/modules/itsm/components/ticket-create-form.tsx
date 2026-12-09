@@ -176,7 +176,7 @@ export function TicketCreateForm() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <TicketSectionHeader
         activeSection="new"
         title="Log New Service Ticket"
@@ -185,7 +185,7 @@ export function TicketCreateForm() {
 
       <form
         onSubmit={handleSubmit}
-        className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]"
+        className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]"
       >
         <Card>
           <CardHeader>

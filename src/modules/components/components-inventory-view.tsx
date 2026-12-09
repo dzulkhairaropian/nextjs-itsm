@@ -440,7 +440,7 @@ export function ComponentsInventoryView() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <ComponentSectionHeader
         activeSection="inventory"
         title="Hardware Components Inventory"
@@ -472,7 +472,7 @@ export function ComponentsInventoryView() {
               }}
             />
             {canWriteComponents ? (
-              <Button asChild>
+              <Button size="sm" asChild>
                 <Link href={tenantHref("/components/new")}>
                   <PlusIcon data-icon="inline-start" />
                   Add Component
@@ -483,12 +483,12 @@ export function ComponentsInventoryView() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
           label="Component Pools"
           value={summary.totalTypes}
-          hint={`${summary.available} in stock Â· ${summary.low + summary.depleted} low/empty`}
+          hint={`${summary.available} in stock · ${summary.low + summary.depleted} low/empty`}
           icon={<CpuIcon className="size-4 text-primary" />}
         />
         <KpiMetricCard

@@ -300,7 +300,7 @@ export function LicenseForm({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Breadcrumb>
           <BreadcrumbList>
@@ -343,7 +343,7 @@ export function LicenseForm({
           <KeyRoundIcon className="size-5" />
         </span>
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             {mode === "edit" && editItem
               ? `Edit License ${editItem.licenseCode}`
               : "Register Software License Pool"}
@@ -355,8 +355,8 @@ export function LicenseForm({
         </div>
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex min-w-0 flex-col gap-5">
           <Card>
             <CardHeader>
               <CardTitle>License Pool Details</CardTitle>

@@ -438,7 +438,7 @@ export function BastLedgerView() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <BastSectionHeader
         activeSection="ledger"
         title="Handover Notes"
@@ -470,7 +470,7 @@ export function BastLedgerView() {
               }}
             />
             {canIssueBast ? (
-              <Button asChild>
+              <Button size="sm" asChild>
                 <Link href={tenantHref("/bast/new")}>
                   <PlusIcon data-icon="inline-start" />
                   New Handover Note
@@ -481,7 +481,7 @@ export function BastLedgerView() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
           label="Total Handover Notes"
@@ -537,7 +537,7 @@ export function BastLedgerView() {
                 value={typeFilter}
                 onValueChange={(v) => void setTypeFilter(v)}
               >
-                <SelectTrigger className="h-9 w-40">
+                <SelectTrigger className="w-40">
                   <SelectValue placeholder="All Types" />
                 </SelectTrigger>
                 <SelectContent>

@@ -222,10 +222,10 @@ export function RequestsQueueView() {
       </div>
 
       <Card>
-        <CardContent className="flex flex-col gap-4 pt-6">
+        <CardContent className="flex flex-col gap-4 pt-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="relative w-full sm:w-80">
-              <SearchIcon className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
+              <SearchIcon className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -287,7 +287,7 @@ export function RequestsQueueView() {
                           {req.itemName}
                         </div>
                         <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <Badge variant="outline" className="uppercase">
+                          <Badge variant="outline" className="font-mono text-[11px]">
                             {req.requestType}
                           </Badge>
                           <span className="font-mono">Qty {req.quantity}</span>

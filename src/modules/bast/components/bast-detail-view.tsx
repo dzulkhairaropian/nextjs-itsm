@@ -212,7 +212,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Breadcrumb>
           <BreadcrumbList>
@@ -252,7 +252,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
             </span>
             <div className="flex min-w-0 flex-col gap-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-mono text-xl font-semibold tracking-tight text-foreground sm:text-2xl tabular-nums">
+                <h1 className="font-mono text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                   {doc.bastNumber}
                 </h1>
                 <BastStatusBadge status={doc.status} />
@@ -266,20 +266,20 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" onClick={handleDownloadA4}>
+            <Button variant="outline" size="sm" onClick={handleDownloadA4}>
               <DownloadIcon data-icon="inline-start" />
               Download A4 Handover PDF
             </Button>
             {doc.status.isPendingSignature ? (
               <>
-                <Button variant="outline" asChild>
+                <Button variant="outline" size="sm" asChild>
                   <Link href={`/portal/bast/${doc.id}`}>
                     <PenToolIcon data-icon="inline-start" />
                     Employee Sign Portal
                   </Link>
                 </Button>
                 {canManageBast ? (
-                  <Button onClick={() => setWitnessSignOpen(true)}>
+                  <Button size="sm" onClick={() => setWitnessSignOpen(true)}>
                     <CheckCircle2Icon data-icon="inline-start" />
                     Sign In-Person
                   </Button>
@@ -358,7 +358,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
         </Alert>
       ) : null}
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Card className="min-w-0">
           <CardHeader>
             <CardTitle>Bundled Hardware &amp; Supplies ({doc.items.length})</CardTitle>

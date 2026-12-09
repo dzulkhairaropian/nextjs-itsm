@@ -164,7 +164,7 @@ export function PortalRequestsPanel({
                     <div className="flex min-w-0 flex-col gap-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <CodeChip code={req.requestNumber} copyable={false} />
-                        <Badge variant="outline" className="uppercase">
+                        <Badge variant="outline" className="font-mono text-[11px]">
                           {req.requestType}
                         </Badge>
                         <span className="font-medium text-foreground">

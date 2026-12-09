@@ -542,7 +542,7 @@ export function AssetsDataTable() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <ItamSectionHeader
         activeSection="inventory"
         title="Asset & Custody Registry"
@@ -586,7 +586,7 @@ export function AssetsDataTable() {
               }}
             />
             {canWriteAssets ? (
-              <Button asChild>
+              <Button size="sm" asChild>
                 <Link href={tenantHref("/assets/new")}>
                   <PlusIcon data-icon="inline-start" />
                   Register Asset
@@ -597,7 +597,7 @@ export function AssetsDataTable() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
           label="Total Tracked Fleet"

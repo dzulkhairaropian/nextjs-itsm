@@ -158,7 +158,7 @@ export function IamRbacView() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <MasterSectionHeader
         title="Master Data — IAM & RBAC Matrix"
         description="Control employee accounts, multi-entity role scopes (Group vs PT), technician groups, and per-module permissions."
@@ -181,7 +181,7 @@ export function IamRbacView() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <ItamKpiCard
           label="Active Users"
           value={iam.users.filter((u) => u.isActive).length}

@@ -107,10 +107,10 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
         activeModule="overview"
         primaryAction={
           <>
-            <Button variant="outline" asChild>
+            <Button variant="outline" size="sm" asChild>
               <Link href={tenantHref("/assets")}>Browse Assets</Link>
             </Button>
-            <Button asChild>
+            <Button size="sm" asChild>
               <Link href={tenantHref("/assets/new")}>
                 <PlusIcon data-icon="inline-start" />
                 Register Asset
@@ -120,7 +120,7 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
           label="Cataloged Assets"
@@ -153,7 +153,7 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
       </div>
 
       {moduleCards.length > 0 ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {moduleCards.map((card) => {
             const Icon = card.icon;
             return (
@@ -187,12 +187,12 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 lg:grid-cols-12">
         <WorkspaceThroughputCard />
         <AssetHealthOverviewCard summary={assetHealthSummary} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 lg:grid-cols-12">
         <WorkspaceOperationsQueueCard scopeCode={scope} />
 
         <Card className="min-w-0 lg:col-span-5">

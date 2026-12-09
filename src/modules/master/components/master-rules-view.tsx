@@ -188,9 +188,9 @@ export function MasterRulesView() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <MasterSectionHeader
-        title="Master Data â€” Statuses, Priorities & Rules"
+        title="Master Data — Statuses, Priorities & Rules"
         description="Zero-Enum behavioral lookups, SLA priorities, atomic numbering templates, depreciation schedules, and JSONB custom fieldsets."
         onResetDemo={() => {
           resetMasterStore();
@@ -211,7 +211,7 @@ export function MasterRulesView() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           label="Zero-Enum Statuses"
           value={data.statusLabels.length}

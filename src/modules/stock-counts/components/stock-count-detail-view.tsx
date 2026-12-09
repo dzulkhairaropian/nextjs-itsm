@@ -173,7 +173,7 @@ export function StockCountDetailView({ sessionId }: { sessionId: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <StockCountSectionHeader
         activeSection="sessions"
         title={`${session.countNumber} — ${session.title}`}
@@ -239,10 +239,11 @@ export function StockCountDetailView({ sessionId }: { sessionId: string }) {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           label="Completion"
           value={`${summary.completionPct}%`}
+          monoValue
           hint={`${summary.verifiedCount} of ${summary.totalItems} items checked`}
           tone="lavender"
           icon={<QrCodeIcon className="size-4" />}

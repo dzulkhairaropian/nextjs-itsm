@@ -216,7 +216,7 @@ export function ConsumablesMovementsView() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <ConsumableSectionHeader
         activeSection="movements"
         title="Consumables Stock Movements"
@@ -228,11 +228,11 @@ export function ConsumablesMovementsView() {
               onExportCsv={handleExportCsv}
               onExportXlsx={handleExportXlsx}
             />
-            <Button variant="outline" onClick={() => setPickMode("restock")}>
+            <Button variant="outline" size="sm" onClick={() => setPickMode("restock")}>
               <PackagePlusIcon data-icon="inline-start" />
               Receive Stock
             </Button>
-            <Button onClick={() => setPickMode("issue")}>
+            <Button size="sm" onClick={() => setPickMode("issue")}>
               <LogOutIcon data-icon="inline-start" />
               Issue Stock
             </Button>
@@ -240,7 +240,7 @@ export function ConsumablesMovementsView() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
           label="Total Stock Events"

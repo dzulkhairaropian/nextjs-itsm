@@ -54,10 +54,8 @@ import { buildSwitchScopeHref } from "@/lib/tenant-routes";
 import { getComponentRemainingQty } from "@/modules/components/mock-components";
 import { AssetStatusBadge } from "@/modules/itam/components/asset-badges";
 import { formatIdr, getAssetAgeYears } from "@/modules/itam/mock-assets";
-import {
-  getAllocatedSeatsCount,
-  getLicenseExpirationState,
-} from "@/modules/licenses/mock-licenses";
+import { LicenseExpirationBadge } from "@/modules/licenses/license-badges";
+import { getAllocatedSeatsCount } from "@/modules/licenses/mock-licenses";
 import { AssetHealthOverviewCard } from "./fleet-charts";
 import {
   type DashboardScopeCode,
@@ -129,8 +127,8 @@ export function DashboardModuleHeader({
   ].filter((t) => t.show);
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <header className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">
@@ -170,23 +168,26 @@ export function DashboardModuleHeader({
 
       <nav
         aria-label="Module dashboards"
-        className="flex flex-wrap items-center gap-1.5 border-t border-border pt-3.5"
+        className="flex items-center gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1"
       >
         {tabs.map((item) => {
           const active = item.id === activeModule;
           return (
-            <Button
+            <Link
               key={item.id}
-              variant={active ? "default" : "ghost"}
-              size="sm"
-              asChild
+              href={tenantHref(item.href)}
+              className={
+                active
+                  ? "inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-(--pastel-lavender) px-3 py-1.5 text-sm font-medium whitespace-nowrap text-foreground shadow-xs transition-colors"
+                  : "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              }
             >
-              <Link href={tenantHref(item.href)}>{item.label}</Link>
-            </Button>
+              {item.label}
+            </Link>
           );
         })}
       </nav>
-    </section>
+    </header>
   );
 }
 
@@ -220,10 +221,10 @@ export function AssetsModuleDashboard() {
         activeModule="assets"
         primaryAction={
           <>
-            <Button variant="outline" asChild>
+            <Button variant="outline" size="sm" asChild>
               <Link href={tenantHref("/assets")}>Open Asset Registry</Link>
             </Button>
-            <Button asChild>
+            <Button size="sm" asChild>
               <Link href={tenantHref("/assets/new")}>
                 <PlusIcon data-icon="inline-start" />
                 Register Asset
@@ -233,7 +234,7 @@ export function AssetsModuleDashboard() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
           label="Total Cataloged Assets"
@@ -264,7 +265,7 @@ export function AssetsModuleDashboard() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 lg:grid-cols-12">
         <Card className="min-w-0 lg:col-span-7">
           <CardHeader>
             <CardTitle>Recent Asset Custody &amp; Previous Holders</CardTitle>
@@ -329,7 +330,7 @@ export function AssetsModuleDashboard() {
         <AssetHealthOverviewCard summary={assetHealthSummary} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Assets by Category</CardTitle>
@@ -416,10 +417,10 @@ export function InventoryModuleDashboard() {
         activeModule="inventory"
         primaryAction={
           <>
-            <Button variant="outline" asChild>
+            <Button variant="outline" size="sm" asChild>
               <Link href={tenantHref("/stock-counts")}>Stock Opname</Link>
             </Button>
-            <Button asChild>
+            <Button size="sm" asChild>
               <Link href={tenantHref("/consumables")}>
                 <PackageIcon data-icon="inline-start" />
                 Open Stock Inventory
@@ -429,7 +430,7 @@ export function InventoryModuleDashboard() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="mint"
           label="Consumable Units On Hand"
@@ -463,7 +464,7 @@ export function InventoryModuleDashboard() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Low Stock &amp; Reorder Watchlist</CardTitle>
@@ -615,12 +616,12 @@ export function LicensesModuleDashboard() {
         activeModule="licenses"
         primaryAction={
           <>
-            <Button variant="outline" asChild>
+            <Button variant="outline" size="sm" asChild>
               <Link href={tenantHref("/licenses/expiring")}>
                 Expiring &amp; Renewals
               </Link>
             </Button>
-            <Button asChild>
+            <Button size="sm" asChild>
               <Link href={tenantHref("/licenses")}>
                 <KeyRoundIcon data-icon="inline-start" />
                 Open License Pools
@@ -630,7 +631,7 @@ export function LicensesModuleDashboard() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
           label="Software License Pools"
@@ -683,7 +684,6 @@ export function LicensesModuleDashboard() {
             <TableBody>
               {metrics.licenses.map((lic) => {
                 const used = getAllocatedSeatsCount(lic);
-                const state = getLicenseExpirationState(lic.expirationDate);
                 return (
                   <TableRow key={lic.id}>
                     <TableCell className="px-4">
@@ -704,17 +704,16 @@ export function LicensesModuleDashboard() {
                       {used} / {lic.totalSeats}
                     </TableCell>
                     <TableCell className="px-4">
-                      <Badge
-                        variant="outline"
-                        className={
-                          state === "Expired" || state === "Expiring Soon"
-                            ? "border-(--status-rose-border) bg-(--status-rose-bg) text-(--status-rose-fg)"
-                            : ""
-                        }
-                      >
-                        {state}
-                        {lic.expirationDate ? ` (${lic.expirationDate})` : ""}
-                      </Badge>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <LicenseExpirationBadge
+                          expirationDate={lic.expirationDate}
+                        />
+                        {lic.expirationDate ? (
+                          <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                            {lic.expirationDate}
+                          </span>
+                        ) : null}
+                      </div>
                     </TableCell>
                     <TableCell className="max-w-xs truncate px-4 text-xs text-muted-foreground">
                       {lic.notes ?? "No remarks"}
@@ -751,13 +750,13 @@ export function ServiceDeskModuleDashboard() {
         activeModule="service-desk"
         primaryAction={
           <>
-            <Button variant="outline" asChild>
+            <Button variant="outline" size="sm" asChild>
               <Link href={tenantHref("/bast/new")}>
                 <FileCheck2Icon data-icon="inline-start" />
                 New Handover Note
               </Link>
             </Button>
-            <Button asChild>
+            <Button size="sm" asChild>
               <Link href={tenantHref("/tickets/new")}>
                 <PlusIcon data-icon="inline-start" />
                 New Ticket
@@ -767,7 +766,7 @@ export function ServiceDeskModuleDashboard() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="blush"
           label="Open Service Tickets"
@@ -799,7 +798,7 @@ export function ServiceDeskModuleDashboard() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 lg:grid-cols-12">
         <Card className="min-w-0 lg:col-span-7">
           <CardHeader>
             <CardTitle>Active Service Queue &amp; SLA</CardTitle>

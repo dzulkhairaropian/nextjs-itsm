@@ -85,7 +85,7 @@ export function PortalDashboardView({
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Welcome, {session.name}
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -100,7 +100,7 @@ export function PortalDashboardView({
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
           label="My Assigned Hardware"

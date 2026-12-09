@@ -62,13 +62,13 @@ export function GroupDashboardView({ userEmail }: { userEmail: string }) {
         activeModule="overview"
         primaryAction={
           <>
-            <Button variant="outline" asChild>
+            <Button variant="outline" size="sm" asChild>
               <Link href="/c/DB/assets">
                 <LaptopIcon data-icon="inline-start" />
                 PT DB Registry
               </Link>
             </Button>
-            <Button asChild>
+            <Button size="sm" asChild>
               <Link href="/c/DB/assets/new">
                 <PlusIcon data-icon="inline-start" />
                 Register Asset
@@ -78,7 +78,7 @@ export function GroupDashboardView({ userEmail }: { userEmail: string }) {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
           label="Total Holding Assets"
@@ -157,7 +157,7 @@ export function GroupDashboardView({ userEmail }: { userEmail: string }) {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-3.5 md:grid-cols-3">
         {metrics.companyRollups.map((row) => (
           <Card key={row.code} className="flex flex-col justify-between">
             <CardHeader className="pb-3">
@@ -216,7 +216,7 @@ export function GroupDashboardView({ userEmail }: { userEmail: string }) {
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 lg:grid-cols-12">
         <WorkspaceOperationsQueueCard scopeCode="GRPA" />
         <Card className="min-w-0 lg:col-span-5">
           <CardHeader>

@@ -59,7 +59,7 @@ export function PortalBastOverview({
   const recentSigned = relevantBasts.filter((d) => d.status.isSigned).slice(0, 3);
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-5 md:grid-cols-2">
       <Card id="assets" className="scroll-mt-20">
         <CardHeader>
           <div className="flex items-center justify-between gap-2">

@@ -515,7 +515,7 @@ export function AssetTransfersView() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <ItamSectionHeader
         activeSection="transfers"
         title="Asset Transfers & Relocations"
@@ -527,7 +527,7 @@ export function AssetTransfersView() {
               onExportCsv={handleExportCsv}
               onExportXlsx={handleExportXlsx}
             />
-            <Button onClick={() => setCreateOpen(true)}>
+            <Button size="sm" onClick={() => setCreateOpen(true)}>
               <PlusIcon data-icon="inline-start" />
               New Transfer
             </Button>
@@ -535,7 +535,7 @@ export function AssetTransfersView() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <ItamKpiCard
           tone="lavender"
           label="In Transit"

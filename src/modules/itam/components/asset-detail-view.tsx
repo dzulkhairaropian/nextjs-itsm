@@ -151,7 +151,7 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
   ];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Breadcrumb>
           <BreadcrumbList>
@@ -191,7 +191,7 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
             </span>
             <div className="flex min-w-0 flex-col gap-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">
                   {asset.brand} {asset.productName}
                 </h1>
                 <AssetStatusBadge status={asset.status} />
@@ -205,32 +205,33 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" asChild>
+            <Button variant="outline" size="sm" asChild>
               <Link href={tenantHref(`/assets/${asset.id}/edit`)}>
                 <PencilIcon data-icon="inline-start" />
                 Edit
               </Link>
             </Button>
-            <Button variant="outline" onClick={() => setQrOpen(true)}>
+            <Button variant="outline" size="sm" onClick={() => setQrOpen(true)}>
               <QrCodeIcon data-icon="inline-start" />
               Print QR Label
             </Button>
             <Button
               variant="outline"
+              size="sm"
               onClick={() => setMaintenanceOpen(true)}
             >
               <WrenchIcon data-icon="inline-start" />
               Log Maintenance
             </Button>
             {asset.status.isDeployable ? (
-              <Button asChild>
+              <Button size="sm" asChild>
                 <Link href={tenantHref(`/assets/${asset.id}/checkout`)}>
                   <FileCheck2Icon data-icon="inline-start" />
                   Checkout &amp; Handover
                 </Link>
               </Button>
             ) : asset.status.isDeployed ? (
-              <Button asChild>
+              <Button size="sm" asChild>
                 <Link href={tenantHref(`/assets/${asset.id}/checkin`)}>
                   <RotateCcwIcon data-icon="inline-start" />
                   Check-in Asset
@@ -275,7 +276,7 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
         </div>
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           <AssetDetailTabs
             asset={asset}

@@ -463,7 +463,7 @@ export function ConsumablesInventoryView() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <ConsumableSectionHeader
         activeSection="inventory"
         title="Consumables Stock Inventory"
@@ -495,7 +495,7 @@ export function ConsumablesInventoryView() {
               }}
             />
             {canWriteConsumables ? (
-              <Button asChild>
+              <Button size="sm" asChild>
                 <Link href={tenantHref("/consumables/new")}>
                   <PlusIcon data-icon="inline-start" />
                   Add Consumable
@@ -506,7 +506,7 @@ export function ConsumablesInventoryView() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
           label="Tracked SKUs"

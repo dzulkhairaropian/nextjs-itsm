@@ -451,7 +451,7 @@ export function LicensesPoolsView() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <LicenseSectionHeader
         activeSection="pools"
         title="Software Licenses & Seat Pools"
@@ -473,6 +473,7 @@ export function LicensesPoolsView() {
             ) : null}
             <Button
               variant={canViewKeys ? "secondary" : "outline"}
+              size="sm"
               disabled={!canViewKeysPerm}
               onClick={() => {
                 if (!canViewKeysPerm) {
@@ -517,7 +518,7 @@ export function LicensesPoolsView() {
                 toast.success(`Exported ${filteredItems.length} license pool(s) to XLSX`);
               }}
             />
-            <Button asChild>
+            <Button size="sm" asChild>
               <Link href={tenantHref("/licenses/new")}>
                 <PlusIcon data-icon="inline-start" />
                 Add License
@@ -527,12 +528,12 @@ export function LicensesPoolsView() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
           label="Active License Pools"
           value={summary.totalPools}
-          hint={`${summary.openPools} with seats Â· ${summary.fullPools} full`}
+          hint={`${summary.openPools} with seats · ${summary.fullPools} full`}
           icon={<KeyRoundIcon className="size-4 text-primary" />}
         />
         <KpiMetricCard

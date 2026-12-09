@@ -170,7 +170,7 @@ export function StockCountNewForm() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <StockCountSectionHeader
         activeSection="new"
         title="Start Physical Stock Opname"

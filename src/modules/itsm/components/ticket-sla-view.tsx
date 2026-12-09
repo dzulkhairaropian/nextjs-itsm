@@ -77,14 +77,14 @@ export function TicketSlaView() {
   }, [activeRows]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <TicketSectionHeader
         activeSection="sla"
         title="SLA Clock & Escalations Monitor"
         description="Real-time Time-to-Own (TTO) and Time-to-Resolve (TTR) compliance driven by Master Priority targets and automatic Pending-User pauses."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="blush"
           label="Breached SLA"

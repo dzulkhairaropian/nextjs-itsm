@@ -150,7 +150,7 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Breadcrumb>
           <BreadcrumbList>
@@ -191,7 +191,7 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
               <TicketPriorityBadge priority={ticket.priority} />
               <TicketStatusBadge status={ticket.status} />
             </div>
-            <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
               {ticket.subject}
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -202,14 +202,14 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
 
           <div className="flex flex-wrap items-center gap-2">
             {ticket.linkedBastId ? (
-              <Button variant="outline" asChild>
+              <Button variant="outline" size="sm" asChild>
                 <Link href={tenantHref(`/bast/${ticket.linkedBastId}`)}>
                   <FileCheck2Icon data-icon="inline-start" />
                   View Handover ({ticket.linkedBastNumber})
                 </Link>
               </Button>
             ) : (
-              <Button asChild>
+              <Button size="sm" asChild>
                 <Link href={tenantHref(`/bast/new?ticketId=${ticket.id}`)}>
                   <FileCheck2Icon data-icon="inline-start" />
                   Issue Handover Note
@@ -336,8 +336,8 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
         </Alert>
       ) : null}
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="flex flex-col gap-6">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex flex-col gap-5">
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Request Description</CardTitle>

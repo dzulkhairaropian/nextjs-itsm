@@ -66,7 +66,7 @@ export function PortalKbPanel({ entityCode }: { entityCode: string }) {
             </CardDescription>
           </div>
           <div className="relative w-full sm:w-64">
-            <SearchIcon className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
+            <SearchIcon className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}

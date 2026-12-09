@@ -320,7 +320,7 @@ export function AssetTransactionsView() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <ItamSectionHeader
         activeSection="transactions"
         title="Asset Transactions Ledger"
@@ -334,6 +334,7 @@ export function AssetTransactionsView() {
             />
             <Button
               variant="outline"
+              size="sm"
               disabled={deployedAssets.length === 0}
               onClick={() => setPickMode("checkin")}
             >
@@ -341,6 +342,7 @@ export function AssetTransactionsView() {
               Check-in Unit
             </Button>
             <Button
+              size="sm"
               disabled={deployableAssets.length === 0}
               onClick={() => setPickMode("checkout")}
             >
@@ -351,7 +353,7 @@ export function AssetTransactionsView() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <ItamKpiCard
           tone="lavender"
           label="Total Logged Events"

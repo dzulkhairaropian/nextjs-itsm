@@ -260,7 +260,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
   }
 
   return (
-    <form onSubmit={handleConfirmCheckin} className="flex flex-col gap-6">
+    <form onSubmit={handleConfirmCheckin} className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Breadcrumb>
           <BreadcrumbList>
@@ -305,7 +305,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
           </span>
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
                 Asset Check-in &amp; Return Inspection
               </h1>
               <CodeTagBadge code={asset.assetTag} className="bg-card" />
@@ -335,8 +335,8 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
         </Alert>
       ) : null}
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex min-w-0 flex-col gap-5">
           <Card>
             <CardHeader>
               <CardTitle>Return Destination &amp; Post-Return Status</CardTitle>

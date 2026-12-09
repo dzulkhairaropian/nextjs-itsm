@@ -68,7 +68,7 @@ export function ComponentDetailView({ item }: { item: ComponentRecord }) {
     item.qtyTotal > 0 ? Math.round((remainingQty / item.qtyTotal) * 100) : 0;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Breadcrumb>
           <BreadcrumbList>
@@ -108,29 +108,30 @@ export function ComponentDetailView({ item }: { item: ComponentRecord }) {
             </span>
             <div className="flex min-w-0 flex-col gap-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">
                   {item.name}
                 </h1>
                 <ComponentHealthBadge item={item} />
               </div>
               <p className="text-sm text-muted-foreground">
-                {item.manufacturer} Â· {item.category} Â· {item.entityName}
+                {item.manufacturer} · {item.category} · {item.entityName}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" asChild>
+            <Button variant="outline" size="sm" asChild>
               <Link href={tenantHref(`/components/${item.id}/edit`)}>
                 <PencilIcon data-icon="inline-start" />
                 Edit
               </Link>
             </Button>
-            <Button variant="outline" onClick={() => setReceiveOpen(true)}>
+            <Button variant="outline" size="sm" onClick={() => setReceiveOpen(true)}>
               <PackagePlusIcon data-icon="inline-start" />
               Add Spare
             </Button>
             <Button
+              size="sm"
               disabled={remainingQty <= 0}
               onClick={() => setInstallOpen(true)}
             >
@@ -160,7 +161,7 @@ export function ComponentDetailView({ item }: { item: ComponentRecord }) {
               Remaining / Installed
             </span>
             <span className="font-mono text-sm font-bold text-foreground tabular-nums">
-              {remainingQty} spare Â· {installedQty} mounted (of {item.qtyTotal})
+              {remainingQty} spare · {installedQty} mounted (of {item.qtyTotal})
             </span>
           </div>
           <div className="flex flex-col gap-1">
@@ -174,8 +175,8 @@ export function ComponentDetailView({ item }: { item: ComponentRecord }) {
         </div>
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-w-0 flex-col gap-5">
           <Card className="min-w-0">
             <CardHeader>
               <CardTitle>

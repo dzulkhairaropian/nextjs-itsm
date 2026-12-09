@@ -177,7 +177,7 @@ export function StockCountsLedgerView() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <StockCountSectionHeader
         activeSection="sessions"
         title="Physical Stock Opname & QR Audits"
@@ -211,7 +211,7 @@ export function StockCountsLedgerView() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           label="Total Opname Sessions"
           value={sessions.length}
@@ -243,10 +243,10 @@ export function StockCountsLedgerView() {
       </div>
 
       <Card>
-        <CardContent className="flex flex-col gap-4 pt-6">
+        <CardContent className="flex flex-col gap-4 pt-4">
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative min-w-56 flex-1">
-              <SearchIcon className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
+              <SearchIcon className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => void setSearch(e.target.value || null)}

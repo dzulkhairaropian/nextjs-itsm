@@ -163,7 +163,7 @@ export function ComponentsInstallationsView() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <ComponentSectionHeader
         activeSection="installations"
         title="Installed Components Ledger"
@@ -177,7 +177,7 @@ export function ComponentsInstallationsView() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-3.5 sm:grid-cols-3">
         <KpiMetricCard
           tone="lavender"
           label="Active Installations"

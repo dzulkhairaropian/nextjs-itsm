@@ -348,7 +348,7 @@ export function BastNewWizard() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <BastSectionHeader
         activeSection="new"
         title="Handover Note Builder"
@@ -357,9 +357,9 @@ export function BastNewWizard() {
 
       <form
         onSubmit={handleSubmit}
-        className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]"
+        className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]"
       >
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-5">
           <Card>
             <CardHeader>
               <CardTitle>1. Document Scope &amp; Recipient</CardTitle>

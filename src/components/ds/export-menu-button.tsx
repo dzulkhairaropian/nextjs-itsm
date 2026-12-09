@@ -25,11 +25,13 @@ export function ExportMenuButton({
   onExportCsv,
   onExportXlsx,
   disabled = false,
+  size = "sm",
 }: {
   label?: string;
   onExportCsv: () => void;
   onExportXlsx: () => Promise<void> | void;
   disabled?: boolean;
+  size?: "default" | "sm";
 }) {
   const [exportingXlsx, setExportingXlsx] = useState(false);
 
@@ -45,7 +47,7 @@ export function ExportMenuButton({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" disabled={disabled || exportingXlsx}>
+        <Button variant="outline" size={size} disabled={disabled || exportingXlsx}>
           {exportingXlsx ? (
             <Spinner data-icon="inline-start" />
           ) : (

@@ -63,7 +63,7 @@ export function KbArticleDetailView({ articleId }: { articleId: string }) {
   const audienceMeta = KB_AUDIENCE_META[article.audience];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <KbSectionHeader
         activeSection="articles"
         title={article.title}
@@ -92,7 +92,7 @@ export function KbArticleDetailView({ articleId }: { articleId: string }) {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-5 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-col items-stretch gap-3 border-b border-border/60 pb-4">
             <div className="flex flex-wrap items-center gap-2">

@@ -393,7 +393,7 @@ export function TicketsQueueView() {
   const isModified = tickets !== MOCK_SERVICE_TICKETS;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <TicketSectionHeader
         activeSection="queue"
         title="Service Desk Tickets"
@@ -424,7 +424,7 @@ export function TicketsQueueView() {
                 toast.success(`Exported ${filteredTickets.length} ticket(s) to XLSX`);
               }}
             />
-            <Button asChild>
+            <Button size="sm" asChild>
               <Link href={tenantHref("/tickets/new")}>
                 <PlusIcon data-icon="inline-start" />
                 New Ticket
@@ -434,7 +434,7 @@ export function TicketsQueueView() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
           label="Open Queue"
@@ -489,7 +489,7 @@ export function TicketsQueueView() {
                 value={priorityFilter}
                 onValueChange={(v) => void setPriorityFilter(v)}
               >
-                <SelectTrigger className="h-9 w-36">
+                <SelectTrigger className="w-36">
                   <SelectValue placeholder="Priority" />
                 </SelectTrigger>
                 <SelectContent>
@@ -510,7 +510,7 @@ export function TicketsQueueView() {
                 value={typeFilter}
                 onValueChange={(v) => void setTypeFilter(v)}
               >
-                <SelectTrigger className="h-9 w-40">
+                <SelectTrigger className="w-40">
                   <SelectValue placeholder="All Types" />
                 </SelectTrigger>
                 <SelectContent>
