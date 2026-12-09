@@ -3,16 +3,11 @@ import type { Metadata } from "next";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { TicketDetailRouteShell } from "@/modules/itsm/components/ticket-route-shells";
-import { MOCK_SERVICE_TICKETS } from "@/modules/itsm/mock-tickets";
 
 export const metadata: Metadata = {
   title: "Ticket Detail | ITSM & ITAM Platform",
   description: "Inspect SLA timers, public/internal notes, and linked Handover Note.",
 };
-
-export function generateStaticParams() {
-  return MOCK_SERVICE_TICKETS.map((t) => ({ id: t.id }));
-}
 
 async function TicketDetailLoader({
   params,

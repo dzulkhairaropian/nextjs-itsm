@@ -12,7 +12,6 @@ import {
 } from "@/modules/itam/asset-store";
 import {
   computeTicketSla,
-  MOCK_SERVICE_TICKETS,
   type ServiceTicketRecord,
   TICKET_PRIORITY_MAP,
   TICKET_STATUS_MAP,
@@ -23,11 +22,11 @@ import {
   type TicketTypeCode,
 } from "@/modules/itsm/mock-tickets";
 
-export const TICKETS_STORAGE_KEY = "itsm_service_tickets_v1";
+export const TICKETS_STORAGE_KEY = "itsm_service_tickets_v2";
 
 const listeners = new Set<() => void>();
 let cachedRawJson: string | null = null;
-let cachedTickets: ServiceTicketRecord[] = MOCK_SERVICE_TICKETS;
+let cachedTickets: ServiceTicketRecord[] = [];
 
 function notifyListeners() {
   for (const listener of listeners) {
@@ -37,7 +36,7 @@ function notifyListeners() {
 
 function readSnapshot(): ServiceTicketRecord[] {
   if (typeof window === "undefined") {
-    return MOCK_SERVICE_TICKETS;
+    return [];
   }
   try {
     const raw = window.localStorage.getItem(TICKETS_STORAGE_KEY);
@@ -46,7 +45,7 @@ function readSnapshot(): ServiceTicketRecord[] {
     }
     if (!raw) {
       cachedRawJson = null;
-      cachedTickets = MOCK_SERVICE_TICKETS;
+      cachedTickets = [];
       return cachedTickets;
     }
     const parsed = JSON.parse(raw) as ServiceTicketRecord[];
@@ -56,10 +55,10 @@ function readSnapshot(): ServiceTicketRecord[] {
       return cachedTickets;
     }
   } catch {
-    // Fall back to default mock dataset on corrupted storage.
+    // Fall back to empty dataset on corrupted storage.
   }
   cachedRawJson = null;
-  cachedTickets = MOCK_SERVICE_TICKETS;
+  cachedTickets = [];
   return cachedTickets;
 }
 
@@ -97,7 +96,7 @@ function subscribe(listener: () => void) {
 }
 
 function getServerSnapshot(): ServiceTicketRecord[] {
-  return MOCK_SERVICE_TICKETS;
+  return [];
 }
 
 export function useTickets(): ServiceTicketRecord[] {
@@ -452,7 +451,7 @@ export function resetTicketsStore(): void {
     }
   }
   cachedRawJson = null;
-  cachedTickets = MOCK_SERVICE_TICKETS;
+  cachedTickets = [];
   notifyListeners();
 }
 

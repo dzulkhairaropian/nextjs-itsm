@@ -14,14 +14,13 @@ import {
   type AssetRecord,
   type AssetStatusDef,
   getPreviousAssetHolder,
-  MOCK_ASSETS,
 } from "@/modules/itam/mock-assets";
 
-export const ITAM_STORAGE_KEY = "itsm_itam_assets_v1";
+export const ITAM_STORAGE_KEY = "itsm_itam_assets_v2";
 
 const listeners = new Set<() => void>();
 let cachedRawJson: string | null = null;
-let cachedAssets: AssetRecord[] = MOCK_ASSETS;
+let cachedAssets: AssetRecord[] = [];
 
 function notifyListeners() {
   for (const listener of listeners) {
@@ -31,7 +30,7 @@ function notifyListeners() {
 
 function readSnapshot(): AssetRecord[] {
   if (typeof window === "undefined") {
-    return MOCK_ASSETS;
+    return [];
   }
   try {
     const raw = window.localStorage.getItem(ITAM_STORAGE_KEY);
@@ -40,7 +39,7 @@ function readSnapshot(): AssetRecord[] {
     }
     cachedRawJson = raw;
     if (!raw) {
-      cachedAssets = MOCK_ASSETS;
+      cachedAssets = [];
       return cachedAssets;
     }
     const parsed = JSON.parse(raw);
@@ -48,9 +47,9 @@ function readSnapshot(): AssetRecord[] {
       cachedAssets = parsed as AssetRecord[];
       return cachedAssets;
     }
-    return MOCK_ASSETS;
+    return [];
   } catch {
-    return MOCK_ASSETS;
+    return [];
   }
 }
 
@@ -88,7 +87,7 @@ function subscribe(callback: () => void): () => void {
 }
 
 function getServerSnapshot(): AssetRecord[] {
-  return MOCK_ASSETS;
+  return [];
 }
 
 export function useAssets(): AssetRecord[] {
@@ -571,7 +570,7 @@ export type AssetTransferRecord = {
   estimatedValueIdr: number;
 };
 
-export const ITAM_TRANSFERS_STORAGE_KEY = "itsm_itam_transfers_v1";
+export const ITAM_TRANSFERS_STORAGE_KEY = "itsm_itam_transfers_v2";
 
 const INITIAL_TRANSFERS: AssetTransferRecord[] = [
   {
@@ -860,7 +859,7 @@ export function resetAssetsStore(): void {
     }
   }
   cachedRawJson = null;
-  cachedAssets = MOCK_ASSETS;
+  cachedAssets = [];
   notifyListeners();
 }
 

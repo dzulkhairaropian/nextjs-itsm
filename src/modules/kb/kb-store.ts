@@ -2,35 +2,34 @@
 
 import { useSyncExternalStore } from "react";
 import {
-  MOCK_KB_ARTICLES,
   type KbArticleRecord,
   type KbAudience,
   type KbCategory,
 } from "./mock-kb";
 
-export const KB_STORAGE_KEY = "itsm_kb_articles_v1";
+export const KB_STORAGE_KEY = "itsm_kb_articles_v2";
 
 const LISTENERS = new Set<() => void>();
-let cachedArticles: KbArticleRecord[] = MOCK_KB_ARTICLES;
+let cachedArticles: KbArticleRecord[] = [];
 let hasHydrated = false;
 
 function readStorage(): KbArticleRecord[] {
-  if (typeof window === "undefined") return MOCK_KB_ARTICLES;
+  if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(KB_STORAGE_KEY);
     if (!raw) {
-      cachedArticles = MOCK_KB_ARTICLES;
+      cachedArticles = [];
       return cachedArticles;
     }
     const parsed = JSON.parse(raw) as KbArticleRecord[];
     if (!Array.isArray(parsed) || parsed.length === 0) {
-      cachedArticles = MOCK_KB_ARTICLES;
+      cachedArticles = [];
       return cachedArticles;
     }
     cachedArticles = parsed;
     return cachedArticles;
   } catch {
-    cachedArticles = MOCK_KB_ARTICLES;
+    cachedArticles = [];
     return cachedArticles;
   }
 }
@@ -72,7 +71,7 @@ function getSnapshot(): KbArticleRecord[] {
 }
 
 function getServerSnapshot(): KbArticleRecord[] {
-  return MOCK_KB_ARTICLES;
+  return [];
 }
 
 export function useKbArticles(): KbArticleRecord[] {
@@ -168,5 +167,5 @@ export function resetKbStore() {
     window.localStorage.removeItem(KB_STORAGE_KEY);
   }
   hasHydrated = true;
-  writeStorage(MOCK_KB_ARTICLES);
+  writeStorage([]);
 }

@@ -105,6 +105,12 @@ const ALL_PERMISSIONS = RBAC_PERMISSION_CATALOG.flatMap((g) =>
   g.permissions.map((p) => p.key),
 );
 
+export const EMPTY_IAM_DATASET: IamDataset = {
+  users: [],
+  roles: [],
+  groups: [],
+};
+
 export const INITIAL_IAM_DATASET: IamDataset = {
   users: [
     {

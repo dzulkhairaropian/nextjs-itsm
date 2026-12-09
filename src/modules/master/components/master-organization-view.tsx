@@ -61,7 +61,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
 import { ItamKpiCard } from "@/modules/itam/components/itam-section-header";
 import {
-  resetMasterStore,
   updateMasterCollection,
   useMasterDataset,
 } from "@/modules/master/master-store";
@@ -207,10 +206,6 @@ export function MasterOrganizationView() {
       <MasterSectionHeader
         title="Master Data — Organization"
         description="Manage Group-to-PT tenant hierarchy, physical locations, department codes for Device Names, and staff positions."
-        onResetDemo={() => {
-          resetMasterStore();
-          toast.success("Master Data reset to baseline demo records.");
-        }}
         actions={
           <Button type="button" size="sm" onClick={openCreateDialog}>
             <PlusIcon data-icon="inline-start" />

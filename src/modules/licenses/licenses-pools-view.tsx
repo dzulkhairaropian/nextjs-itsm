@@ -26,7 +26,6 @@ import {
   PanelRightIcon,
   PencilIcon,
   PlusIcon,
-  RotateCcwIcon,
   SearchIcon,
   ShieldCheckIcon,
   Trash2Icon,
@@ -100,7 +99,6 @@ import {
   deleteLicenseInStore,
   exportLicensesToCsv,
   exportLicensesToXlsx,
-  resetLicensesStore,
   useLicenses,
 } from "@/modules/licenses/license-store";
 import { deleteLicenseFromUiAction } from "@/modules/licenses/ui-actions";
@@ -110,7 +108,6 @@ import {
   getLicenseExpirationState,
   type LicenseRecord,
   maskProductKey,
-  MOCK_LICENSES,
 } from "@/modules/licenses/mock-licenses";
 import { LicenseExpirationBadge } from "./license-badges";
 import { AllocateSeatDialog } from "./license-dialogs";
@@ -155,7 +152,6 @@ export function LicensesPoolsView() {
     () => (inspectId ? items.find((i) => i.id === inspectId) ?? null : null),
     [inspectId, items],
   );
-  const isModified = items !== MOCK_LICENSES;
 
   const summary = useMemo(() => {
     let totalSeats = 0;
@@ -458,19 +454,6 @@ export function LicensesPoolsView() {
         description="Allocate software seats exclusively to employees or hardware assets, manage renewals, and enforce masked key access."
         actions={
           <>
-            {isModified ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  resetLicensesStore();
-                  toast.info("Restored default license pools");
-                }}
-              >
-                <RotateCcwIcon data-icon="inline-start" />
-                Reset Demo
-              </Button>
-            ) : null}
             <Button
               variant={canViewKeys ? "secondary" : "outline"}
               size="sm"

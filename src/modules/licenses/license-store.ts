@@ -15,14 +15,13 @@ import {
   type LicenseRecord,
   type LicenseSeatRecord,
   maskProductKey,
-  MOCK_LICENSES,
 } from "./mock-licenses";
 
-export const LICENSES_STORAGE_KEY = "itsm_licenses_v1";
+export const LICENSES_STORAGE_KEY = "itsm_licenses_v2";
 
 const listeners = new Set<() => void>();
 let cachedRawJson: string | null = null;
-let cachedLicenses: LicenseRecord[] = MOCK_LICENSES;
+let cachedLicenses: LicenseRecord[] = [];
 
 function notifyListeners() {
   for (const listener of listeners) {
@@ -32,7 +31,7 @@ function notifyListeners() {
 
 function readSnapshot(): LicenseRecord[] {
   if (typeof window === "undefined") {
-    return MOCK_LICENSES;
+    return [];
   }
   try {
     const raw = window.localStorage.getItem(LICENSES_STORAGE_KEY);
@@ -41,7 +40,7 @@ function readSnapshot(): LicenseRecord[] {
     }
     cachedRawJson = raw;
     if (!raw) {
-      cachedLicenses = MOCK_LICENSES;
+      cachedLicenses = [];
       return cachedLicenses;
     }
     const parsed = JSON.parse(raw);
@@ -49,9 +48,9 @@ function readSnapshot(): LicenseRecord[] {
       cachedLicenses = parsed as LicenseRecord[];
       return cachedLicenses;
     }
-    return MOCK_LICENSES;
+    return [];
   } catch {
-    return MOCK_LICENSES;
+    return [];
   }
 }
 
@@ -89,7 +88,7 @@ function subscribe(callback: () => void): () => void {
 }
 
 function getServerSnapshot(): LicenseRecord[] {
-  return MOCK_LICENSES;
+  return [];
 }
 
 export function useLicenses(): LicenseRecord[] {
@@ -353,7 +352,7 @@ export function resetLicensesStore(): void {
     }
   }
   cachedRawJson = null;
-  cachedLicenses = MOCK_LICENSES;
+  cachedLicenses = [];
   notifyListeners();
 }
 

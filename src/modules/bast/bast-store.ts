@@ -14,7 +14,6 @@ import {
   type BastDocumentItem,
   type BastDocumentRecord,
   type BastSignaturePayload,
-  MOCK_BAST_DOCUMENTS,
   type SignatureStroke,
 } from "@/modules/bast/mock-bast";
 import {
@@ -37,11 +36,11 @@ import type { ConsumableRecord } from "@/modules/consumables/mock-consumables";
 
 import { validateBastSignaturePayload } from "@/modules/bast/validation";
 
-export const BAST_STORAGE_KEY = "itsm_bast_docs_v1";
+export const BAST_STORAGE_KEY = "itsm_bast_docs_v2";
 
 const listeners = new Set<() => void>();
 let cachedRawJson: string | null = null;
-let cachedDocs: BastDocumentRecord[] = MOCK_BAST_DOCUMENTS;
+let cachedDocs: BastDocumentRecord[] = [];
 
 function notifyListeners() {
   for (const listener of listeners) {
@@ -51,7 +50,7 @@ function notifyListeners() {
 
 function readSnapshot(): BastDocumentRecord[] {
   if (typeof window === "undefined") {
-    return MOCK_BAST_DOCUMENTS;
+    return [];
   }
   try {
     const raw = window.localStorage.getItem(BAST_STORAGE_KEY);
@@ -60,7 +59,7 @@ function readSnapshot(): BastDocumentRecord[] {
     }
     if (!raw) {
       cachedRawJson = null;
-      cachedDocs = MOCK_BAST_DOCUMENTS;
+      cachedDocs = [];
       return cachedDocs;
     }
     const parsed = JSON.parse(raw) as BastDocumentRecord[];
@@ -70,10 +69,10 @@ function readSnapshot(): BastDocumentRecord[] {
       return cachedDocs;
     }
   } catch {
-    // Ignore storage corruption and fall back to mock data.
+    // Ignore storage corruption and fall back to empty dataset.
   }
   cachedRawJson = null;
-  cachedDocs = MOCK_BAST_DOCUMENTS;
+  cachedDocs = [];
   return cachedDocs;
 }
 
@@ -111,7 +110,7 @@ function subscribe(listener: () => void) {
 }
 
 function getServerSnapshot(): BastDocumentRecord[] {
-  return MOCK_BAST_DOCUMENTS;
+  return [];
 }
 
 export function useBastDocuments(): BastDocumentRecord[] {
@@ -650,7 +649,7 @@ export function resetBastStore(): void {
     }
   }
   cachedRawJson = null;
-  cachedDocs = MOCK_BAST_DOCUMENTS;
+  cachedDocs = [];
   notifyListeners();
 }
 

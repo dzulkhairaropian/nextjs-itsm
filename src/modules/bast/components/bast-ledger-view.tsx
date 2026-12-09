@@ -26,7 +26,6 @@ import {
   MoreVerticalIcon,
   PenToolIcon,
   PlusIcon,
-  RotateCcwIcon,
   SearchIcon,
   XCircleIcon,
   XIcon,
@@ -86,7 +85,6 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   exportBastsToCsv,
   exportBastsToXlsx,
-  resetBastStore,
   useBastDocuments,
   voidBastInStore,
 } from "@/modules/bast/bast-store";
@@ -96,7 +94,6 @@ import {
   type BastDocTypeCode,
   type BastDocumentRecord,
   type BastStatusCode,
-  MOCK_BAST_DOCUMENTS,
 } from "@/modules/bast/mock-bast";
 import { BastStatusBadge, BastTypeBadge } from "./bast-badges";
 import { BastSectionHeader } from "./bast-section-header";
@@ -404,8 +401,6 @@ export function BastLedgerView() {
     getPaginationRowModel: getPaginationRowModel(),
   });
 
-  const isModified = docs !== MOCK_BAST_DOCUMENTS;
-
   async function confirmVoid() {
     if (!voidTarget) return;
     const dbRes = await transitionBastFromUiAction({
@@ -445,19 +440,6 @@ export function BastLedgerView() {
         description="Official digital equipment handover notes bundling multiple IT Assets & Consumables with signature verification and atomic rollback."
         actions={
           <>
-            {isModified ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  resetBastStore();
-                  toast.info("Restored default handover notes");
-                }}
-              >
-                <RotateCcwIcon data-icon="inline-start" />
-                Reset Demo
-              </Button>
-            ) : null}
             <ExportMenuButton
               label="Export"
               onExportCsv={() => {

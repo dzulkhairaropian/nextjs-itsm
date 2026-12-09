@@ -14,14 +14,13 @@ import {
   type ComponentRecord,
   getComponentInstalledQty,
   getComponentRemainingQty,
-  MOCK_COMPONENTS,
 } from "./mock-components";
 
-export const COMPONENTS_STORAGE_KEY = "itsm_components_v1";
+export const COMPONENTS_STORAGE_KEY = "itsm_components_v2";
 
 const listeners = new Set<() => void>();
 let cachedRawJson: string | null = null;
-let cachedComponents: ComponentRecord[] = MOCK_COMPONENTS;
+let cachedComponents: ComponentRecord[] = [];
 
 function notifyListeners() {
   for (const listener of listeners) {
@@ -31,7 +30,7 @@ function notifyListeners() {
 
 function readSnapshot(): ComponentRecord[] {
   if (typeof window === "undefined") {
-    return MOCK_COMPONENTS;
+    return [];
   }
   try {
     const raw = window.localStorage.getItem(COMPONENTS_STORAGE_KEY);
@@ -40,7 +39,7 @@ function readSnapshot(): ComponentRecord[] {
     }
     cachedRawJson = raw;
     if (!raw) {
-      cachedComponents = MOCK_COMPONENTS;
+      cachedComponents = [];
       return cachedComponents;
     }
     const parsed = JSON.parse(raw);
@@ -48,9 +47,9 @@ function readSnapshot(): ComponentRecord[] {
       cachedComponents = parsed as ComponentRecord[];
       return cachedComponents;
     }
-    return MOCK_COMPONENTS;
+    return [];
   } catch {
-    return MOCK_COMPONENTS;
+    return [];
   }
 }
 
@@ -88,7 +87,7 @@ function subscribe(callback: () => void): () => void {
 }
 
 function getServerSnapshot(): ComponentRecord[] {
-  return MOCK_COMPONENTS;
+  return [];
 }
 
 export function useComponents(): ComponentRecord[] {
@@ -277,7 +276,7 @@ export function resetComponentsStore(): void {
     }
   }
   cachedRawJson = null;
-  cachedComponents = MOCK_COMPONENTS;
+  cachedComponents = [];
   notifyListeners();
 }
 

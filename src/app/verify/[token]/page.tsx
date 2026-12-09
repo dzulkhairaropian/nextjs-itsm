@@ -3,19 +3,12 @@ import type { Metadata } from "next";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { BastVerifyView } from "@/modules/bast/components/bast-verify-view";
-import { MOCK_BAST_DOCUMENTS } from "@/modules/bast/mock-bast";
 import { getPublicBastVerificationFromDb } from "@/modules/bast/queries";
 
 export const metadata: Metadata = {
   title: "Verify Handover Note | ITSM & ITAM Platform",
   description: "Public data-minimized handover note authenticity verification.",
 };
-
-export function generateStaticParams() {
-  return MOCK_BAST_DOCUMENTS.map((doc) => ({
-    token: doc.verificationToken,
-  }));
-}
 
 async function VerifyLoader({
   params,

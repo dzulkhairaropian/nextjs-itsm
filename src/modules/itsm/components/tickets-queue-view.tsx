@@ -25,7 +25,6 @@ import {
   MoreVerticalIcon,
   PauseCircleIcon,
   PlusIcon,
-  RotateCcwIcon,
   SearchIcon,
   XIcon,
 } from "lucide-react";
@@ -72,7 +71,6 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   computeTicketSla,
-  MOCK_SERVICE_TICKETS,
   type ServiceTicketRecord,
   TICKET_PRIORITY_MAP,
   TICKET_TYPE_META,
@@ -83,7 +81,6 @@ import {
 import {
   exportTicketsToCsv,
   exportTicketsToXlsx,
-  resetTicketsStore,
   transitionTicketStatusInStore,
   useTickets,
 } from "@/modules/itsm/ticket-store";
@@ -390,7 +387,6 @@ export function TicketsQueueView() {
     getPaginationRowModel: getPaginationRowModel(),
   });
 
-  const isModified = tickets !== MOCK_SERVICE_TICKETS;
 
   return (
     <div className="flex flex-col gap-5">
@@ -400,19 +396,6 @@ export function TicketsQueueView() {
         description="Manage IT Incidents & Service Requests with SLA pause/resume tracking, asset linking, and 1-click handover note issuance."
         actions={
           <>
-            {isModified ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  resetTicketsStore();
-                  toast.info("Restored default service tickets");
-                }}
-              >
-                <RotateCcwIcon data-icon="inline-start" />
-                Reset Demo
-              </Button>
-            ) : null}
             <ExportMenuButton
               label="Export"
               onExportCsv={() => {

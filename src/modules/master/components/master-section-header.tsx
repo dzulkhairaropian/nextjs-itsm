@@ -1,12 +1,10 @@
 "use client";
 
-import { RotateCcwIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 import { ModuleSectionHeader } from "@/components/ds/module-section-header";
 import { ToneBadge } from "@/components/ds/tone-badge";
 import { useTenantHref } from "@/components/tenant-context";
-import { Button } from "@/components/ui/button";
 import { stripTenantPrefix } from "@/lib/tenant-routes";
 import type { StatusTone } from "@/modules/itam/mock-assets";
 
@@ -27,12 +25,10 @@ export function MasterToneBadge({
 export function MasterSectionHeader({
   title,
   description,
-  onResetDemo,
   actions,
 }: {
   title: string;
   description: string;
-  onResetDemo?: () => void;
   actions?: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -56,17 +52,7 @@ export function MasterSectionHeader({
       activeTabId={activeSection}
       title={title}
       description={description}
-      actions={
-        <>
-          {onResetDemo ? (
-            <Button type="button" variant="outline" size="sm" onClick={onResetDemo}>
-              <RotateCcwIcon data-icon="inline-start" />
-              Reset Demo Data
-            </Button>
-          ) : null}
-          {actions}
-        </>
-      }
+      actions={actions}
       tabs={[
         {
           id: "organization",

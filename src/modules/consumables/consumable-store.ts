@@ -12,14 +12,13 @@ import {
   type ConsumableMovementRecord,
   type ConsumableRecord,
   type ConsumableUnit,
-  MOCK_CONSUMABLES,
 } from "./mock-consumables";
 
-export const CONSUMABLES_STORAGE_KEY = "itsm_consumables_v1";
+export const CONSUMABLES_STORAGE_KEY = "itsm_consumables_v2";
 
 const listeners = new Set<() => void>();
 let cachedRawJson: string | null = null;
-let cachedConsumables: ConsumableRecord[] = MOCK_CONSUMABLES;
+let cachedConsumables: ConsumableRecord[] = [];
 
 function notifyListeners() {
   for (const listener of listeners) {
@@ -29,7 +28,7 @@ function notifyListeners() {
 
 function readSnapshot(): ConsumableRecord[] {
   if (typeof window === "undefined") {
-    return MOCK_CONSUMABLES;
+    return [];
   }
   try {
     const raw = window.localStorage.getItem(CONSUMABLES_STORAGE_KEY);
@@ -38,7 +37,7 @@ function readSnapshot(): ConsumableRecord[] {
     }
     cachedRawJson = raw;
     if (!raw) {
-      cachedConsumables = MOCK_CONSUMABLES;
+      cachedConsumables = [];
       return cachedConsumables;
     }
     const parsed = JSON.parse(raw);
@@ -46,9 +45,9 @@ function readSnapshot(): ConsumableRecord[] {
       cachedConsumables = parsed as ConsumableRecord[];
       return cachedConsumables;
     }
-    return MOCK_CONSUMABLES;
+    return [];
   } catch {
-    return MOCK_CONSUMABLES;
+    return [];
   }
 }
 
@@ -86,7 +85,7 @@ function subscribe(callback: () => void): () => void {
 }
 
 function getServerSnapshot(): ConsumableRecord[] {
-  return MOCK_CONSUMABLES;
+  return [];
 }
 
 export function useConsumables(): ConsumableRecord[] {
@@ -339,7 +338,7 @@ export function resetConsumablesStore(): void {
     }
   }
   cachedRawJson = null;
-  cachedConsumables = MOCK_CONSUMABLES;
+  cachedConsumables = [];
   notifyListeners();
 }
 

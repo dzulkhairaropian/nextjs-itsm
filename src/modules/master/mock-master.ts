@@ -195,6 +195,23 @@ export type MasterDataset = {
   customFieldsets: MasterCustomFieldsetRecord[];
 };
 
+export const EMPTY_MASTER_DATASET: MasterDataset = {
+  entities: [],
+  locations: [],
+  departments: [],
+  positions: [],
+  assetDefinitions: [],
+  productModels: [],
+  categories: [],
+  brands: [],
+  vendors: [],
+  statusLabels: [],
+  priorities: [],
+  numberingRules: [],
+  depreciationRules: [],
+  customFieldsets: [],
+};
+
 export const INITIAL_MASTER_DATASET: MasterDataset = {
   entities: [
     {

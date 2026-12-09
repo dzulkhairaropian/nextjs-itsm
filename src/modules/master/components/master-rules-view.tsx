@@ -56,7 +56,6 @@ import { useTenantScope } from "@/components/tenant-context";
 import type { StatusTone } from "@/lib/design-system";
 import {
   formatNumberingPreview,
-  resetMasterStore,
   updateMasterCollection,
   useMasterDataset,
 } from "@/modules/master/master-store";
@@ -192,10 +191,6 @@ export function MasterRulesView() {
       <MasterSectionHeader
         title="Master Data — Statuses, Priorities & Rules"
         description="Zero-Enum behavioral lookups, SLA priorities, atomic numbering templates, depreciation schedules, and JSONB custom fieldsets."
-        onResetDemo={() => {
-          resetMasterStore();
-          toast.success("Statuses & rules reset to baseline demo records.");
-        }}
         actions={
           activeTab === "numbering" ? (
             <Button type="button" size="sm" onClick={() => setRuleOpen(true)}>

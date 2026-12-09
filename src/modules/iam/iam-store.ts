@@ -1,31 +1,31 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { INITIAL_IAM_DATASET, type IamDataset } from "./mock-iam";
+import { EMPTY_IAM_DATASET, type IamDataset } from "./mock-iam";
 
-export const IAM_STORAGE_KEY = "itsm_iam_data_v1";
+export const IAM_STORAGE_KEY = "itsm_iam_data_v2";
 
 const LISTENERS = new Set<() => void>();
-let cachedIam: IamDataset = INITIAL_IAM_DATASET;
+let cachedIam: IamDataset = EMPTY_IAM_DATASET;
 let hydrated = false;
 
 function readIamStorage(): IamDataset {
-  if (typeof window === "undefined") return INITIAL_IAM_DATASET;
+  if (typeof window === "undefined") return EMPTY_IAM_DATASET;
   try {
     const raw = window.localStorage.getItem(IAM_STORAGE_KEY);
     if (!raw) {
-      cachedIam = INITIAL_IAM_DATASET;
+      cachedIam = EMPTY_IAM_DATASET;
       return cachedIam;
     }
     const parsed = JSON.parse(raw) as Partial<IamDataset>;
     cachedIam = {
-      users: parsed.users ?? INITIAL_IAM_DATASET.users,
-      roles: parsed.roles ?? INITIAL_IAM_DATASET.roles,
-      groups: parsed.groups ?? INITIAL_IAM_DATASET.groups,
+      users: parsed.users ?? EMPTY_IAM_DATASET.users,
+      roles: parsed.roles ?? EMPTY_IAM_DATASET.roles,
+      groups: parsed.groups ?? EMPTY_IAM_DATASET.groups,
     };
     return cachedIam;
   } catch {
-    cachedIam = INITIAL_IAM_DATASET;
+    cachedIam = EMPTY_IAM_DATASET;
     return cachedIam;
   }
 }
@@ -54,11 +54,20 @@ function getSnapshot(): IamDataset {
 }
 
 function getServerSnapshot(): IamDataset {
-  return INITIAL_IAM_DATASET;
+  return EMPTY_IAM_DATASET;
 }
 
 export function useIamDataset(): IamDataset {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
+export function hydrateIamFromServer(serverDataset: IamDataset) {
+  const nextJson = JSON.stringify(serverDataset);
+  if (hydrated && JSON.stringify(cachedIam) === nextJson) {
+    return;
+  }
+  hydrated = true;
+  writeIamStorage(serverDataset);
 }
 
 export function updateIamCollection<K extends keyof IamDataset>(
@@ -92,5 +101,5 @@ export function resetIamStore() {
     window.localStorage.removeItem(IAM_STORAGE_KEY);
   }
   hydrated = true;
-  writeIamStorage(INITIAL_IAM_DATASET);
+  writeIamStorage(EMPTY_IAM_DATASET);
 }

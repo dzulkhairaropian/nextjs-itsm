@@ -7,7 +7,6 @@ import {
   LockIcon,
   PinIcon,
   PlusIcon,
-  RotateCcwIcon,
   SearchIcon,
   ThumbsUpIcon,
   Trash2Icon,
@@ -58,7 +57,6 @@ import {
 import {
   deleteKbArticleInStore,
   markKbArticleHelpfulInStore,
-  resetKbStore,
   useKbArticles,
 } from "@/modules/kb/kb-store";
 import {
@@ -188,18 +186,6 @@ export function KbArticlesView() {
         description="Published self-service troubleshooting guides for employees and internal SOP checklists for IT support."
         actions={
           <>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                resetKbStore();
-                toast.success("Knowledge Base reset to baseline demo articles.");
-              }}
-            >
-              <RotateCcwIcon data-icon="inline-start" />
-              Reset Demo Data
-            </Button>
             <ExportMenuButton
               onExportCsv={handleExportCsv}
               onExportXlsx={handleExportXlsx}

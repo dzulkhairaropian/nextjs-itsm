@@ -3,35 +3,34 @@
 import { useSyncExternalStore } from "react";
 import {
   getItemDiscrepancyState,
-  MOCK_STOCK_COUNTS,
   type StockCountItemRecord,
   type StockCountScopeType,
   type StockCountSessionRecord,
 } from "./mock-stock-counts";
 
-export const STOCK_COUNTS_STORAGE_KEY = "itsm_stock_counts_v1";
+export const STOCK_COUNTS_STORAGE_KEY = "itsm_stock_counts_v2";
 
 const LISTENERS = new Set<() => void>();
-let cachedCounts: StockCountSessionRecord[] = MOCK_STOCK_COUNTS;
+let cachedCounts: StockCountSessionRecord[] = [];
 let hydrated = false;
 
 function readStorage(): StockCountSessionRecord[] {
-  if (typeof window === "undefined") return MOCK_STOCK_COUNTS;
+  if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(STOCK_COUNTS_STORAGE_KEY);
     if (!raw) {
-      cachedCounts = MOCK_STOCK_COUNTS;
+      cachedCounts = [];
       return cachedCounts;
     }
     const parsed = JSON.parse(raw) as StockCountSessionRecord[];
     if (!Array.isArray(parsed) || parsed.length === 0) {
-      cachedCounts = MOCK_STOCK_COUNTS;
+      cachedCounts = [];
       return cachedCounts;
     }
     cachedCounts = parsed;
     return cachedCounts;
   } catch {
-    cachedCounts = MOCK_STOCK_COUNTS;
+    cachedCounts = [];
     return cachedCounts;
   }
 }
@@ -73,7 +72,7 @@ function getSnapshot(): StockCountSessionRecord[] {
 }
 
 function getServerSnapshot(): StockCountSessionRecord[] {
-  return MOCK_STOCK_COUNTS;
+  return [];
 }
 
 export function useStockCounts(): StockCountSessionRecord[] {
@@ -286,5 +285,5 @@ export function resetStockCountsStore() {
     window.localStorage.removeItem(STOCK_COUNTS_STORAGE_KEY);
   }
   hydrated = true;
-  writeStorage(MOCK_STOCK_COUNTS);
+  writeStorage([]);
 }

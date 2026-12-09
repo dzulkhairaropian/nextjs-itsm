@@ -63,7 +63,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
 import { ItamKpiCard } from "@/modules/itam/components/itam-section-header";
 import {
-  resetMasterStore,
   updateMasterCollection,
   useMasterDataset,
 } from "@/modules/master/master-store";
@@ -497,10 +496,6 @@ export function MasterCatalogView() {
       <MasterSectionHeader
         title="Master Data — Item Catalog"
         description="Manage product models, extensible CI definitions, EULA categories, manufacturers, and approved vendors."
-        onResetDemo={() => {
-          resetMasterStore();
-          toast.success("Catalog reset to baseline demo records.");
-        }}
         actions={
           <Button type="button" size="sm" onClick={openCreate}>
             <PlusIcon data-icon="inline-start" />

@@ -3,56 +3,56 @@
 import { useSyncExternalStore } from "react";
 import {
   deriveCategoryCode,
-  INITIAL_MASTER_DATASET,
+  EMPTY_MASTER_DATASET,
   type MasterDataset,
 } from "./mock-master";
 
-export const MASTER_STORAGE_KEY = "itsm_master_data_v1";
+export const MASTER_STORAGE_KEY = "itsm_master_data_v2";
 
 const EMPTY_LISTENERS = new Set<() => void>();
-let cachedDataset: MasterDataset = INITIAL_MASTER_DATASET;
+let cachedDataset: MasterDataset = EMPTY_MASTER_DATASET;
 let hasHydrated = false;
 
 function readFromStorage(): MasterDataset {
   if (typeof window === "undefined") {
-    return INITIAL_MASTER_DATASET;
+    return EMPTY_MASTER_DATASET;
   }
   try {
     const raw = window.localStorage.getItem(MASTER_STORAGE_KEY);
     if (!raw) {
-      cachedDataset = INITIAL_MASTER_DATASET;
+      cachedDataset = EMPTY_MASTER_DATASET;
       return cachedDataset;
     }
     const parsed = JSON.parse(raw) as Partial<MasterDataset>;
     cachedDataset = {
-      entities: parsed.entities ?? INITIAL_MASTER_DATASET.entities,
-      locations: parsed.locations ?? INITIAL_MASTER_DATASET.locations,
-      departments: parsed.departments ?? INITIAL_MASTER_DATASET.departments,
-      positions: parsed.positions ?? INITIAL_MASTER_DATASET.positions,
+      entities: parsed.entities ?? EMPTY_MASTER_DATASET.entities,
+      locations: parsed.locations ?? EMPTY_MASTER_DATASET.locations,
+      departments: parsed.departments ?? EMPTY_MASTER_DATASET.departments,
+      positions: parsed.positions ?? EMPTY_MASTER_DATASET.positions,
       assetDefinitions:
-        parsed.assetDefinitions ?? INITIAL_MASTER_DATASET.assetDefinitions,
+        parsed.assetDefinitions ?? EMPTY_MASTER_DATASET.assetDefinitions,
       productModels:
-        parsed.productModels ?? INITIAL_MASTER_DATASET.productModels,
+        parsed.productModels ?? EMPTY_MASTER_DATASET.productModels,
       categories: (
-        parsed.categories ?? INITIAL_MASTER_DATASET.categories
+        parsed.categories ?? EMPTY_MASTER_DATASET.categories
       ).map((cat) => ({
         ...cat,
         code: cat.code || deriveCategoryCode(cat.name),
       })),
-      brands: parsed.brands ?? INITIAL_MASTER_DATASET.brands,
-      vendors: parsed.vendors ?? INITIAL_MASTER_DATASET.vendors,
-      statusLabels: parsed.statusLabels ?? INITIAL_MASTER_DATASET.statusLabels,
-      priorities: parsed.priorities ?? INITIAL_MASTER_DATASET.priorities,
+      brands: parsed.brands ?? EMPTY_MASTER_DATASET.brands,
+      vendors: parsed.vendors ?? EMPTY_MASTER_DATASET.vendors,
+      statusLabels: parsed.statusLabels ?? EMPTY_MASTER_DATASET.statusLabels,
+      priorities: parsed.priorities ?? EMPTY_MASTER_DATASET.priorities,
       numberingRules:
-        parsed.numberingRules ?? INITIAL_MASTER_DATASET.numberingRules,
+        parsed.numberingRules ?? EMPTY_MASTER_DATASET.numberingRules,
       depreciationRules:
-        parsed.depreciationRules ?? INITIAL_MASTER_DATASET.depreciationRules,
+        parsed.depreciationRules ?? EMPTY_MASTER_DATASET.depreciationRules,
       customFieldsets:
-        parsed.customFieldsets ?? INITIAL_MASTER_DATASET.customFieldsets,
+        parsed.customFieldsets ?? EMPTY_MASTER_DATASET.customFieldsets,
     };
     return cachedDataset;
   } catch {
-    cachedDataset = INITIAL_MASTER_DATASET;
+    cachedDataset = EMPTY_MASTER_DATASET;
     return cachedDataset;
   }
 }
@@ -94,7 +94,7 @@ function getSnapshot(): MasterDataset {
 }
 
 function getServerSnapshot(): MasterDataset {
-  return INITIAL_MASTER_DATASET;
+  return EMPTY_MASTER_DATASET;
 }
 
 export function useMasterDataset(): MasterDataset {
@@ -126,7 +126,7 @@ export function resetMasterStore() {
     window.localStorage.removeItem(MASTER_STORAGE_KEY);
   }
   hasHydrated = true;
-  writeToStorage(INITIAL_MASTER_DATASET);
+  writeToStorage(EMPTY_MASTER_DATASET);
 }
 
 export function formatNumberingPreview(

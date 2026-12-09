@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { IamDbHydrator } from "@/modules/iam/components/iam-db-hydrator";
+import { loadIamDatasetForCurrentActor } from "@/modules/iam/queries";
 import { MasterDbHydrator } from "@/modules/master/components/master-db-hydrator";
 import { loadMasterDatasetForCurrentActor } from "@/modules/master/queries";
 
@@ -10,11 +12,15 @@ async function MasterDbLoader({
   children: React.ReactNode;
 }) {
   const { companyCode } = await params;
-  const dataset = await loadMasterDatasetForCurrentActor(companyCode);
+  const [dataset, iamDataset] = await Promise.all([
+    loadMasterDatasetForCurrentActor(companyCode),
+    loadIamDatasetForCurrentActor(companyCode),
+  ]);
 
   return (
     <>
       <MasterDbHydrator dataset={dataset} />
+      <IamDbHydrator dataset={iamDataset} />
       {children}
     </>
   );

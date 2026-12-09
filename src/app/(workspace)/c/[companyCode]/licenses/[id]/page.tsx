@@ -1,16 +1,11 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LicenseDetailRouteShell } from "@/modules/licenses/license-route-shells";
-import { MOCK_LICENSES } from "@/modules/licenses/mock-licenses";
 
 export const metadata = {
   title: "License Details | Diastika ITSM",
   description: "License pool specifications, key visibility, and seat allocations.",
 };
-
-export function generateStaticParams() {
-  return MOCK_LICENSES.map((item) => ({ id: item.id }));
-}
 
 async function LicenseDetailLoader({
   params,

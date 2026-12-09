@@ -35,7 +35,6 @@ import {
   PlusIcon,
   PrinterIcon,
   QrCodeIcon,
-  RotateCcwIcon,
   SearchIcon,
   SlidersHorizontalIcon,
   Trash2Icon,
@@ -108,14 +107,12 @@ import {
   deleteAssetInStore,
   exportAssetsToCsv,
   exportAssetsToXlsx,
-  resetAssetsStore,
   useAssets,
 } from "@/modules/itam/asset-store";
 import {
   type AssetRecord,
   getPreviousAssetHolder,
   getWarrantyState,
-  MOCK_ASSETS,
 } from "@/modules/itam/mock-assets";
 import { AssetStatusBadge, WarrantyBadge } from "./asset-badges";
 import { AssetKanbanBoard } from "./asset-kanban-board";
@@ -181,7 +178,6 @@ export function AssetsDataTable() {
         : null,
     [assets, inspectAssetId],
   );
-  const isModified = assets !== MOCK_ASSETS;
 
   const entityScopedAssets = useMemo(
     () =>
@@ -549,20 +545,6 @@ export function AssetsDataTable() {
         description="Track hardware lifecycle, active equipment handovers, and linked service tickets across Group A."
         actions={
           <>
-            {isModified ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  resetAssetsStore();
-                  setRowSelection({});
-                  toast.info("Restored default demo assets");
-                }}
-              >
-                <RotateCcwIcon data-icon="inline-start" />
-                Reset Demo
-              </Button>
-            ) : null}
             <ExportMenuButton
               label="Export"
               onExportCsv={() => {

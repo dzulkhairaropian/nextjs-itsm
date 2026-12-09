@@ -6,7 +6,6 @@ import {
   ClipboardCheckIcon,
   ClockIcon,
   PlusIcon,
-  RotateCcwIcon,
   SearchIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -61,7 +60,6 @@ import {
 import {
   computeOpnameSummary,
   deleteStockCountInStore,
-  resetStockCountsStore,
   useStockCounts,
 } from "@/modules/stock-counts/stock-count-store";
 import { deleteStockCountFromUiAction } from "@/modules/stock-counts/ui-actions";
@@ -184,18 +182,6 @@ export function StockCountsLedgerView() {
         description="Run scheduled warehouse and floor audits using QR/Barcode scanning and reconcile physical vs ledger stock."
         actions={
           <>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                resetStockCountsStore();
-                toast.success("Stock Opname sessions reset to demo state.");
-              }}
-            >
-              <RotateCcwIcon data-icon="inline-start" />
-              Reset Demo Data
-            </Button>
             <ExportMenuButton
               onExportCsv={handleExportCsv}
               onExportXlsx={handleExportXlsx}

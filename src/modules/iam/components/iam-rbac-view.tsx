@@ -50,7 +50,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAppAbility } from "@/components/ability-context";
 import { cn } from "@/lib/utils";
 import {
-  resetIamStore,
   toggleRolePermissionInStore,
   updateIamCollection,
   useIamDataset,
@@ -162,10 +161,6 @@ export function IamRbacView() {
       <MasterSectionHeader
         title="Master Data — IAM & RBAC Matrix"
         description="Control employee accounts, multi-entity role scopes (Group vs PT), technician groups, and per-module permissions."
-        onResetDemo={() => {
-          resetIamStore();
-          toast.success("IAM & RBAC permissions reset to baseline demo state.");
-        }}
         actions={
           activeTab === "roles" ? (
             <Button type="button" size="sm" onClick={() => setRoleOpen(true)}>

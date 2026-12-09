@@ -29,7 +29,6 @@ import {
   PencilIcon,
   PlusIcon,
   PrinterIcon,
-  RotateCcwIcon,
   SearchIcon,
   Trash2Icon,
   WalletIcon,
@@ -92,14 +91,12 @@ import {
   deleteConsumableInStore,
   exportConsumablesToCsv,
   exportConsumablesToXlsx,
-  resetConsumablesStore,
   useConsumables,
 } from "@/modules/consumables/consumable-store";
 import { deleteConsumableFromUiAction } from "@/modules/consumables/ui-actions";
 import {
   type ConsumableRecord,
   getStockHealth,
-  MOCK_CONSUMABLES,
   type StockHealth,
 } from "@/modules/consumables/mock-consumables";
 import { formatIdr } from "@/modules/itam/mock-assets";
@@ -159,7 +156,6 @@ export function ConsumablesInventoryView() {
       inspectId ? items.find((item) => item.id === inspectId) ?? null : null,
     [inspectId, items],
   );
-  const isModified = items !== MOCK_CONSUMABLES;
 
   const summary = useMemo(() => {
     let healthy = 0;
@@ -470,19 +466,6 @@ export function ConsumablesInventoryView() {
         description="Manage non-serialized IT supplies, warehouse minimum thresholds, handover issuance, and rack QR labels across Group A."
         actions={
           <>
-            {isModified ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  resetConsumablesStore();
-                  toast.info("Restored default consumable SKUs");
-                }}
-              >
-                <RotateCcwIcon data-icon="inline-start" />
-                Reset Demo
-              </Button>
-            ) : null}
             <ExportMenuButton
               label="Export"
               onExportCsv={() => {

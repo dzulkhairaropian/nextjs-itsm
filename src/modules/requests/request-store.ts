@@ -5,24 +5,22 @@ import { getTodayIsoDate } from "@/modules/itam/asset-store";
 import {
   type AssetKitRecord,
   type AssetRequestRecord,
-  MOCK_ASSET_KITS,
-  MOCK_ASSET_REQUESTS,
   type RequestStatusCode,
   type RequestType,
 } from "@/modules/requests/mock-requests";
 import type { KitItemTemplate } from "@/modules/requests/schema";
 
-const REQUESTS_KEY = "itsm_asset_requests_v1";
-const KITS_KEY = "itsm_asset_kits_v1";
+const REQUESTS_KEY = "itsm_asset_requests_v2";
+const KITS_KEY = "itsm_asset_kits_v2";
 
 const reqListeners = new Set<() => void>();
 const kitListeners = new Set<() => void>();
 
 let cachedReqJson: string | null = null;
-let cachedRequests: AssetRequestRecord[] = MOCK_ASSET_REQUESTS;
+let cachedRequests: AssetRequestRecord[] = [];
 
 let cachedKitJson: string | null = null;
-let cachedKits: AssetKitRecord[] = MOCK_ASSET_KITS;
+let cachedKits: AssetKitRecord[] = [];
 
 function notifyReq() {
   for (const fn of reqListeners) fn();
@@ -33,13 +31,13 @@ function notifyKit() {
 }
 
 function readReqSnapshot(): AssetRequestRecord[] {
-  if (typeof window === "undefined") return MOCK_ASSET_REQUESTS;
+  if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(REQUESTS_KEY);
     if (raw === cachedReqJson) return cachedRequests;
     if (!raw) {
       cachedReqJson = null;
-      cachedRequests = MOCK_ASSET_REQUESTS;
+      cachedRequests = [];
       return cachedRequests;
     }
     const parsed = JSON.parse(raw) as AssetRequestRecord[];
@@ -51,7 +49,7 @@ function readReqSnapshot(): AssetRequestRecord[] {
   } catch {
     // Fallback
   }
-  return MOCK_ASSET_REQUESTS;
+  return [];
 }
 
 function writeReqSnapshot(next: AssetRequestRecord[]) {
@@ -69,13 +67,13 @@ function writeReqSnapshot(next: AssetRequestRecord[]) {
 }
 
 function readKitSnapshot(): AssetKitRecord[] {
-  if (typeof window === "undefined") return MOCK_ASSET_KITS;
+  if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(KITS_KEY);
     if (raw === cachedKitJson) return cachedKits;
     if (!raw) {
       cachedKitJson = null;
-      cachedKits = MOCK_ASSET_KITS;
+      cachedKits = [];
       return cachedKits;
     }
     const parsed = JSON.parse(raw) as AssetKitRecord[];
@@ -87,7 +85,7 @@ function readKitSnapshot(): AssetKitRecord[] {
   } catch {
     // Fallback
   }
-  return MOCK_ASSET_KITS;
+  return [];
 }
 
 function writeKitSnapshot(next: AssetKitRecord[]) {
@@ -111,7 +109,7 @@ export function useAssetRequests(): AssetRequestRecord[] {
       return () => reqListeners.delete(cb);
     },
     readReqSnapshot,
-    () => MOCK_ASSET_REQUESTS,
+    () => [],
   );
 }
 
@@ -122,7 +120,7 @@ export function useAssetKits(): AssetKitRecord[] {
       return () => kitListeners.delete(cb);
     },
     readKitSnapshot,
-    () => MOCK_ASSET_KITS,
+    () => [],
   );
 }
 

@@ -1,16 +1,11 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LicenseEditRouteShell } from "@/modules/licenses/license-route-shells";
-import { MOCK_LICENSES } from "@/modules/licenses/mock-licenses";
 
 export const metadata = {
   title: "Edit License Pool | Diastika ITSM",
   description: "Update software license pool metadata, seats, and expiration settings.",
 };
-
-export function generateStaticParams() {
-  return MOCK_LICENSES.map((item) => ({ id: item.id }));
-}
 
 async function LicenseEditLoader({
   params,

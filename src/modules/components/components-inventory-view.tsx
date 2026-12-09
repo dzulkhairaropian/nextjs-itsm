@@ -26,7 +26,6 @@ import {
   PanelRightIcon,
   PencilIcon,
   PlusIcon,
-  RotateCcwIcon,
   SearchIcon,
   Trash2Icon,
   WalletIcon,
@@ -92,7 +91,6 @@ import {
   deleteComponentInStore,
   exportComponentsToCsv,
   exportComponentsToXlsx,
-  resetComponentsStore,
   useComponents,
 } from "@/modules/components/component-store";
 import { deleteComponentFromUiAction } from "@/modules/components/ui-actions";
@@ -103,7 +101,6 @@ import {
   getComponentHealth,
   getComponentInstalledQty,
   getComponentRemainingQty,
-  MOCK_COMPONENTS,
 } from "@/modules/components/mock-components";
 import { useCan } from "@/components/ability-context";
 import { CodeChip } from "@/components/ds/code-chip";
@@ -158,7 +155,6 @@ export function ComponentsInventoryView() {
     () => (inspectId ? items.find((i) => i.id === inspectId) ?? null : null),
     [inspectId, items],
   );
-  const isModified = items !== MOCK_COMPONENTS;
 
   const summary = useMemo(() => {
     let available = 0;
@@ -447,19 +443,6 @@ export function ComponentsInventoryView() {
         description="Track modular internal parts (RAM, SSD, batteries, keyboards) across spare stock and parent hardware installations."
         actions={
           <>
-            {isModified ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  resetComponentsStore();
-                  toast.info("Restored default components");
-                }}
-              >
-                <RotateCcwIcon data-icon="inline-start" />
-                Reset Demo
-              </Button>
-            ) : null}
             <ExportMenuButton
               label="Export"
               onExportCsv={() => {

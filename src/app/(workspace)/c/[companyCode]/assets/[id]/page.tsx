@@ -3,16 +3,11 @@ import type { Metadata } from "next";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { AssetDetailRouteShell } from "@/modules/itam/components/asset-route-shells";
-import { MOCK_ASSETS } from "@/modules/itam/mock-assets";
 
 export const metadata: Metadata = {
   title: "Asset Detail | ITSM & ITAM Platform",
   description: "Detailed IT asset lifecycle, custody, maintenance, and audit trail.",
 };
-
-export function generateStaticParams() {
-  return MOCK_ASSETS.map((asset) => ({ id: asset.id }));
-}
 
 async function AssetDetailLoader({
   params,
