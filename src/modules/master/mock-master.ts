@@ -19,6 +19,9 @@ export type MasterLocationRecord = {
   entityCode: "GRPA" | "DB" | "ABC" | "DEF";
   path: string;
   city: string;
+  country?: string;
+  postalCode?: string;
+  address?: string;
   isRecursive: boolean;
 };
 

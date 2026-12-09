@@ -2,8 +2,10 @@
 
 import {
   KeyRoundIcon,
+  PencilIcon,
   PlusIcon,
   ShieldCheckIcon,
+  Trash2Icon,
   UserCheckIcon,
   UsersIcon,
 } from "lucide-react";
@@ -54,6 +56,11 @@ import {
   updateIamCollection,
   useIamDataset,
 } from "@/modules/iam/iam-store";
+import type {
+  IamGroupRecord,
+  IamRoleRecord,
+  IamUserRecord,
+} from "@/modules/iam/mock-iam";
 import { RBAC_PERMISSION_CATALOG } from "@/modules/iam/mock-iam";
 import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
 import { ItamKpiCard } from "@/modules/itam/components/itam-section-header";
@@ -86,6 +93,161 @@ export function IamRbacView() {
   const [roleName, setRoleName] = useState("");
   const [roleSlug, setRoleSlug] = useState("");
   const [roleDesc, setRoleDesc] = useState("");
+
+  // Edit dialogs
+  const [userEditOpen, setUserEditOpen] = useState(false);
+  const [editUserId, setEditUserId] = useState("");
+  const [editUserName, setEditUserName] = useState("");
+  const [editUserEmail, setEditUserEmail] = useState("");
+  const [editUserEmployeeNo, setEditUserEmployeeNo] = useState("");
+  const [editUserEntity, setEditUserEntity] = useState<
+    "GRPA" | "DB" | "ABC" | "DEF"
+  >("DB");
+  const [editUserDept, setEditUserDept] = useState("IT");
+  const [editUserPosition, setEditUserPosition] = useState("Staff");
+  const [editUserRoleSlug, setEditUserRoleSlug] = useState("it_technician");
+  const [editUserRecursive, setEditUserRecursive] = useState(false);
+  const [editUserActive, setEditUserActive] = useState(true);
+  const [editUserCanLogin, setEditUserCanLogin] = useState(true);
+
+  const [roleEditOpen, setRoleEditOpen] = useState(false);
+  const [editRoleId, setEditRoleId] = useState("");
+  const [editRoleName, setEditRoleName] = useState("");
+  const [editRoleSlug, setEditRoleSlug] = useState("");
+  const [editRoleDesc, setEditRoleDesc] = useState("");
+  const [editRoleIsSystem, setEditRoleIsSystem] = useState(false);
+
+  const [groupEditOpen, setGroupEditOpen] = useState(false);
+  const [editGroupId, setEditGroupId] = useState("");
+  const [editGroupName, setEditGroupName] = useState("");
+  const [editGroupEntity, setEditGroupEntity] = useState<
+    "GRPA" | "DB" | "ABC" | "DEF"
+  >("DB");
+  const [editGroupRecursive, setEditGroupRecursive] = useState(false);
+  const [editGroupRequester, setEditGroupRequester] = useState(false);
+  const [editGroupAssignable, setEditGroupAssignable] = useState(false);
+  const [editGroupApprover, setEditGroupApprover] = useState(false);
+  const [editGroupMembers, setEditGroupMembers] = useState("");
+
+  function openEditUser(user: IamUserRecord) {
+    setEditUserId(user.id);
+    setEditUserName(user.fullName);
+    setEditUserEmail(user.email);
+    setEditUserEmployeeNo(user.employeeNumber);
+    setEditUserEntity(user.entityCode);
+    setEditUserDept(user.departmentCode);
+    setEditUserPosition(user.positionName);
+    setEditUserRoleSlug(user.roleSlug);
+    setEditUserRecursive(user.scopeRecursive);
+    setEditUserActive(user.isActive);
+    setEditUserCanLogin(user.canLogin);
+    setUserEditOpen(true);
+  }
+
+  function handleEditUser(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editUserName.trim() || !editUserEmail.trim()) {
+      toast.error("Full name and corporate email are required.");
+      return;
+    }
+    updateIamCollection("users", (prev) =>
+      prev.map((row) =>
+        row.id === editUserId
+          ? {
+              ...row,
+              fullName: editUserName.trim(),
+              email: editUserEmail.trim().toLowerCase(),
+              employeeNumber: editUserEmployeeNo.trim() || row.employeeNumber,
+              entityCode: editUserEntity,
+              departmentCode: editUserDept.toUpperCase() || "IT",
+              positionName: editUserPosition.trim() || "Staff",
+              roleSlug: editUserRoleSlug,
+              scopeRecursive: editUserRecursive,
+              isActive: editUserActive,
+              canLogin: editUserCanLogin,
+            }
+          : row,
+      ),
+    );
+    toast.success(`User "${editUserName.trim()}" updated.`);
+    setUserEditOpen(false);
+  }
+
+  function openEditRole(role: IamRoleRecord) {
+    setEditRoleId(role.id);
+    setEditRoleName(role.name);
+    setEditRoleSlug(role.slug);
+    setEditRoleDesc(role.description);
+    setEditRoleIsSystem(role.isSystem);
+    setRoleEditOpen(true);
+  }
+
+  function handleEditRole(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editRoleName.trim()) {
+      toast.error("Role name is required.");
+      return;
+    }
+    const slug = (
+      editRoleSlug.trim() ||
+      editRoleName.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_")
+    ).replace(/^_+|_+$/g, "");
+    updateIamCollection("roles", (prev) =>
+      prev.map((row) =>
+        row.id === editRoleId
+          ? {
+              ...row,
+              name: editRoleName.trim(),
+              slug,
+              description: editRoleDesc.trim() || row.description,
+            }
+          : row,
+      ),
+    );
+    toast.success(`Role "${editRoleName.trim()}" updated.`);
+    setRoleEditOpen(false);
+  }
+
+  function openEditGroup(group: IamGroupRecord) {
+    setEditGroupId(group.id);
+    setEditGroupName(group.name);
+    setEditGroupEntity(group.entityCode);
+    setEditGroupRecursive(group.isRecursive);
+    setEditGroupRequester(group.isRequester);
+    setEditGroupAssignable(group.isAssignable);
+    setEditGroupApprover(group.isApprover);
+    setEditGroupMembers(group.members.join(", "));
+    setGroupEditOpen(true);
+  }
+
+  function handleEditGroup(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editGroupName.trim()) {
+      toast.error("Group name is required.");
+      return;
+    }
+    updateIamCollection("groups", (prev) =>
+      prev.map((row) =>
+        row.id === editGroupId
+          ? {
+              ...row,
+              name: editGroupName.trim(),
+              entityCode: editGroupEntity,
+              isRecursive: editGroupRecursive,
+              isRequester: editGroupRequester,
+              isAssignable: editGroupAssignable,
+              isApprover: editGroupApprover,
+              members: editGroupMembers
+                .split(",")
+                .map((m) => m.trim())
+                .filter(Boolean),
+            }
+          : row,
+      ),
+    );
+    toast.success(`Group "${editGroupName.trim()}" updated.`);
+    setGroupEditOpen(false);
+  }
 
   const activeRole =
     iam.roles.find((r) => r.id === selectedRoleId) ?? iam.roles[0];
@@ -167,12 +329,12 @@ export function IamRbacView() {
               <PlusIcon data-icon="inline-start" />
               Create Custom Role
             </Button>
-          ) : (
+          ) : activeTab === "users" ? (
             <Button type="button" size="sm" onClick={() => setUserOpen(true)}>
               <PlusIcon data-icon="inline-start" />
               Add User
             </Button>
-          )
+          ) : null
         }
       />
 
@@ -279,6 +441,34 @@ export function IamRbacView() {
                       <Badge variant="outline" className="w-fit tabular-nums">
                         {activeRole.permissions.length} active permissions
                       </Badge>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => openEditRole(activeRole)}
+                      >
+                        <PencilIcon data-icon="inline-start" />
+                        Edit Role
+                      </Button>
+                      {!activeRole.isSystem ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            updateIamCollection("roles", (prev) =>
+                              prev.filter((row) => row.id !== activeRole.id),
+                            );
+                            toast.success(`Role "${activeRole.name}" removed.`);
+                          }}
+                        >
+                          <Trash2Icon
+                            data-icon="inline-start"
+                            className="text-destructive"
+                          />
+                          Delete
+                        </Button>
+                      ) : null}
                       <Button
                         type="button"
                         size="sm"
@@ -392,6 +582,7 @@ export function IamRbacView() {
                       <TableHead>Assigned Role</TableHead>
                       <TableHead>Tenant Scope</TableHead>
                       <TableHead>Can Login</TableHead>
+                      <TableHead className="text-right">Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -463,6 +654,32 @@ export function IamRbacView() {
                             }
                           />
                         </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Edit ${user.fullName}`}
+                              onClick={() => openEditUser(user)}
+                            >
+                              <PencilIcon className="size-3.5" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Remove ${user.fullName}`}
+                              onClick={() =>
+                                updateIamCollection("users", (prev) =>
+                                  prev.filter((row) => row.id !== user.id),
+                                )
+                              }
+                            >
+                              <Trash2Icon className="size-3.5 text-destructive" />
+                            </Button>
+                          </div>
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -480,6 +697,7 @@ export function IamRbacView() {
                       <TableHead>Members</TableHead>
                       <TableHead>Assignable (Tech)</TableHead>
                       <TableHead>Approver</TableHead>
+                      <TableHead className="text-right">Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -527,6 +745,32 @@ export function IamRbacView() {
                               )
                             }
                           />
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Edit ${grp.name}`}
+                              onClick={() => openEditGroup(grp)}
+                            >
+                              <PencilIcon className="size-3.5" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Remove ${grp.name}`}
+                              onClick={() =>
+                                updateIamCollection("groups", (prev) =>
+                                  prev.filter((row) => row.id !== grp.id),
+                                )
+                              }
+                            >
+                              <Trash2Icon className="size-3.5 text-destructive" />
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -677,6 +921,289 @@ export function IamRbacView() {
                 Cancel
               </Button>
               <Button type="submit">Create Role</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={userEditOpen} onOpenChange={setUserEditOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Edit Employee / IAM User</DialogTitle>
+            <DialogDescription>
+              Update profile, entity scope, role assignment, and access flags.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleEditUser} className="flex flex-col gap-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="edit-user-name">Full Name *</Label>
+                <Input
+                  id="edit-user-name"
+                  required
+                  value={editUserName}
+                  onChange={(e) => setEditUserName(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="edit-user-email">Corporate Email *</Label>
+                <Input
+                  id="edit-user-email"
+                  type="email"
+                  required
+                  value={editUserEmail}
+                  onChange={(e) => setEditUserEmail(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="edit-user-emp">Employee Number</Label>
+                <Input
+                  id="edit-user-emp"
+                  value={editUserEmployeeNo}
+                  onChange={(e) => setEditUserEmployeeNo(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label>Entity</Label>
+                <Select
+                  value={editUserEntity}
+                  onValueChange={(v) =>
+                    setEditUserEntity(v as "GRPA" | "DB" | "ABC" | "DEF")
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="GRPA">GRPA — Group A</SelectItem>
+                      <SelectItem value="DB">DB — PT Daya Buana</SelectItem>
+                      <SelectItem value="ABC">ABC — PT ABC</SelectItem>
+                      <SelectItem value="DEF">DEF — PT DEF</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="edit-user-dept">Department Code</Label>
+                <Input
+                  id="edit-user-dept"
+                  value={editUserDept}
+                  onChange={(e) => setEditUserDept(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="edit-user-pos">Position</Label>
+                <Input
+                  id="edit-user-pos"
+                  value={editUserPosition}
+                  onChange={(e) => setEditUserPosition(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>Assigned RBAC Role</Label>
+              <Select
+                value={editUserRoleSlug}
+                onValueChange={setEditUserRoleSlug}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {iam.roles.map((role) => (
+                      <SelectItem key={role.id} value={role.slug}>
+                        {role.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                <Label className="text-xs font-normal">Recursive</Label>
+                <Switch
+                  checked={editUserRecursive}
+                  onCheckedChange={setEditUserRecursive}
+                />
+              </div>
+              <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                <Label className="text-xs font-normal">Active</Label>
+                <Switch
+                  checked={editUserActive}
+                  onCheckedChange={setEditUserActive}
+                />
+              </div>
+              <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                <Label className="text-xs font-normal">Can Login</Label>
+                <Switch
+                  checked={editUserCanLogin}
+                  onCheckedChange={setEditUserCanLogin}
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setUserEditOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit">Save Changes</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={roleEditOpen} onOpenChange={setRoleEditOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit RBAC Role</DialogTitle>
+            <DialogDescription>
+              Update role metadata. Manage permissions in the matrix after saving.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleEditRole} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="edit-role-name">Role Name *</Label>
+              <Input
+                id="edit-role-name"
+                required
+                value={editRoleName}
+                onChange={(e) => setEditRoleName(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="edit-role-slug">Slug</Label>
+              <Input
+                id="edit-role-slug"
+                value={editRoleSlug}
+                disabled={editRoleIsSystem}
+                onChange={(e) => setEditRoleSlug(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="edit-role-desc">Description</Label>
+              <Input
+                id="edit-role-desc"
+                value={editRoleDesc}
+                onChange={(e) => setEditRoleDesc(e.target.value)}
+              />
+            </div>
+            {editRoleIsSystem ? (
+              <p className="text-xs text-muted-foreground">
+                This is a system role. Its slug is locked, but name and
+                description can be updated.
+              </p>
+            ) : null}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setRoleEditOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit">Save Changes</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={groupEditOpen} onOpenChange={setGroupEditOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Operational Group</DialogTitle>
+            <DialogDescription>
+              Update group scope, member list, and assignment/approver flags.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleEditGroup} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="edit-group-name">Group Name *</Label>
+              <Input
+                id="edit-group-name"
+                required
+                value={editGroupName}
+                onChange={(e) => setEditGroupName(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>Entity</Label>
+              <Select
+                value={editGroupEntity}
+                onValueChange={(v) =>
+                  setEditGroupEntity(v as "GRPA" | "DB" | "ABC" | "DEF")
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="GRPA">GRPA — Group A</SelectItem>
+                    <SelectItem value="DB">DB — PT Daya Buana</SelectItem>
+                    <SelectItem value="ABC">ABC — PT ABC</SelectItem>
+                    <SelectItem value="DEF">DEF — PT DEF</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="edit-group-members">Members</Label>
+              <Input
+                id="edit-group-members"
+                value={editGroupMembers}
+                onChange={(e) => setEditGroupMembers(e.target.value)}
+                placeholder="Comma-separated, e.g. Alex Pratama, Nadia Putri"
+              />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                <Label className="text-xs font-normal">Recursive</Label>
+                <Switch
+                  checked={editGroupRecursive}
+                  onCheckedChange={setEditGroupRecursive}
+                />
+              </div>
+              <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                <Label className="text-xs font-normal">Requester</Label>
+                <Switch
+                  checked={editGroupRequester}
+                  onCheckedChange={setEditGroupRequester}
+                />
+              </div>
+              <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                <Label className="text-xs font-normal">Assignable</Label>
+                <Switch
+                  checked={editGroupAssignable}
+                  onCheckedChange={setEditGroupAssignable}
+                />
+              </div>
+              <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                <Label className="text-xs font-normal">Approver</Label>
+                <Switch
+                  checked={editGroupApprover}
+                  onCheckedChange={setEditGroupApprover}
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setGroupEditOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit">Save Changes</Button>
             </DialogFooter>
           </form>
         </DialogContent>

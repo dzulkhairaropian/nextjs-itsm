@@ -5,6 +5,7 @@ import {
   FileCode2Icon,
   GaugeIcon,
   HashIcon,
+  PencilIcon,
   PlusIcon,
   SlidersHorizontalIcon,
   Trash2Icon,
@@ -59,7 +60,13 @@ import {
   updateMasterCollection,
   useMasterDataset,
 } from "@/modules/master/master-store";
-import type { MasterStatusLabelRecord } from "@/modules/master/mock-master";
+import type {
+  MasterCustomFieldsetRecord,
+  MasterDepreciationRuleRecord,
+  MasterNumberingRuleRecord,
+  MasterPriorityRecord,
+  MasterStatusLabelRecord,
+} from "@/modules/master/mock-master";
 import { MasterSectionHeader, MasterToneBadge } from "./master-section-header";
 
 type RulesTab = "statuses" | "priorities" | "numbering" | "depreciation";
@@ -126,6 +133,177 @@ export function MasterRulesView() {
   const [ruleField, setRuleField] = useState("ticket_code");
   const [rulePattern, setRulePattern] = useState("TKT/{ENTITY_CODE}/{YYMM}/{SEQ:4}");
   const [ruleReset, setRuleReset] = useState<"per_day" | "per_month" | "per_year" | "never">("per_month");
+
+  // Edit dialog (shared across statuses / priorities / numbering / depreciation / fieldsets)
+  const [editOpen, setEditOpen] = useState(false);
+  const [editKind, setEditKind] = useState<
+    "statuses" | "priorities" | "numbering" | "depreciation" | "fieldsets"
+  >("statuses");
+  const [editId, setEditId] = useState("");
+  const [editCode, setEditCode] = useState("");
+  const [editName, setEditName] = useState("");
+  const [editDomain, setEditDomain] = useState<"it_asset" | "ticket">("it_asset");
+  const [editIcon, setEditIcon] = useState("sparkles");
+  const [editTone, setEditTone] = useState<StatusTone>("purple");
+  const [editActive, setEditActive] = useState(true);
+  const [editSortOrder, setEditSortOrder] = useState(1);
+  const [editTto, setEditTto] = useState(60);
+  const [editTtr, setEditTtr] = useState(240);
+  const [editTargetField, setEditTargetField] = useState("ticket_code");
+  const [editPattern, setEditPattern] = useState("");
+  const [editReset, setEditReset] = useState<
+    "per_day" | "per_month" | "per_year" | "never"
+  >("per_month");
+  const [editNextSeq, setEditNextSeq] = useState(1);
+  const [editMonths, setEditMonths] = useState(36);
+  const [editMethod, setEditMethod] = useState<
+    "straight_line" | "declining_balance"
+  >("straight_line");
+  const [editMinValue, setEditMinValue] = useState(0);
+  const [editDescription, setEditDescription] = useState("");
+
+  function openEditStatus(item: MasterStatusLabelRecord) {
+    setEditKind("statuses");
+    setEditId(item.id);
+    setEditCode(item.code);
+    setEditName(item.name);
+    setEditDomain(item.domain);
+    setEditIcon(item.icon);
+    setEditTone(item.colorTone);
+    setEditOpen(true);
+  }
+
+  function openEditPriority(item: MasterPriorityRecord) {
+    setEditKind("priorities");
+    setEditId(item.id);
+    setEditCode(item.code);
+    setEditName(item.name);
+    setEditIcon(item.icon);
+    setEditTone(item.colorTone);
+    setEditSortOrder(item.sortOrder);
+    setEditTto(item.defaultTtoMinutes);
+    setEditTtr(item.defaultTtrMinutes);
+    setEditActive(item.isActive);
+    setEditOpen(true);
+  }
+
+  function openEditNumbering(item: MasterNumberingRuleRecord) {
+    setEditKind("numbering");
+    setEditId(item.id);
+    setEditName(item.label);
+    setEditTargetField(item.targetField);
+    setEditPattern(item.pattern);
+    setEditReset(item.resetScope);
+    setEditNextSeq(item.nextSeq);
+    setEditActive(item.isActive);
+    setEditOpen(true);
+  }
+
+  function openEditDepreciation(item: MasterDepreciationRuleRecord) {
+    setEditKind("depreciation");
+    setEditId(item.id);
+    setEditName(item.name);
+    setEditMonths(item.months);
+    setEditMethod(item.method);
+    setEditMinValue(item.minimumValueIdr);
+    setEditOpen(true);
+  }
+
+  function openEditFieldset(item: MasterCustomFieldsetRecord) {
+    setEditKind("fieldsets");
+    setEditId(item.id);
+    setEditName(item.name);
+    setEditDescription(item.description);
+    setEditOpen(true);
+  }
+
+  function handleEditSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editName.trim()) {
+      toast.error("Name is required.");
+      return;
+    }
+
+    if (editKind === "statuses") {
+      updateMasterCollection("statusLabels", (prev) =>
+        prev.map((row) =>
+          row.id === editId
+            ? {
+                ...row,
+                code: editCode.trim().toUpperCase(),
+                name: editName.trim(),
+                domain: editDomain,
+                icon: editIcon,
+                colorTone: editTone,
+              }
+            : row,
+        ),
+      );
+    } else if (editKind === "priorities") {
+      updateMasterCollection("priorities", (prev) =>
+        prev.map((row) =>
+          row.id === editId
+            ? {
+                ...row,
+                code: editCode.trim().toUpperCase(),
+                name: editName.trim(),
+                icon: editIcon,
+                colorTone: editTone,
+                sortOrder: editSortOrder,
+                defaultTtoMinutes: editTto,
+                defaultTtrMinutes: editTtr,
+                isActive: editActive,
+              }
+            : row,
+        ),
+      );
+    } else if (editKind === "numbering") {
+      updateMasterCollection("numberingRules", (prev) =>
+        prev.map((row) =>
+          row.id === editId
+            ? {
+                ...row,
+                label: editName.trim(),
+                targetField: editTargetField.trim(),
+                pattern: editPattern.trim(),
+                resetScope: editReset,
+                nextSeq: editNextSeq,
+                isActive: editActive,
+              }
+            : row,
+        ),
+      );
+    } else if (editKind === "depreciation") {
+      updateMasterCollection("depreciationRules", (prev) =>
+        prev.map((row) =>
+          row.id === editId
+            ? {
+                ...row,
+                name: editName.trim(),
+                months: editMonths,
+                method: editMethod,
+                minimumValueIdr: editMinValue,
+              }
+            : row,
+        ),
+      );
+    } else {
+      updateMasterCollection("customFieldsets", (prev) =>
+        prev.map((row) =>
+          row.id === editId
+            ? {
+                ...row,
+                name: editName.trim(),
+                description: editDescription.trim(),
+              }
+            : row,
+        ),
+      );
+    }
+
+    toast.success(`"${editName.trim()}" updated.`);
+    setEditOpen(false);
+  }
 
   function toggleStatusFlag(id: string, key: StatusFlagKey, nextVal: boolean) {
     updateMasterCollection("statusLabels", (prev) =>
@@ -197,12 +375,12 @@ export function MasterRulesView() {
               <PlusIcon data-icon="inline-start" />
               Add Numbering Rule
             </Button>
-          ) : (
+          ) : activeTab === "statuses" ? (
             <Button type="button" size="sm" onClick={() => setStatusOpen(true)}>
               <PlusIcon data-icon="inline-start" />
               Add Status Label
             </Button>
-          )
+          ) : null
         }
       />
 
@@ -312,19 +490,30 @@ export function MasterRulesView() {
                           </TableCell>
                         ))}
                         <TableCell className="text-right">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-xs"
-                            aria-label={`Remove ${st.name}`}
-                            onClick={() =>
-                              updateMasterCollection("statusLabels", (prev) =>
-                                prev.filter((row) => row.id !== st.id),
-                              )
-                            }
-                          >
-                            <Trash2Icon className="size-3.5 text-destructive" />
-                          </Button>
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Edit ${st.name}`}
+                              onClick={() => openEditStatus(st)}
+                            >
+                              <PencilIcon className="size-3.5" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Remove ${st.name}`}
+                              onClick={() =>
+                                updateMasterCollection("statusLabels", (prev) =>
+                                  prev.filter((row) => row.id !== st.id),
+                                )
+                              }
+                            >
+                              <Trash2Icon className="size-3.5 text-destructive" />
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -344,6 +533,7 @@ export function MasterRulesView() {
                       <TableHead>Default TTO</TableHead>
                       <TableHead>Default TTR</TableHead>
                       <TableHead>Active</TableHead>
+                      <TableHead className="text-right">Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -380,6 +570,32 @@ export function MasterRulesView() {
                               )
                             }
                           />
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Edit ${pri.name}`}
+                              onClick={() => openEditPriority(pri)}
+                            >
+                              <PencilIcon className="size-3.5" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Remove ${pri.name}`}
+                              onClick={() =>
+                                updateMasterCollection("priorities", (prev) =>
+                                  prev.filter((row) => row.id !== pri.id),
+                                )
+                              }
+                            >
+                              <Trash2Icon className="size-3.5 text-destructive" />
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -442,6 +658,7 @@ export function MasterRulesView() {
                       <TableHead>Reset Scope</TableHead>
                       <TableHead>Next Seq</TableHead>
                       <TableHead>Active</TableHead>
+                      <TableHead className="text-right">Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -489,6 +706,32 @@ export function MasterRulesView() {
                               }
                             />
                           </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex items-center justify-end gap-1">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-xs"
+                                aria-label={`Edit ${rule.label}`}
+                                onClick={() => openEditNumbering(rule)}
+                              >
+                                <PencilIcon className="size-3.5" />
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-xs"
+                                aria-label={`Remove ${rule.label}`}
+                                onClick={() =>
+                                  updateMasterCollection("numberingRules", (prev) =>
+                                    prev.filter((row) => row.id !== rule.id),
+                                  )
+                                }
+                              >
+                                <Trash2Icon className="size-3.5 text-destructive" />
+                              </Button>
+                            </div>
+                          </TableCell>
                         </TableRow>
                       );
                     })}
@@ -510,6 +753,7 @@ export function MasterRulesView() {
                         <TableHead>Method</TableHead>
                         <TableHead>Useful Life</TableHead>
                         <TableHead>Residual / Minimum Value</TableHead>
+                        <TableHead className="text-right">Action</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -524,6 +768,17 @@ export function MasterRulesView() {
                           </TableCell>
                           <TableCell className="tabular-nums">
                             Rp {dep.minimumValueIdr.toLocaleString("id-ID")}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Edit ${dep.name}`}
+                              onClick={() => openEditDepreciation(dep)}
+                            >
+                              <PencilIcon className="size-3.5" />
+                            </Button>
                           </TableCell>
                         </TableRow>
                       ))}
@@ -552,9 +807,20 @@ export function MasterRulesView() {
                             {fs.description}
                           </p>
                         </div>
-                        <Badge variant="secondary">
-                          {fs.fields.length} fields
-                        </Badge>
+                        <div className="flex items-center gap-1.5">
+                          <Badge variant="secondary">
+                            {fs.fields.length} fields
+                          </Badge>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-xs"
+                            aria-label={`Edit ${fs.name}`}
+                            onClick={() => openEditFieldset(fs)}
+                          >
+                            <PencilIcon className="size-3.5" />
+                          </Button>
+                        </div>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {fs.fields.map((field) => (
@@ -743,6 +1009,275 @@ export function MasterRulesView() {
                 Cancel
               </Button>
               <Button type="submit">Save Rule</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>
+              Edit{" "}
+              {editKind === "statuses"
+                ? "Status Label"
+                : editKind === "priorities"
+                  ? "SLA Priority"
+                  : editKind === "numbering"
+                    ? "Numbering Rule"
+                    : editKind === "depreciation"
+                      ? "Depreciation Rule"
+                      : "Custom Fieldset"}
+            </DialogTitle>
+            <DialogDescription>
+              Update this master governance record in place.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleEditSubmit} className="flex flex-col gap-4">
+            {editKind === "statuses" || editKind === "priorities" ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="edit-rules-code">Code *</Label>
+                  <Input
+                    id="edit-rules-code"
+                    required
+                    value={editCode}
+                    onChange={(e) => setEditCode(e.target.value)}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="edit-rules-name">Display Label *</Label>
+                  <Input
+                    id="edit-rules-name"
+                    required
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="edit-rules-name">Name *</Label>
+                <Input
+                  id="edit-rules-name"
+                  required
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                />
+              </div>
+            )}
+
+            {editKind === "statuses" ? (
+              <div className="flex flex-col gap-1.5">
+                <Label>Domain</Label>
+                <Select
+                  value={editDomain}
+                  onValueChange={(v) => setEditDomain(v as "it_asset" | "ticket")}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="it_asset">IT Asset</SelectItem>
+                      <SelectItem value="ticket">Service Ticket</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
+
+            {editKind === "statuses" || editKind === "priorities" ? (
+              <div className="flex flex-col gap-1.5">
+                <Label>Icon &amp; Semantic Tone</Label>
+                <IconPicker
+                  icon={editIcon}
+                  tone={editTone}
+                  previewLabel={editName.trim() || "Preview"}
+                  onChange={(next) => {
+                    setEditIcon(next.icon);
+                    setEditTone(next.tone);
+                  }}
+                />
+              </div>
+            ) : null}
+
+            {editKind === "priorities" ? (
+              <>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="edit-rules-sort">Sort Order</Label>
+                    <Input
+                      id="edit-rules-sort"
+                      type="number"
+                      value={editSortOrder}
+                      onChange={(e) => setEditSortOrder(Number(e.target.value))}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="edit-rules-tto">TTO (min)</Label>
+                    <Input
+                      id="edit-rules-tto"
+                      type="number"
+                      value={editTto}
+                      onChange={(e) => setEditTto(Number(e.target.value))}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="edit-rules-ttr">TTR (min)</Label>
+                    <Input
+                      id="edit-rules-ttr"
+                      type="number"
+                      value={editTtr}
+                      onChange={(e) => setEditTtr(Number(e.target.value))}
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                  <Label className="text-sm font-normal">Active</Label>
+                  <Switch
+                    checked={editActive}
+                    onCheckedChange={setEditActive}
+                  />
+                </div>
+              </>
+            ) : null}
+
+            {editKind === "numbering" ? (
+              <>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="edit-rules-field">Target Field Key</Label>
+                  <Input
+                    id="edit-rules-field"
+                    value={editTargetField}
+                    onChange={(e) => setEditTargetField(e.target.value)}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="edit-rules-pattern">Pattern *</Label>
+                  <Input
+                    id="edit-rules-pattern"
+                    required
+                    value={editPattern}
+                    onChange={(e) => setEditPattern(e.target.value)}
+                    className="font-mono text-xs"
+                  />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1.5">
+                    <Label>Reset Scope</Label>
+                    <Select
+                      value={editReset}
+                      onValueChange={(v) =>
+                        setEditReset(
+                          v as "per_day" | "per_month" | "per_year" | "never",
+                        )
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          <SelectItem value="per_day">Per Day</SelectItem>
+                          <SelectItem value="per_month">Per Month</SelectItem>
+                          <SelectItem value="per_year">Per Year</SelectItem>
+                          <SelectItem value="never">Never</SelectItem>
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="edit-rules-seq">Next Sequence</Label>
+                    <Input
+                      id="edit-rules-seq"
+                      type="number"
+                      value={editNextSeq}
+                      onChange={(e) => setEditNextSeq(Number(e.target.value))}
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                  <Label className="text-sm font-normal">Active</Label>
+                  <Switch
+                    checked={editActive}
+                    onCheckedChange={setEditActive}
+                  />
+                </div>
+              </>
+            ) : null}
+
+            {editKind === "depreciation" ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="edit-rules-months">Useful Life (months)</Label>
+                  <Input
+                    id="edit-rules-months"
+                    type="number"
+                    value={editMonths}
+                    onChange={(e) => setEditMonths(Number(e.target.value))}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label>Method</Label>
+                  <Select
+                    value={editMethod}
+                    onValueChange={(v) =>
+                      setEditMethod(
+                        v as "straight_line" | "declining_balance",
+                      )
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="straight_line">
+                          Straight Line
+                        </SelectItem>
+                        <SelectItem value="declining_balance">
+                          Declining Balance
+                        </SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex flex-col gap-1.5 sm:col-span-2">
+                  <Label htmlFor="edit-rules-min">
+                    Residual / Minimum Value (IDR)
+                  </Label>
+                  <Input
+                    id="edit-rules-min"
+                    type="number"
+                    value={editMinValue}
+                    onChange={(e) => setEditMinValue(Number(e.target.value))}
+                  />
+                </div>
+              </div>
+            ) : null}
+
+            {editKind === "fieldsets" ? (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="edit-rules-desc">Description</Label>
+                <Input
+                  id="edit-rules-desc"
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                />
+              </div>
+            ) : null}
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit">Save Changes</Button>
             </DialogFooter>
           </form>
         </DialogContent>
