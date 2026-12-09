@@ -49,6 +49,7 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { TENANT_ENTITIES } from "@/lib/design-system";
+import { OperationsSectionHeader } from "@/modules/operations/components/operations-section-header";
 import {
   REQUEST_STATUS_META,
   type RequestStatusCode,
@@ -176,23 +177,20 @@ export function RequestsQueueView() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Asset &amp; Consumable Request Approvals
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Review employee hardware, peripheral, and onboarding kit requests before BAST dispatch.
-          </p>
-        </div>
-        <Button size="sm" onClick={() => setCreateOpen(true)}>
-          <PlusIcon data-icon="inline-start" />
-          New Request
-        </Button>
-      </div>
+    <div className="flex flex-col gap-5">
+      <OperationsSectionHeader
+        activeSection="requests"
+        title="Asset & Consumable Request Approvals"
+        description="Review employee hardware, peripheral, and onboarding kit requests before BAST dispatch."
+        actions={
+          <Button size="sm" onClick={() => setCreateOpen(true)}>
+            <PlusIcon data-icon="inline-start" />
+            New Request
+          </Button>
+        }
+      />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           label="Total Requests"
           value={counts.total}

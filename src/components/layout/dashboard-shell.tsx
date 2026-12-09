@@ -578,7 +578,7 @@ export function DashboardShell({
           </div>
         </header>
 
-        <main className="mx-auto flex w-full max-w-[1600px] min-w-0 flex-col gap-6 p-4 md:p-6">
+        <main className="mx-auto flex w-full max-w-[1440px] min-w-0 flex-col gap-5 p-4 md:p-6">
           {children}
         </main>
       </SidebarInset>

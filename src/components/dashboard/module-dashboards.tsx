@@ -213,7 +213,7 @@ export function AssetsModuleDashboard() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <DashboardModuleHeader
         title="IT Assets Dashboard"
         description={`Fleet lifecycle, custody history, warranty status, and CapEx for ${entityName}`}
@@ -409,7 +409,7 @@ export function InventoryModuleDashboard() {
   const metrics = useLiveDashboardMetrics(scope);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <DashboardModuleHeader
         title="Consumables, Parts & Opname Dashboard"
         description={`Warehouse stock thresholds, component spares, last recipients, and physical counts for ${entityName}`}
@@ -608,7 +608,7 @@ export function LicensesModuleDashboard() {
   const openSeats = Math.max(0, metrics.totalSeats - metrics.usedSeats);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <DashboardModuleHeader
         title="Licenses & Seats Dashboard"
         description={`Seat allocation, contract expiration radar, and historical seat assignments for ${entityName}`}
@@ -744,7 +744,7 @@ export function ServiceDeskModuleDashboard() {
   const metrics = useLiveDashboardMetrics(scope);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <DashboardModuleHeader
         title="Service Desk & Handovers Dashboard"
         description={`Live ticket queue, SLA compliance, employee handover sign-offs, and KB guides for ${entityName}`}

@@ -65,6 +65,7 @@ import {
   type AssetRecord,
 } from "@/modules/itam/mock-assets";
 import { createAssetsFromUiAction } from "@/modules/itam/ui-actions";
+import { OperationsSectionHeader } from "@/modules/operations/components/operations-section-header";
 import {
   type ImportKind,
   parseCsvImportText,
@@ -365,46 +366,42 @@ export function BulkImportView() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Bulk CSV &amp; Excel Import
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Dry-run validate and batch-import IT Assets or Consumables from CSV/XLSX spreadsheets with automatic tag &amp; SKU numbering.
-          </p>
-        </div>
+    <div className="flex flex-col gap-5">
+      <OperationsSectionHeader
+        activeSection="import"
+        title="Bulk CSV & Excel Import"
+        description="Dry-run validate and batch-import IT Assets or Consumables from CSV/XLSX spreadsheets with automatic tag & SKU numbering."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Select
+              value={kind}
+              onValueChange={(v) => handleKindChange(v as ImportKind)}
+            >
+              <SelectTrigger className="w-44">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="assets">IT Assets Batch</SelectItem>
+                  <SelectItem value="consumables">Consumables Batch</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Select
-            value={kind}
-            onValueChange={(v) => handleKindChange(v as ImportKind)}
-          >
-            <SelectTrigger className="w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value="assets">IT Assets Batch</SelectItem>
-                <SelectItem value="consumables">Consumables Batch</SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleDownloadTemplate}
+            >
+              <DownloadIcon data-icon="inline-start" />
+              Download CSV Template
+            </Button>
+          </div>
+        }
+      />
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleDownloadTemplate}
-          >
-            <DownloadIcon data-icon="inline-start" />
-            Download CSV Template
-          </Button>
-        </div>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3.5 sm:grid-cols-3">
         <KpiMetricCard
           label="Parsed Rows"
           value={parsedRows.length}

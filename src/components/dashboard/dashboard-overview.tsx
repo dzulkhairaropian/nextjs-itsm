@@ -100,7 +100,7 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
   ].filter((c) => c.show);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <DashboardModuleHeader
         title="Executive Operations Overview"
         description={`${entityName} consolidated snapshot for ${userEmail}`}

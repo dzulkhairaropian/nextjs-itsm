@@ -55,7 +55,7 @@ export function GroupDashboardView({ userEmail }: { userEmail: string }) {
   const metrics = useLiveDashboardMetrics("GRPA");
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <DashboardModuleHeader
         title="Group Executive Consolidated Dashboard"
         description={`Live holding rollup across ${TENANT_ENTITIES.length} subsidiaries for ${userEmail}`}

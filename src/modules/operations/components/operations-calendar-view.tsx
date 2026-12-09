@@ -16,14 +16,6 @@ import { toast } from "sonner";
 
 import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import { Badge } from "@/components/ui/badge";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
@@ -59,6 +51,7 @@ import {
   deleteCustomCalendarEvent,
   useCustomCalendarEvents,
 } from "@/modules/operations/calendar-store";
+import { OperationsSectionHeader } from "@/modules/operations/components/operations-section-header";
 import { useStockCounts } from "@/modules/stock-counts/stock-count-store";
 
 type CalendarFilterKey =
@@ -666,35 +659,27 @@ export function OperationsCalendarView() {
   );
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* Compact Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-col gap-0.5">
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">
-            Asset Calendar
-          </h1>
-          <p className="text-xs text-muted-foreground">
-            Track handovers, expected returns, maintenance, warranties, licenses, tickets, and stock audits.
-          </p>
-        </div>
+    <div className="flex flex-col gap-5">
+      <OperationsSectionHeader
+        activeSection="calendar"
+        title="Asset Calendar"
+        description="Schedule and monitor asset check-in due dates, maintenance windows, warranties, licenses, stock audits, and renewals."
+        actions={
+          <Button
+            size="sm"
+            onClick={() => {
+              setNewDate(jumpDate || todayIso);
+              setAddOpen(true);
+            }}
+          >
+            <PlusIcon data-icon="inline-start" />
+            Add Event
+          </Button>
+        }
+      />
 
-        <Breadcrumb>
-          <BreadcrumbList className="text-xs">
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link href={tenantHref("/dashboard")}>Home</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>Asset Calendar</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-      </div>
-
-      {/* Slim Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-2xs">
+      {/* Controls Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 shadow-2xs">
         <div className="flex flex-wrap items-center gap-1.5">
           {filterChips.map((chip) => {
             const active = activeFilter === chip.key;
@@ -713,7 +698,7 @@ export function OperationsCalendarView() {
                     : undefined
                 }
                 className={cn(
-                  "inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-[11px] font-medium transition-colors",
+                  "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors",
                   !active &&
                     "border-border bg-background text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                 )}
@@ -722,8 +707,8 @@ export function OperationsCalendarView() {
                   <span
                     aria-hidden
                     style={{
-                      width: "7px",
-                      height: "7px",
+                      width: "8px",
+                      height: "8px",
                       borderRadius: "9999px",
                       backgroundColor: chip.dotHex,
                       flexShrink: 0,
@@ -731,7 +716,7 @@ export function OperationsCalendarView() {
                   />
                 ) : null}
                 <span>{chip.label}</span>
-                <span className="rounded bg-muted px-1 py-0.5 font-mono text-[10px] font-semibold leading-none tabular-nums text-foreground">
+                <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold leading-none tabular-nums text-foreground">
                   {chip.count}
                 </span>
               </button>
@@ -739,21 +724,21 @@ export function OperationsCalendarView() {
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="relative w-44">
-            <SearchIcon className="pointer-events-none absolute top-1.5 left-2 size-3.5 text-muted-foreground" />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative w-52">
+            <SearchIcon className="pointer-events-none absolute top-2 left-2.5 size-3.5 text-muted-foreground" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search asset, user..."
-              className="h-7 pl-7 pr-6 text-xs"
+              placeholder="Search asset, user, item..."
+              className="h-8 pl-8 pr-7 text-xs"
             />
             {searchQuery ? (
               <button
                 type="button"
                 aria-label="Clear search"
                 onClick={() => setSearchQuery("")}
-                className="absolute top-1.5 right-1.5 text-muted-foreground hover:text-foreground"
+                className="absolute top-2 right-2 text-muted-foreground hover:text-foreground"
               >
                 <XIcon className="size-3.5" />
               </button>
@@ -765,54 +750,42 @@ export function OperationsCalendarView() {
             value={jumpDate}
             onChange={(e) => handleJumpDate(e.target.value)}
             aria-label="Jump to date"
-            className="h-7 w-32 font-mono text-[11px]"
+            className="h-8 w-36 font-mono text-xs"
           />
-
-          <Button
-            size="xs"
-            className="h-7 px-2.5 text-xs"
-            onClick={() => {
-              setNewDate(jumpDate || todayIso);
-              setAddOpen(true);
-            }}
-          >
-            <PlusIcon className="size-3.5" data-icon="inline-start" />
-            Add Event
-          </Button>
         </div>
       </div>
 
-      {/* Compact Interactive Calendar Card */}
+      {/* Interactive Calendar Card */}
       <Card className="gap-0 overflow-hidden py-0">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border px-3.5 py-2">
-          <div className="flex items-center gap-1.5">
-            <div className="inline-flex overflow-hidden rounded-md border border-border bg-background">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+          <div className="flex items-center gap-2">
+            <div className="inline-flex overflow-hidden rounded-lg border border-border bg-background">
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
                 onClick={() => handleNavigate(-1)}
                 aria-label="Previous period"
-                className="h-7 w-7 rounded-none border-r border-border"
+                className="rounded-none border-r border-border"
               >
-                <ChevronLeftIcon className="size-3.5" />
+                <ChevronLeftIcon className="size-4" />
               </Button>
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
                 onClick={() => handleNavigate(1)}
                 aria-label="Next period"
-                className="h-7 w-7 rounded-none"
+                className="rounded-none"
               >
-                <ChevronRightIcon className="size-3.5" />
+                <ChevronRightIcon className="size-4" />
               </Button>
             </div>
             <Button
               type="button"
               variant="secondary"
-              size="xs"
-              className="h-7 px-2.5 text-xs"
+              size="sm"
+              className="h-8"
               onClick={() => {
                 const now = new Date();
                 setCursorDate(now);
@@ -823,7 +796,7 @@ export function OperationsCalendarView() {
             </Button>
           </div>
 
-          <h2 className="text-sm font-semibold tracking-tight text-foreground sm:text-base">
+          <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
             {viewMode === "day"
               ? cursorDate.toLocaleDateString("en-US", {
                   weekday: "long",
@@ -838,19 +811,11 @@ export function OperationsCalendarView() {
             value={viewMode}
             onValueChange={(v) => setViewMode(v as CalendarViewMode)}
           >
-            <TabsList className="h-7">
-              <TabsTrigger value="month" className="px-2.5 text-xs">
-                Month
-              </TabsTrigger>
-              <TabsTrigger value="week" className="px-2.5 text-xs">
-                Week
-              </TabsTrigger>
-              <TabsTrigger value="day" className="px-2.5 text-xs">
-                Day
-              </TabsTrigger>
-              <TabsTrigger value="list" className="px-2.5 text-xs">
-                List
-              </TabsTrigger>
+            <TabsList>
+              <TabsTrigger value="month">Month</TabsTrigger>
+              <TabsTrigger value="week">Week</TabsTrigger>
+              <TabsTrigger value="day">Day</TabsTrigger>
+              <TabsTrigger value="list">List</TabsTrigger>
             </TabsList>
           </Tabs>
         </CardHeader>
@@ -863,17 +828,17 @@ export function OperationsCalendarView() {
                 {WEEKDAYS.map((day) => (
                   <div
                     key={day}
-                    className="border-r border-border px-2 py-1.5 text-center text-[10px] font-semibold tracking-wider text-muted-foreground last:border-r-0"
+                    className="border-r border-border px-3 py-2 text-center text-[11px] font-semibold tracking-wider text-muted-foreground last:border-r-0"
                   >
                     {day}
                   </div>
                 ))}
               </div>
 
-              {/* 42-Day Compact Grid */}
+              {/* 42-Day Standard Grid */}
               <div
                 className="grid grid-cols-7"
-                style={{ gridAutoRows: "minmax(86px, auto)" }}
+                style={{ gridAutoRows: "minmax(108px, auto)" }}
               >
                 {monthGridDays.map((dayDate, idx) => {
                   const dateIso = toIsoDate(dayDate);
@@ -890,7 +855,7 @@ export function OperationsCalendarView() {
                     <div
                       key={dateIso}
                       style={{
-                        minHeight: "86px",
+                        minHeight: "108px",
                         backgroundColor: isToday
                           ? "var(--pastel-lavender)"
                           : !isCurrentMonth || isWeekend
@@ -905,7 +870,7 @@ export function OperationsCalendarView() {
                           ? "inset 0 0 0 1.5px var(--primary)"
                           : undefined,
                       }}
-                      className="group flex flex-col gap-0.5 p-1"
+                      className="group flex flex-col gap-1 p-1.5"
                     >
                       <div className="flex items-center justify-between px-0.5">
                         <button
@@ -923,7 +888,7 @@ export function OperationsCalendarView() {
                               : undefined
                           }
                           className={cn(
-                            "inline-flex size-5 items-center justify-center rounded-full text-[11px] font-medium tabular-nums transition-colors hover:bg-muted",
+                            "inline-flex size-6 items-center justify-center rounded-full text-xs font-medium tabular-nums transition-colors hover:bg-muted",
                             isToday && "font-semibold",
                           )}
                         >
@@ -938,13 +903,13 @@ export function OperationsCalendarView() {
                             setNewDate(dateIso);
                             setAddOpen(true);
                           }}
-                          className="inline-flex size-4 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100"
+                          className="inline-flex size-5 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100"
                         >
-                          <PlusIcon className="size-3" />
+                          <PlusIcon className="size-3.5" />
                         </button>
                       </div>
 
-                      <div className="flex flex-col gap-0.5">
+                      <div className="flex flex-col gap-1">
                         {dayEvents.slice(0, maxInline).map((ev) => {
                           const colors = PILL_HEX[ev.variant];
                           return (
@@ -959,7 +924,7 @@ export function OperationsCalendarView() {
                                 borderLeftWidth: "3px",
                                 borderLeftColor: colors.dot,
                               }}
-                              className="w-full truncate rounded-[4px] border px-1.5 py-0.5 text-left text-[10px] font-medium leading-tight transition-opacity hover:opacity-85"
+                              className="w-full truncate rounded-md border px-2 py-0.5 text-left text-[11px] font-medium transition-opacity hover:opacity-85"
                               title={ev.pillTitle}
                             >
                               {ev.pillTitle}
@@ -972,7 +937,7 @@ export function OperationsCalendarView() {
                             type="button"
                             onClick={() => setDayOverflowIso(dateIso)}
                             style={{ color: "var(--primary)" }}
-                            className="px-1 text-left text-[10px] font-semibold hover:underline"
+                            className="px-1 text-left text-[11px] font-semibold hover:underline"
                           >
                             +{overflowCount} more
                           </button>

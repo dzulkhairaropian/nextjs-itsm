@@ -70,7 +70,7 @@ export function FinanceModuleDashboard() {
   }, [allAssets, allComponents, allConsumables, allLicenses, scope]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <DashboardModuleHeader
         activeModule="finance"
         title="Financial & Book Value Dashboard"
@@ -82,12 +82,13 @@ export function FinanceModuleDashboard() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           label="Total Purchase Cost"
           value={formatIdr(metrics.totalPurchaseCostIdr)}
           hint={`Avg ${formatIdr(metrics.avgAssetCostIdr)} per asset`}
           tone="blush"
+          monoValue
           icon={<WalletIcon className="size-4" />}
         />
         <KpiMetricCard
@@ -95,6 +96,7 @@ export function FinanceModuleDashboard() {
           value={formatIdr(metrics.totalBookValueIdr)}
           hint={`${100 - metrics.depreciatedPct}% remaining carrying value`}
           tone="mint"
+          monoValue
           icon={<LandmarkIcon className="size-4" />}
         />
         <KpiMetricCard
@@ -102,6 +104,7 @@ export function FinanceModuleDashboard() {
           value={formatIdr(metrics.totalAccumulatedDepreciationIdr)}
           hint={`${metrics.depreciatedPct}% straight-line depreciated`}
           tone="peach"
+          monoValue
           icon={<TrendingDownIcon className="size-4" />}
         />
         <KpiMetricCard
@@ -113,11 +116,12 @@ export function FinanceModuleDashboard() {
           )}
           hint={`Maint. TCO: ${formatIdr(metrics.totalMaintenanceCostIdr)}`}
           tone="lavender"
+          monoValue
           icon={<CoinsIcon className="size-4" />}
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Valuation by Hardware Category</CardTitle>

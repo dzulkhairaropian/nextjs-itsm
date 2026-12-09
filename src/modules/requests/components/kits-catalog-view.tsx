@@ -57,6 +57,7 @@ import {
   useAssets,
 } from "@/modules/itam/asset-store";
 import type { AssetKitRecord } from "@/modules/requests/mock-requests";
+import { OperationsSectionHeader } from "@/modules/operations/components/operations-section-header";
 import {
   createKitInStore,
   toggleKitActiveInStore,
@@ -234,25 +235,22 @@ export function KitsCatalogView() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Onboarding Kits &amp; Hardware Bundles
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Predefined multi-item bundles for 1-click onboarding dispatch with atomic BAST &amp; Service Desk ticket creation.
-          </p>
-        </div>
-        {canWrite ? (
-          <Button size="sm" onClick={() => setCreateOpen(true)}>
-            <PlusIcon data-icon="inline-start" />
-            New Kit Template
-          </Button>
-        ) : null}
-      </div>
+    <div className="flex flex-col gap-5">
+      <OperationsSectionHeader
+        activeSection="kits"
+        title="Onboarding Kits & Hardware Bundles"
+        description="Predefined multi-item bundles for 1-click onboarding dispatch with atomic BAST & Service Desk ticket creation."
+        actions={
+          canWrite ? (
+            <Button size="sm" onClick={() => setCreateOpen(true)}>
+              <PlusIcon data-icon="inline-start" />
+              New Kit Template
+            </Button>
+          ) : null
+        }
+      />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3.5 sm:grid-cols-3">
         <KpiMetricCard
           label="Active Kit Templates"
           value={kits.filter((k) => k.isActive).length}
@@ -271,7 +269,7 @@ export function KitsCatalogView() {
           label="Bundled Consumable SKUs"
           value={consumables.filter((c) => c.entityCode === activeEntityCode).length}
           hint="Available peripheral stock"
-          tone="lavender"
+          tone="peach"
           icon={<PackageIcon className="size-4" />}
         />
       </div>
