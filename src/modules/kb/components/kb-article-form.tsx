@@ -307,7 +307,7 @@ export function KbArticleForm({
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex items-center justify-between rounded-xl border border-border px-3.5 py-2.5">
+              <div className="flex items-center justify-between rounded-lg border border-border px-3.5 py-2.5">
                 <Label htmlFor="kb-pin" className="text-sm font-normal">
                   Pin article to top of Knowledge Base
                 </Label>
@@ -317,7 +317,7 @@ export function KbArticleForm({
                   onCheckedChange={setIsPinned}
                 />
               </div>
-              <div className="flex items-center justify-between rounded-xl border border-border px-3.5 py-2.5">
+              <div className="flex items-center justify-between rounded-lg border border-border px-3.5 py-2.5">
                 <Label htmlFor="kb-pub" className="text-sm font-normal">
                   Published (immediately visible)
                 </Label>

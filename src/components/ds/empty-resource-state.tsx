@@ -29,7 +29,7 @@ export function EmptyResourceState({
   return (
     <Card className="mx-auto max-w-lg">
       <CardHeader className="items-center text-center">
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-(--pastel-blush) text-foreground">
+        <span className="flex size-12 items-center justify-center rounded-lg bg-(--pastel-blush) text-foreground">
           <DynamicIcon name={icon} className="size-5" />
         </span>
         <CardTitle className="pt-2">{title}</CardTitle>

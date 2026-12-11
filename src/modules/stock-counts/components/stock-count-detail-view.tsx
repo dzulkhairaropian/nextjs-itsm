@@ -306,7 +306,7 @@ export function StockCountDetailView({ sessionId }: { sessionId: string }) {
             </Button>
           </form>
 
-          <div className="rounded-xl border border-border">
+          <div className="rounded-lg border border-border">
             <Table>
               <TableHeader>
                 <TableRow>

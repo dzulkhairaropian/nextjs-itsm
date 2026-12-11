@@ -272,7 +272,7 @@ export function StockCountNewForm() {
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/35 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/35 p-4">
               <div className="flex flex-col gap-0.5">
                 <span className="text-sm font-medium text-foreground">
                   Snapshot Preview

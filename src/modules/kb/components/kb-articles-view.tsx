@@ -232,7 +232,7 @@ export function KbArticlesView() {
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 shadow-2xs">
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5 shadow-2xs">
         <div className="relative min-w-56 flex-1">
           <SearchIcon className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
           <Input

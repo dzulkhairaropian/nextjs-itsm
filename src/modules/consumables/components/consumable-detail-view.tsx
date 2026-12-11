@@ -128,10 +128,10 @@ export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
         </Button>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-border bg-card">
+      <section className="overflow-hidden rounded-lg border border-border bg-card">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border bg-(--pastel-lavender) px-6 py-5">
           <div className="flex min-w-0 items-start gap-4">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-border bg-card text-foreground">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground">
               <PackageIcon className="size-6" />
             </span>
             <div className="flex min-w-0 flex-col gap-1.5">
@@ -356,7 +356,7 @@ export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4 text-sm">
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl bg-(--pastel-lavender) p-3.5">
+                    <div className="rounded-lg bg-(--pastel-lavender) p-3.5">
                       <span className="text-xs text-muted-foreground">
                         Unit Acquisition Cost
                       </span>
@@ -364,7 +364,7 @@ export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
                         {formatIdr(item.unitCostIdr)} / {item.unit}
                       </p>
                     </div>
-                    <div className="rounded-xl bg-(--pastel-mint) p-3.5">
+                    <div className="rounded-lg bg-(--pastel-mint) p-3.5">
                       <span className="text-xs text-muted-foreground">
                         Recommended Restock Order
                       </span>
@@ -399,7 +399,7 @@ export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4 text-xs">
-              <div className="flex flex-col gap-2 rounded-xl border border-border bg-secondary p-3.5">
+              <div className="flex flex-col gap-2 rounded-lg border border-border bg-secondary p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium text-foreground">
                     Stock Fill vs Target

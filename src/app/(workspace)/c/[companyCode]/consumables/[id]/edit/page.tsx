@@ -25,7 +25,7 @@ export default function EditConsumablePage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-lg" />}>
       <ConsumableEditLoader params={params} />
     </Suspense>
   );

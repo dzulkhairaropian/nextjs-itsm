@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function NewComponentPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-lg" />}>
       <ComponentForm />
     </Suspense>
   );

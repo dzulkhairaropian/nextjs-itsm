@@ -586,7 +586,7 @@ export function AssetsDataTable() {
       {counts.all === 0 ? (
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center gap-4 px-6 py-14 text-center">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-(--pastel-lavender)"><LaptopIcon className="size-7 text-primary" /></div>
+            <div className="flex size-14 items-center justify-center rounded-lg bg-(--pastel-lavender)"><LaptopIcon className="size-7 text-primary" /></div>
             <div className="max-w-md space-y-1">
               <h2 className="text-lg font-semibold">No assets in this inventory</h2>
               <p className="text-sm text-muted-foreground">Register a device to start tracking its status, holder, warranty, and handover history.</p>
@@ -597,7 +597,7 @@ export function AssetsDataTable() {
       ) : null}
 
       {counts.all > 0 ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-xs">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-xs">
           <span className="font-medium text-foreground">Inventory details</span>
           <span className="text-muted-foreground">{counts.all} assets · {new Set(entityScopedAssets.map((asset) => asset.category)).size} categories</span>
           <span className="mx-1 hidden h-4 w-px bg-border sm:block" />
@@ -609,7 +609,7 @@ export function AssetsDataTable() {
       ) : null}
 
       {selectedCount > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-(--pastel-lavender) px-4 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-(--pastel-lavender) px-4 py-2.5">
           <span className="text-sm font-medium text-foreground tabular-nums">
             {selectedCount} asset{selectedCount > 1 ? "s" : ""} selected
           </span>

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -123,10 +123,10 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
         </Button>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-border bg-card">
+      <section className="overflow-hidden rounded-lg border border-border bg-card">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border bg-(--pastel-lavender) px-6 py-5">
           <div className="flex min-w-0 items-start gap-4">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-border bg-card text-foreground">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground">
               <KeyRoundIcon className="size-6" />
             </span>
             <div className="flex min-w-0 flex-col gap-1.5">
@@ -385,7 +385,7 @@ export function LicenseDetailView({ license }: { license: LicenseRecord }) {
               <CardTitle>License Contract &amp; Usage</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-4 text-xs">
-              <div className="flex flex-col gap-2 rounded-xl border border-border bg-secondary p-3.5">
+              <div className="flex flex-col gap-2 rounded-lg border border-border bg-secondary p-3.5">
                 <div className="flex items-center justify-between">
                   <span className="font-medium text-foreground">
                     Allocated Seats

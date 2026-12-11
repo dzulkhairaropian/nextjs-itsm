@@ -246,6 +246,10 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
             entityName: asset.entityName,
             actor: previousHolder,
             recipientOrTarget: `IT Asset Pool (${returnLocation})`,
+            department: returnDeptName ?? asset.departmentName,
+            location: returnLocation,
+            condition: RETURN_CONDITIONS.find((condition) => condition.code === nextStatusCode)?.title ?? nextStatusCode,
+            specifications: [asset.specs.processor, asset.specs.memory, asset.specs.storage, asset.specs.os].filter(Boolean).join(" · "),
             itemCode: asset.assetTag,
             secondaryCode: asset.deviceName,
             itemName: `${asset.brand} ${asset.productName}`,
@@ -260,7 +264,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
   }
 
   return (
-    <form onSubmit={handleConfirmCheckin} className="flex flex-col gap-5">
+    <form onSubmit={handleConfirmCheckin} className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Breadcrumb>
           <BreadcrumbList>
@@ -298,14 +302,15 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
         </Button>
       </div>
 
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-(--pastel-mint) px-6 py-5">
+      <section className="flex flex-wrap items-center justify-between gap-5 rounded-lg border border-border bg-gradient-to-br from-(--pastel-mint) via-card to-card px-6 py-7 shadow-sm sm:px-8">
         <div className="flex min-w-0 items-start gap-3.5">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-card text-foreground">
-            <RotateCcwIcon className="size-5" />
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-primary shadow-sm">
+            <RotateCcwIcon className="size-7" />
           </span>
           <div className="flex min-w-0 flex-col gap-1">
+            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Asset custody · Return</span>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 Asset Check-in &amp; Return Inspection
               </h1>
               <CodeTagBadge code={asset.assetTag} className="bg-card" />
@@ -322,6 +327,12 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
         </Badge>
       </section>
 
+      <div className="grid gap-2 rounded-lg border border-border bg-card p-3 text-xs sm:grid-cols-3" aria-label="Return sections">
+        <div className="rounded-lg bg-(--pastel-mint) px-4 py-3"><span className="font-mono font-bold text-primary">01</span><p className="mt-1 font-semibold">Destination</p><p className="text-muted-foreground">Choose storage and next status</p></div>
+        <div className="rounded-lg bg-(--pastel-lavender) px-4 py-3"><span className="font-mono font-bold text-primary">02</span><p className="mt-1 font-semibold">Inspect condition</p><p className="text-muted-foreground">Record checks and remarks</p></div>
+        <div className="rounded-lg bg-(--pastel-peach) px-4 py-3"><span className="font-mono font-bold text-primary">03</span><p className="mt-1 font-semibold">Confirm return</p><p className="text-muted-foreground">Review the custody release</p></div>
+      </div>
+
       {!isDeployed ? (
         <Alert variant="destructive">
           <AlertTriangleIcon />
@@ -335,7 +346,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
         </Alert>
       ) : null}
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex min-w-0 flex-col gap-5">
           <Card>
             <CardHeader>
@@ -356,7 +367,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
                       aria-pressed={active}
                       onClick={() => handleConditionChange(cond.code)}
                       className={cn(
-                        "flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition-colors",
+                        "flex flex-col items-start gap-1.5 rounded-lg border p-3.5 text-left transition-colors",
                         active
                           ? `${cond.toneClass} ring-1 ring-ring`
                           : "border-border bg-card hover:bg-secondary",
@@ -484,7 +495,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
               </Field>
 
               {nextStatusCode !== "RTD" ? (
-                <div className="flex flex-col gap-3 rounded-xl border border-border bg-(--pastel-peach) p-4">
+                <div className="flex flex-col gap-3 rounded-lg border border-border bg-(--pastel-peach) p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex flex-col gap-0.5">
                       <span className="text-xs font-semibold text-foreground">
@@ -551,7 +562,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
             <CardHeader className="border-b border-border bg-(--pastel-mint) pt-4 pb-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground">
                     <LaptopIcon className="size-4" />
                   </span>
                   <div className="flex min-w-0 flex-col">
@@ -579,7 +590,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
             </CardHeader>
 
             <CardContent className="flex flex-col gap-3 pt-4 text-xs">
-              <div className="flex items-center gap-3 rounded-xl border border-border bg-secondary p-3">
+              <div className="flex items-center gap-3 rounded-lg border border-border bg-secondary p-3">
                 <Avatar size="default">
                   <AvatarFallback>{getInitials(previousHolder)}</AvatarFallback>
                 </Avatar>

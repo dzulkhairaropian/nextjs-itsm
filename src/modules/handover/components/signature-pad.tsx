@@ -127,7 +127,7 @@ export function SignaturePad({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="overflow-hidden rounded-xl border border-dashed border-border bg-[#fffefb]">
+      <div className="overflow-hidden rounded-lg border border-dashed border-border bg-[#fffefb]">
         <canvas
           ref={canvasRef}
           width={CANVAS_WIDTH}

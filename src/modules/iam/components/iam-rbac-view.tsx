@@ -421,7 +421,7 @@ export function IamRbacView() {
               </div>
 
               {activeRole ? (
-                <div className="flex flex-col gap-4 rounded-xl border border-border p-4">
+                <div className="flex flex-col gap-4 rounded-lg border border-border p-4">
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <div className="flex items-center gap-2">
@@ -508,7 +508,7 @@ export function IamRbacView() {
                     {RBAC_PERMISSION_CATALOG.map((group) => (
                       <div
                         key={group.moduleId}
-                        className="flex flex-col gap-2.5 rounded-xl border border-border/80 bg-muted/20 p-3.5"
+                        className="flex flex-col gap-2.5 rounded-lg border border-border/80 bg-muted/20 p-3.5"
                       >
                         <div className="flex items-center justify-between border-b border-border/60 pb-2">
                           <span className="text-sm font-semibold text-foreground">
@@ -572,7 +572,7 @@ export function IamRbacView() {
             </TabsContent>
 
             <TabsContent value="users">
-              <div className="rounded-xl border border-border">
+              <div className="rounded-lg border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -688,7 +688,7 @@ export function IamRbacView() {
             </TabsContent>
 
             <TabsContent value="groups">
-              <div className="rounded-xl border border-border">
+              <div className="rounded-lg border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>

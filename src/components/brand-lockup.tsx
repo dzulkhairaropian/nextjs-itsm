@@ -15,7 +15,7 @@ export function AuthBrandDesktopHeader() {
         href="/login"
         className="flex items-center gap-3 rounded-lg focus-visible:outline-2"
       >
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <BrandMarkIcon icon={branding.brandIcon} className="size-5" />
         </span>
         <span className="flex flex-col">

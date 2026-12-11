@@ -445,7 +445,7 @@ export function MasterRulesView() {
             </TabsList>
 
             <TabsContent value="statuses">
-              <div className="rounded-xl border border-border">
+              <div className="rounded-lg border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -523,7 +523,7 @@ export function MasterRulesView() {
             </TabsContent>
 
             <TabsContent value="priorities">
-              <div className="rounded-xl border border-border">
+              <div className="rounded-lg border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -605,7 +605,7 @@ export function MasterRulesView() {
             </TabsContent>
 
             <TabsContent value="numbering" className="flex flex-col gap-4">
-              <div className="grid gap-3 rounded-xl border border-border bg-muted/35 p-4 sm:grid-cols-4">
+              <div className="grid gap-3 rounded-lg border border-border bg-muted/35 p-4 sm:grid-cols-4">
                 <div className="flex flex-col gap-1">
                   <Label className="text-xs text-muted-foreground">
                     Simulator Entity
@@ -648,7 +648,7 @@ export function MasterRulesView() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-border">
+              <div className="rounded-lg border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -745,7 +745,7 @@ export function MasterRulesView() {
                 <h3 className="text-sm font-semibold text-foreground">
                   Asset Depreciation Schedules
                 </h3>
-                <div className="rounded-xl border border-border">
+                <div className="rounded-lg border border-border">
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -795,7 +795,7 @@ export function MasterRulesView() {
                   {data.customFieldsets.map((fs) => (
                     <div
                       key={fs.id}
-                      className="flex flex-col gap-3 rounded-xl border border-border bg-muted/20 p-4"
+                      className="flex flex-col gap-3 rounded-lg border border-border bg-muted/20 p-4"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>

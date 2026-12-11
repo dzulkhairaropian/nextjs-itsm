@@ -385,7 +385,7 @@ export function ReplacementsPlannerView() {
               </CardDescription>
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-3 self-start rounded-xl border border-border bg-muted/40 px-3.5 py-2 text-xs lg:self-auto">
+            <div className="flex shrink-0 flex-wrap items-center gap-3 self-start rounded-lg border border-border bg-muted/40 px-3.5 py-2 text-xs lg:self-auto">
               <div className="flex items-center gap-2">
                 <span className="font-medium text-foreground">
                   Refresh Threshold:

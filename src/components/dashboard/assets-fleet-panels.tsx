@@ -74,7 +74,7 @@ const STATUS_COLOR: Record<string, string> = {
 
 function EmptyChartState({ message }: { message: string }) {
   return (
-    <div className="flex h-[220px] items-center justify-center rounded-xl border border-dashed border-border text-center text-xs text-muted-foreground">
+    <div className="flex h-[220px] items-center justify-center rounded-lg border border-dashed border-border text-center text-xs text-muted-foreground">
       {message}
     </div>
   );

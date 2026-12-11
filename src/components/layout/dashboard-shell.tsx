@@ -298,7 +298,7 @@ export function DashboardShell({
             href={tenantHref("/dashboard")}
             className="flex items-center gap-2.5 rounded-md group-data-[collapsible=icon]:justify-center"
           >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <BrandMarkIcon icon={branding.brandIcon} className="size-4" />
             </span>
             <div className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">

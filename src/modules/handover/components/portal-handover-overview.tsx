@@ -129,7 +129,7 @@ export function PortalhandoverOverview({
               {pendinghandovers.map((doc) => (
                 <div
                   key={doc.id}
-                  className="flex flex-col gap-2 rounded-xl border border-border bg-(--pastel-lavender)/60 p-3"
+                  className="flex flex-col gap-2 rounded-lg border border-border bg-(--pastel-lavender)/60 p-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <code className="rounded-md border border-border bg-card px-2 py-0.5 font-mono text-xs font-semibold tabular-nums">
@@ -155,7 +155,7 @@ export function PortalhandoverOverview({
               {recentSigned.map((doc) => (
                 <div
                   key={doc.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-border p-3"
+                  className="flex items-center justify-between gap-3 rounded-lg border border-border p-3"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <FileCheck2Icon className="size-4 shrink-0 text-(--status-emerald-fg)" />

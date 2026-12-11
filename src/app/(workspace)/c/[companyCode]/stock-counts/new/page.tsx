@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function NewStockCountPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-lg" />}>
       <StockCountNewForm />
     </Suspense>
   );

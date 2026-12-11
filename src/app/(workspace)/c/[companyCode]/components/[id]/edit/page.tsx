@@ -25,7 +25,7 @@ export default function EditComponentPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-lg" />}>
       <ComponentEditLoader params={params} />
     </Suspense>
   );

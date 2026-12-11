@@ -560,7 +560,7 @@ export function handoverNewWizard() {
                     return (
                       <label
                         key={asset.id}
-                        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors ${
+                        className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
                           checked
                             ? "border-primary bg-primary/5"
                             : "border-border hover:bg-muted/40"
@@ -664,7 +664,7 @@ export function handoverNewWizard() {
               </div>
 
               {consumableCart.length > 0 ? (
-                <div className="flex flex-col divide-y divide-border rounded-xl border border-border">
+                <div className="flex flex-col divide-y divide-border rounded-lg border border-border">
                   {consumableCart.map((entry) => {
                     const item = consumables.find(
                       (c) => c.id === entry.consumableId,

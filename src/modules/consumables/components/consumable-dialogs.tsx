@@ -100,7 +100,7 @@ function RestockBody({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-(--pastel-mint) px-3.5 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-(--pastel-mint) px-3.5 py-2.5 text-xs">
         <div className="flex items-center gap-2">
           <CodeTagBadge code={item.sku} className="bg-card" />
           <span className="font-medium text-foreground">{item.name}</span>
@@ -273,7 +273,7 @@ function IssueBody({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-(--pastel-lavender) px-3.5 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-(--pastel-lavender) px-3.5 py-2.5 text-xs">
         <div className="flex flex-wrap items-center gap-1.5">
           <CodeTagBadge code={item.sku} className="bg-card" />
           <Badge variant="outline" className="bg-card font-mono">
@@ -426,7 +426,7 @@ function AdjustBody({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-secondary px-3.5 py-2.5 text-xs">
+      <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-secondary px-3.5 py-2.5 text-xs">
         <CodeTagBadge code={item.sku} className="bg-card" />
         <span className="font-mono text-muted-foreground tabular-nums">
           Current: {item.qtyAvailable} {item.unit}
@@ -555,7 +555,7 @@ export function ConsumableQrDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex items-center gap-4 rounded-xl border border-border bg-secondary p-4">
+        <div className="flex items-center gap-4 rounded-lg border border-border bg-secondary p-4">
           {qrUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img

@@ -83,7 +83,7 @@ export function ModuleSectionHeader({
 
       <nav
         aria-label={navLabel}
-        className="flex items-center gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1"
+        className="flex items-center gap-1 overflow-x-auto rounded-lg border border-border bg-card p-1"
       >
         {tabs.map((tab) => {
           const isCurrent = tab.id === activeTabId;
@@ -127,7 +127,7 @@ export function KpiMetricCard({
   return (
     <div
       className={cn(
-        "flex items-start justify-between gap-3 rounded-2xl border border-border p-4",
+        "flex items-start justify-between gap-3 rounded-lg border border-border p-4",
         PASTEL_SURFACE_MAP[tone],
       )}
     >
@@ -145,7 +145,7 @@ export function KpiMetricCard({
         </span>
         <span className="truncate text-xs text-muted-foreground">{hint}</span>
       </div>
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-card text-foreground">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-card text-foreground">
         {icon}
       </span>
     </div>

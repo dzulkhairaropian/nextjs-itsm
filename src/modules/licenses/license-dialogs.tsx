@@ -163,7 +163,7 @@ function AllocateSeatBody({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-(--pastel-lavender) px-3.5 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-(--pastel-lavender) px-3.5 py-2.5 text-xs">
         <CodeTagBadge code={license.licenseCode} className="bg-card" />
         <span className="font-mono text-muted-foreground tabular-nums">
           {available} of {license.totalSeats} seats open

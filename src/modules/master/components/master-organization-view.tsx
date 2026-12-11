@@ -479,7 +479,7 @@ export function MasterOrganizationView() {
             </TabsList>
 
             <TabsContent value="entities">
-              <div className="rounded-xl border border-border">
+              <div className="rounded-lg border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -574,7 +574,7 @@ export function MasterOrganizationView() {
             </TabsContent>
 
             <TabsContent value="locations">
-              <div className="rounded-xl border border-border">
+              <div className="rounded-lg border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -648,7 +648,7 @@ export function MasterOrganizationView() {
             </TabsContent>
 
             <TabsContent value="departments">
-              <div className="rounded-xl border border-border">
+              <div className="rounded-lg border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -710,7 +710,7 @@ export function MasterOrganizationView() {
             </TabsContent>
 
             <TabsContent value="positions">
-              <div className="rounded-xl border border-border">
+              <div className="rounded-lg border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>

@@ -679,7 +679,7 @@ export function OperationsCalendarView() {
       />
 
       {/* Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5 shadow-2xs">
         <div className="flex flex-wrap items-center gap-1.5">
           {filterChips.map((chip) => {
             const active = activeFilter === chip.key;
@@ -1042,7 +1042,7 @@ export function OperationsCalendarView() {
                       key={ev.id}
                       type="button"
                       onClick={() => setSelectedEvent(ev)}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 p-3.5 text-left transition-colors hover:bg-muted/40"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/20 p-3.5 text-left transition-colors hover:bg-muted/40"
                     >
                       <div className="flex min-w-0 flex-col gap-1">
                         <div className="flex items-center gap-2">
@@ -1186,7 +1186,7 @@ export function OperationsCalendarView() {
                 <DialogDescription>{selectedEvent.subtitle}</DialogDescription>
               </DialogHeader>
 
-              <div className="flex flex-col divide-y divide-border rounded-xl border border-border bg-muted/20 text-xs">
+              <div className="flex flex-col divide-y divide-border rounded-lg border border-border bg-muted/20 text-xs">
                 <div className="flex items-center justify-between px-3.5 py-2">
                   <span className="text-muted-foreground">Scheduled Date</span>
                   <span className="font-mono font-semibold text-foreground">

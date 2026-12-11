@@ -84,7 +84,7 @@ export function AssetCreatePreviewSidebar({
         </CardHeader>
 
         <CardContent className="flex flex-col gap-4 pt-4 text-xs">
-          <div className="flex items-center gap-3 rounded-xl border border-border bg-secondary p-3">
+          <div className="flex items-center gap-3 rounded-lg border border-border bg-secondary p-3">
             {previewQrUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img

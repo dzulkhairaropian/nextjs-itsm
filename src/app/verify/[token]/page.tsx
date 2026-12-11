@@ -26,7 +26,7 @@ export default function VerifyhandoverPage({
   params: Promise<{ token: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto my-12 h-80 max-w-xl rounded-xl" />}>
+    <Suspense fallback={<Skeleton className="mx-auto my-12 h-80 max-w-xl rounded-lg" />}>
       <VerifyLoader params={params} />
     </Suspense>
   );

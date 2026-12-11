@@ -182,7 +182,7 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
         </Button>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-border bg-card">
+      <section className="overflow-hidden rounded-lg border border-border bg-card">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border bg-(--pastel-lavender) px-6 py-5">
           <div className="flex min-w-0 flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -361,7 +361,7 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
             <CardContent className="flex flex-col gap-4">
               <form
                 onSubmit={handlePostComment}
-                className="flex flex-col gap-3 rounded-xl border border-border bg-secondary/40 p-3.5"
+                className="flex flex-col gap-3 rounded-lg border border-border bg-secondary/40 p-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -403,7 +403,7 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
                 {ticket.activities.map((act) => (
                   <div
                     key={act.id}
-                    className={`flex flex-col gap-1.5 rounded-xl border p-3.5 ${
+                    className={`flex flex-col gap-1.5 rounded-lg border p-3.5 ${
                       act.isPrivate
                         ? "border-amber-400/50 bg-amber-500/5"
                         : "border-border bg-card"

@@ -218,7 +218,7 @@ function NewTransferModalBody({
           </Select>
         </Field>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-(--pastel-lavender) px-3.5 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-(--pastel-lavender) px-3.5 py-2.5 text-xs">
           <span className="font-medium text-muted-foreground">
             Current Placement:
           </span>
@@ -338,7 +338,7 @@ function NewTransferModalBody({
         </Field>
       </FieldGroup>
 
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-secondary p-3">
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-secondary p-3">
         <div className="flex flex-col gap-0.5">
           <span className="text-xs font-medium text-foreground">
             Complete arrival immediately

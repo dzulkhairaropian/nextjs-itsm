@@ -71,7 +71,7 @@ function getInitials(name: string): string {
 function getWarrantyProgress(purchaseDate: string, warrantyUntil: string): number {
   const start = new Date(purchaseDate).getTime();
   const end = new Date(warrantyUntil).getTime();
-  const ref = new Date("2026-12-07").getTime();
+  const ref = Date.now();
   if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
     return 100;
   }
@@ -151,7 +151,7 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
   ];
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Breadcrumb>
           <BreadcrumbList>
@@ -183,15 +183,16 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
         </Button>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-border bg-card">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border bg-(--pastel-lavender) px-6 py-5">
+      <section className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-6 border-b border-border bg-gradient-to-br from-(--pastel-lavender) via-card to-card px-6 py-7 sm:px-8">
           <div className="flex min-w-0 items-start gap-4">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-border bg-card text-foreground">
-              <LaptopIcon className="size-6" />
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-primary shadow-sm">
+              <LaptopIcon className="size-7" />
             </span>
             <div className="flex min-w-0 flex-col gap-1.5">
+              <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Asset profile · {asset.entityCode}</span>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                   {asset.brand} {asset.productName}
                 </h1>
                 <AssetStatusBadge status={asset.status} />
@@ -201,6 +202,7 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
                 {asset.category} owned by {asset.entityName} (
                 {asset.departmentName})
               </p>
+              <div className="pt-1"><CodeChip code={asset.assetTag} /></div>
             </div>
           </div>
 
@@ -241,15 +243,13 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
           </div>
         </div>
 
-        <div className="grid gap-4 px-6 py-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Asset Tag</span>
-            <div>
-              <CodeChip code={asset.assetTag} />
-            </div>
+        <div className="grid gap-0 px-6 py-2 sm:grid-cols-2 lg:grid-cols-4 sm:px-8">
+          <div className="flex flex-col gap-1 py-4 lg:pr-4">
+            <span className="text-xs text-muted-foreground">Current holder</span>
+            <span className="truncate text-sm font-medium text-foreground">{asset.assignedUser ?? "Unassigned"}</span>
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 py-4 lg:border-l lg:border-border lg:px-4">
             <span className="text-xs text-muted-foreground">
               Device Name (Hostname)
             </span>
@@ -258,14 +258,14 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 py-4 lg:border-l lg:border-border lg:px-4">
             <span className="text-xs text-muted-foreground">Serial Number</span>
             <span className="font-mono text-sm font-medium text-foreground tabular-nums">
               {asset.serialNumber}
             </span>
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 py-4 lg:border-l lg:border-border lg:pl-4">
             <span className="text-xs text-muted-foreground">
               Total Cost of Ownership
             </span>
@@ -299,7 +299,7 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4 text-sm">
-              <div className="flex items-center gap-3 rounded-xl border border-border bg-(--pastel-mint) p-3.5">
+              <div className="flex items-center gap-3 rounded-lg border border-border bg-(--pastel-mint) p-3.5">
                 <Avatar size="lg">
                   <AvatarFallback>
                     {asset.assignedUser
@@ -425,7 +425,7 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col items-center gap-3">
-              <div className="flex w-full items-center gap-3 rounded-xl border border-border bg-secondary p-3">
+              <div className="flex w-full items-center gap-3 rounded-lg border border-border bg-secondary p-3">
                 {inlineQrUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -367,9 +367,9 @@ export function ConsumableForm({
         </Button>
       </div>
 
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-(--pastel-lavender) px-6 py-5">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-(--pastel-lavender) px-6 py-5">
         <div className="flex min-w-0 items-start gap-3.5">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-card text-foreground">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground">
             <PackageIcon className="size-5" />
           </span>
           <div className="flex min-w-0 flex-col gap-1">
@@ -510,7 +510,7 @@ export function ConsumableForm({
 
                 <Separator />
 
-                <div className="flex flex-col gap-3 rounded-xl border border-border bg-(--pastel-mint) p-4">
+                <div className="flex flex-col gap-3 rounded-lg border border-border bg-(--pastel-mint) p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-col gap-0.5">
                       <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
@@ -639,7 +639,7 @@ export function ConsumableForm({
                   </FieldDescription>
                 ) : null}
 
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-secondary p-3.5">
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-secondary p-3.5">
                   <div className="flex flex-col gap-0.5">
                     <span className="text-sm font-medium text-foreground">
                       Requestable in Employee Portal
@@ -701,7 +701,7 @@ export function ConsumableForm({
             </CardHeader>
 
             <CardContent className="flex flex-col gap-4 pt-4 text-xs">
-              <div className="flex items-center gap-3 rounded-xl border border-border bg-secondary p-3">
+              <div className="flex items-center gap-3 rounded-lg border border-border bg-secondary p-3">
                 {previewQrUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img

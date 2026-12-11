@@ -244,10 +244,10 @@ export function handoverDetailView({ doc }: { doc: handoverDocumentRecord }) {
         </Button>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-border bg-card">
+      <section className="overflow-hidden rounded-lg border border-border bg-card">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border bg-(--pastel-lavender) px-6 py-5">
           <div className="flex min-w-0 items-start gap-4">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-border bg-card text-foreground">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground">
               <FileCheck2Icon className="size-6" />
             </span>
             <div className="flex min-w-0 flex-col gap-1.5">

@@ -51,7 +51,7 @@ export default function CompanyDashboardPage({
   params: Promise<{ companyCode: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-lg" />}>
       <CompanyDashboardSection params={params} />
     </Suspense>
   );

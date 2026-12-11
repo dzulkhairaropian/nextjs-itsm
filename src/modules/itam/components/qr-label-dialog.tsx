@@ -319,7 +319,7 @@ export function QrLabelDialog({
           </div>
 
           <TabsContent value="thermal" className="flex flex-col gap-3">
-            <div className="rounded-xl border border-dashed border-border bg-secondary/50 p-4">
+            <div className="rounded-lg border border-dashed border-border bg-secondary/50 p-4">
               <div className="mb-3 flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 <span>Roll Preview · 50 mm × 30 mm · 203 DPI</span>
                 <span className="font-mono tabular-nums">
@@ -438,7 +438,7 @@ export function QrLabelDialog({
           </TabsContent>
 
           <TabsContent value="a4" className="flex flex-col gap-3">
-            <div className="rounded-xl border border-dashed border-border bg-secondary/50 p-4">
+            <div className="rounded-lg border border-dashed border-border bg-secondary/50 p-4">
               <div className="mb-3 flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 <span>A4 Perforated Sheet · 3 × 8 Grid (24 Slots)</span>
                 <span className="font-mono tabular-nums">

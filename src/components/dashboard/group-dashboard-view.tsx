@@ -178,7 +178,7 @@ export function GroupDashboardView({ userEmail }: { userEmail: string }) {
             </CardHeader>
 
             <CardContent className="flex flex-col gap-3">
-              <div className="grid grid-cols-3 gap-2 rounded-xl bg-secondary p-2.5 text-center text-xs">
+              <div className="grid grid-cols-3 gap-2 rounded-lg bg-secondary p-2.5 text-center text-xs">
                 <div>
                   <p className="text-muted-foreground">Tickets</p>
                   <p className="font-mono font-semibold tabular-nums">

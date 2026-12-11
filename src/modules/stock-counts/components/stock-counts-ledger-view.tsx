@@ -259,7 +259,7 @@ export function StockCountsLedgerView() {
           </div>
 
           {filtered.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border p-8 text-center">
+            <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border p-8 text-center">
               <ClipboardCheckIcon className="size-8 text-muted-foreground" />
               <div className="text-base font-medium">
                 No Stock Opname sessions found
@@ -276,7 +276,7 @@ export function StockCountsLedgerView() {
               </Button>
             </div>
           ) : (
-            <div className="rounded-xl border border-border">
+            <div className="rounded-lg border border-border">
               <Table>
                 <TableHeader>
                   <TableRow>

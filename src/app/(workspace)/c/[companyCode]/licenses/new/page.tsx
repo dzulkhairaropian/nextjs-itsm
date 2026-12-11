@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function NewLicensePage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-lg" />}>
       <LicenseForm mode="create" />
     </Suspense>
   );

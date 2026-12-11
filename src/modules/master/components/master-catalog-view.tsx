@@ -575,7 +575,7 @@ export function MasterCatalogView() {
             </TabsList>
 
             <TabsContent value="productModels">
-              <div className="rounded-xl border border-border">
+              <div className="rounded-lg border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -652,7 +652,7 @@ export function MasterCatalogView() {
             </TabsContent>
 
             <TabsContent value="assetDefinitions">
-              <div className="rounded-xl border border-border">
+              <div className="rounded-lg border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -725,7 +725,7 @@ export function MasterCatalogView() {
             </TabsContent>
 
             <TabsContent value="categories">
-              <div className="rounded-xl border border-border">
+              <div className="rounded-lg border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -813,7 +813,7 @@ export function MasterCatalogView() {
             </TabsContent>
 
             <TabsContent value="brands">
-              <div className="rounded-xl border border-border">
+              <div className="rounded-lg border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -869,7 +869,7 @@ export function MasterCatalogView() {
             </TabsContent>
 
             <TabsContent value="vendors">
-              <div className="rounded-xl border border-border">
+              <div className="rounded-lg border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>

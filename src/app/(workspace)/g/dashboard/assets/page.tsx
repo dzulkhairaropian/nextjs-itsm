@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function GroupAssetsDashboardPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-lg" />}>
       <AssetsModuleDashboard />
     </Suspense>
   );

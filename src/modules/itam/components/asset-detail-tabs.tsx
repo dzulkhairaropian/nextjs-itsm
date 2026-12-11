@@ -101,7 +101,7 @@ export function AssetDetailTabs({
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex flex-col gap-1 rounded-xl border border-border bg-(--pastel-mint) p-3.5">
+              <div className="flex flex-col gap-1 rounded-lg border border-border bg-(--pastel-mint) p-3.5">
                 <span className="text-xs text-muted-foreground">
                   Current Holder
                 </span>
@@ -112,7 +112,7 @@ export function AssetDetailTabs({
                   {asset.assignedEmail ?? asset.locationName}
                 </span>
               </div>
-              <div className="flex flex-col gap-1 rounded-xl border border-border bg-(--pastel-sky) p-3.5">
+              <div className="flex flex-col gap-1 rounded-lg border border-border bg-(--pastel-sky) p-3.5">
                 <span className="text-xs text-muted-foreground">
                   Previously Used By
                 </span>
@@ -126,7 +126,7 @@ export function AssetDetailTabs({
                 </span>
               </div>
             </div>
-            <div className="flex flex-col gap-1 rounded-xl border border-border bg-muted/40 p-3.5">
+            <div className="flex flex-col gap-1 rounded-lg border border-border bg-muted/40 p-3.5">
               <span className="text-xs font-medium text-muted-foreground">
                 Asset Notes &amp; Remarks
               </span>
@@ -151,10 +151,10 @@ export function AssetDetailTabs({
                 return (
                   <div
                     key={tile.label}
-                    className="flex items-center gap-3 rounded-xl border border-border bg-background p-3.5"
+                    className="flex items-center gap-3 rounded-lg border border-border bg-background p-3.5"
                   >
                     <span
-                      className={`flex size-9 shrink-0 items-center justify-center rounded-xl text-foreground ${tile.tint}`}
+                      className={`flex size-9 shrink-0 items-center justify-center rounded-lg text-foreground ${tile.tint}`}
                     >
                       <Icon className="size-4" />
                     </span>

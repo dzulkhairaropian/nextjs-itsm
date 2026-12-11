@@ -199,7 +199,7 @@ export function handoverPortalSignView({
         <CardHeader className="border-b border-border bg-(--pastel-lavender)">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-xl border border-border bg-card">
+              <span className="flex size-10 items-center justify-center rounded-lg border border-border bg-card">
                 <FileCheck2Icon className="size-5 text-primary" />
               </span>
               <div>
@@ -231,7 +231,7 @@ export function handoverPortalSignView({
             </Alert>
           ) : null}
 
-          <div className="grid gap-3 rounded-xl border border-border bg-secondary/40 p-4 text-xs sm:grid-cols-3">
+          <div className="grid gap-3 rounded-lg border border-border bg-secondary/40 p-4 text-xs sm:grid-cols-3">
             <div>
               <span className="text-muted-foreground">Recipient</span>
               <p className="font-semibold text-foreground">
@@ -258,7 +258,7 @@ export function handoverPortalSignView({
             <h2 className="text-sm font-semibold text-foreground">
               Items Included in This Handover ({doc.items.length})
             </h2>
-            <div className="divide-y divide-border rounded-xl border border-border">
+            <div className="divide-y divide-border rounded-lg border border-border">
               {doc.items.map((item) => (
                 <div
                   key={item.id}
@@ -295,7 +295,7 @@ export function handoverPortalSignView({
 
           {doc.status.isPendingSignature ? (
             <div className="flex flex-col gap-4">
-              <div className="flex items-start gap-2 rounded-xl border border-border bg-(--pastel-mint) p-3 text-xs text-(--status-emerald-fg)">
+              <div className="flex items-start gap-2 rounded-lg border border-border bg-(--pastel-mint) p-3 text-xs text-(--status-emerald-fg)">
                 <ShieldCheckIcon className="mt-0.5 size-4 shrink-0" />
                 <span>
                   By signing below, you confirm receipt of all items listed above

@@ -20,6 +20,12 @@ export type handoverExportPayload = {
   actor: string;
   recipientOrTarget: string;
   supervisorName?: string | null;
+  recipientEmail?: string | null;
+  department?: string | null;
+  location?: string | null;
+  expectedReturnDate?: string | null;
+  condition?: string | null;
+  specifications?: string | null;
   itemCode: string;
   secondaryCode?: string | null;
   itemName: string;
@@ -67,6 +73,12 @@ function buildhandoverA4Html(
     ? escapeHtml(payload.supervisorName)
     : null;
   const safeSignedAt = payload.signedAt ? escapeHtml(payload.signedAt) : null;
+  const safeEmail = payload.recipientEmail ? escapeHtml(payload.recipientEmail) : null;
+  const safeDepartment = payload.department ? escapeHtml(payload.department) : null;
+  const safeLocation = payload.location ? escapeHtml(payload.location) : null;
+  const safeReturnDate = payload.expectedReturnDate ? escapeHtml(payload.expectedReturnDate) : null;
+  const safeCondition = payload.condition ? escapeHtml(payload.condition) : null;
+  const safeSpecifications = payload.specifications ? escapeHtml(payload.specifications) : null;
   const safeSignaturePng =
     payload.signaturePngDataUrl &&
     payload.signaturePngDataUrl.startsWith("data:image/png;base64,") &&
@@ -185,6 +197,25 @@ function buildhandoverA4Html(
       font-weight: 600;
       font-size: 13px;
     }
+    .section-title {
+      margin: 18px 0 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #5c5874;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 20px;
+      padding: 12px;
+      border: 1px solid #e6e2f2;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    .detail-grid div { overflow-wrap: anywhere; }
+    .detail-grid strong { display: block; font-size: 10px; color: #5c5874; }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -295,6 +326,18 @@ function buildhandoverA4Html(
       </div>
     </div>
 
+    <div class="section-title">Document &amp; delivery details</div>
+    <div class="detail-grid">
+      <div><strong>Document number</strong><span class="mono">${safehandover}</span></div>
+      <div><strong>Issue date</strong><span class="mono">${safeDate}</span></div>
+      ${safeDepartment ? `<div><strong>Recipient department</strong>${safeDepartment}</div>` : ""}
+      ${safeEmail ? `<div><strong>Recipient email</strong>${safeEmail}</div>` : ""}
+      ${safeLocation ? `<div><strong>Delivery / return location</strong>${safeLocation}</div>` : ""}
+      ${safeReturnDate ? `<div><strong>Expected return</strong><span class="mono">${safeReturnDate}</span></div>` : ""}
+      ${safeSupervisor ? `<div><strong>Knowing supervisor</strong>${safeSupervisor}</div>` : ""}
+    </div>
+
+    <div class="section-title">Items transferred · ${allItems.length} line item${allItems.length === 1 ? "" : "s"}</div>
     <table>
       <thead>
         <tr>
@@ -310,10 +353,12 @@ function buildhandoverA4Html(
       </tbody>
     </table>
 
+    ${(safeCondition || safeSpecifications) ? `<div class="section-title">Condition &amp; configuration at handover</div><div class="detail-grid">${safeCondition ? `<div><strong>Condition</strong>${safeCondition}</div>` : ""}${safeSpecifications ? `<div><strong>Device specifications</strong>${safeSpecifications}</div>` : ""}</div>` : ""}
+
     <div class="clause">
-      <strong>Handover &amp; Custody Acknowledgement:</strong><br />
-      ${safeSupervisor ? `Knowing Supervisor: ${safeSupervisor}<br />` : ""}Notes: ${safeNotes}<br /><br />
-      The recipient confirms receipt of the hardware/supplies listed above in good operational condition and agrees to maintain asset custody in compliance with company IT Acceptable Use &amp; Security Policy.
+      <strong>Handover notes</strong><br />${safeNotes}<br /><br />
+      <strong>Custody acknowledgement</strong><br />
+      By signing, the recipient acknowledges receipt of the listed items and their recorded condition, agrees to use and safeguard them under company IT policy, and will report loss, damage, or faults to IT. A return date applies only when shown above.
     </div>
 
     <div class="signatures">

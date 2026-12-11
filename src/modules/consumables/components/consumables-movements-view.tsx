@@ -503,7 +503,7 @@ export function ConsumablesMovementsView() {
                     if (m === "restock") setRestockTarget(item);
                     else setIssueTarget(item);
                   }}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 text-left transition-colors hover:bg-secondary"
+                  className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-secondary"
                 >
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <span className="font-mono text-xs font-semibold text-primary tabular-nums">

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function GroupServiceDeskDashboardPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-lg" />}>
       <ServiceDeskModuleDashboard />
     </Suspense>
   );

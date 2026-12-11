@@ -686,7 +686,7 @@ export function AssetCreateForm({
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Breadcrumb>
           <BreadcrumbList>
@@ -738,13 +738,14 @@ export function AssetCreateForm({
         </Button>
       </div>
 
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-(--pastel-lavender) px-6 py-5">
+      <section className="flex flex-wrap items-center justify-between gap-5 rounded-lg border border-border bg-gradient-to-br from-(--pastel-lavender) via-card to-card px-6 py-7 shadow-sm sm:px-8">
         <div className="flex min-w-0 items-start gap-3.5">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-card text-foreground">
-            <LaptopIcon className="size-5" />
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-primary shadow-sm">
+            <LaptopIcon className="size-7" />
           </span>
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Asset inventory · {mode === "edit" ? "Update record" : "New intake"}</span>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               {mode === "edit" && editAsset
                 ? `Edit Asset ${editAsset.assetTag}`
                 : clonedAsset
@@ -781,7 +782,13 @@ export function AssetCreateForm({
         ) : null}
       </section>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <nav aria-label="Asset registration sections" className="grid gap-2 rounded-lg border border-border bg-card p-3 text-xs sm:grid-cols-3">
+        <div className="rounded-lg bg-(--pastel-lavender) px-4 py-3"><span className="font-mono font-bold text-primary">01</span><p className="mt-1 font-semibold">Identify asset</p><p className="text-muted-foreground">Model, serial, and location</p></div>
+        <div className="rounded-lg bg-(--pastel-mint) px-4 py-3"><span className="font-mono font-bold text-primary">02</span><p className="mt-1 font-semibold">Record details</p><p className="text-muted-foreground">Specs, value, and warranty</p></div>
+        <div className="rounded-lg bg-(--pastel-peach) px-4 py-3"><span className="font-mono font-bold text-primary">03</span><p className="mt-1 font-semibold">Review &amp; save</p><p className="text-muted-foreground">Check generated identifiers</p></div>
+      </nav>
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex min-w-0 flex-col gap-5">
           <Card>
             <CardHeader>
@@ -1012,7 +1019,7 @@ export function AssetCreateForm({
 
                 <Separator />
 
-                <div className="flex flex-col gap-4 rounded-xl border border-border bg-(--pastel-mint) p-4">
+                <div className="flex flex-col gap-4 rounded-lg border border-border bg-(--pastel-mint) p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-col gap-0.5">
                       <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
@@ -1199,7 +1206,7 @@ export function AssetCreateForm({
 
                 <Field
                   orientation="horizontal"
-                  className="rounded-xl border border-border bg-(--pastel-peach) p-3.5"
+                  className="rounded-lg border border-border bg-(--pastel-peach) p-3.5"
                 >
                   <Checkbox
                     id="skeleton-unit"

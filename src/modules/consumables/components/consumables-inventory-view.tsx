@@ -736,7 +736,7 @@ export function ConsumablesInventoryView() {
               {filteredItems.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4"
+                  className="flex flex-col justify-between gap-3 rounded-lg border border-border bg-card p-4"
                 >
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between gap-2">

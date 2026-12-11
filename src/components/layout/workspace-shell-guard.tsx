@@ -14,9 +14,9 @@ function WorkspaceShellSkeleton() {
     <div className="flex min-h-dvh w-full flex-col gap-6 bg-background p-6">
       <Skeleton className="h-14 w-full rounded-lg" />
       <div className="grid gap-4 md:grid-cols-3">
-        <Skeleton className="h-36 w-full rounded-xl" />
-        <Skeleton className="h-36 w-full rounded-xl" />
-        <Skeleton className="h-36 w-full rounded-xl" />
+        <Skeleton className="h-36 w-full rounded-lg" />
+        <Skeleton className="h-36 w-full rounded-lg" />
+        <Skeleton className="h-36 w-full rounded-lg" />
       </div>
     </div>
   );

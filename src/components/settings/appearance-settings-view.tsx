@@ -305,7 +305,7 @@ export function AppearanceSettingsView() {
                         aria-pressed={active}
                         onClick={() => updateBranding({ brandIcon: option.id })}
                         className={cn(
-                          "flex flex-col items-center justify-center gap-1.5 rounded-xl border p-3 text-xs font-medium transition-colors",
+                          "flex flex-col items-center justify-center gap-1.5 rounded-lg border p-3 text-xs font-medium transition-colors",
                           active
                             ? "border-primary bg-(--pastel-lavender) text-foreground ring-1 ring-primary"
                             : "border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground",
@@ -334,7 +334,7 @@ export function AppearanceSettingsView() {
             </CardHeader>
 
             <CardContent className="flex flex-col gap-5 pt-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-secondary p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-secondary p-3.5">
                 <div className="flex flex-col gap-0.5">
                   <span className="text-sm font-medium text-foreground">
                     Surface Mode
@@ -381,7 +381,7 @@ export function AppearanceSettingsView() {
                         aria-pressed={active}
                         onClick={() => updateBranding({ paletteId: preset.id })}
                         className={cn(
-                          "flex flex-col items-start gap-2.5 rounded-xl border p-3.5 text-left transition-colors",
+                          "flex flex-col items-start gap-2.5 rounded-lg border p-3.5 text-left transition-colors",
                           active
                             ? "border-primary bg-(--pastel-lavender) ring-1 ring-primary"
                             : "border-border bg-card hover:bg-secondary",
@@ -512,7 +512,7 @@ export function AppearanceSettingsView() {
                         aria-pressed={active}
                         onClick={() => updateBranding({ radius: option.value })}
                         className={cn(
-                          "flex flex-col items-start gap-0.5 rounded-xl border p-3 text-left transition-colors",
+                          "flex flex-col items-start gap-0.5 rounded-lg border p-3 text-left transition-colors",
                           active
                             ? "border-primary bg-(--pastel-lavender) ring-1 ring-primary"
                             : "border-border bg-card hover:bg-secondary",
@@ -559,7 +559,7 @@ export function AppearanceSettingsView() {
                         aria-pressed={active}
                         onClick={() => updateBranding({ sansFont: option.id })}
                         className={cn(
-                          "flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition-colors",
+                          "flex flex-col items-start gap-1.5 rounded-lg border p-3.5 text-left transition-colors",
                           active
                             ? "border-primary bg-(--pastel-lavender) ring-1 ring-primary"
                             : "border-border bg-card hover:bg-secondary",
@@ -604,7 +604,7 @@ export function AppearanceSettingsView() {
                         aria-pressed={active}
                         onClick={() => updateBranding({ monoFont: option.id })}
                         className={cn(
-                          "flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition-colors",
+                          "flex flex-col items-start gap-1.5 rounded-lg border p-3.5 text-left transition-colors",
                           active
                             ? "border-primary bg-(--pastel-lavender) ring-1 ring-primary"
                             : "border-border bg-card hover:bg-secondary",
@@ -641,7 +641,7 @@ export function AppearanceSettingsView() {
             <CardHeader className="border-b border-border bg-(--pastel-lavender) pt-4 pb-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                     <BrandMarkIcon
                       icon={branding.brandIcon}
                       className="size-4"
@@ -671,7 +671,7 @@ export function AppearanceSettingsView() {
             </CardHeader>
 
             <CardContent className="flex flex-col gap-4 pt-4 text-xs">
-              <div className="flex flex-col gap-2 rounded-xl border border-border bg-secondary p-3.5">
+              <div className="flex flex-col gap-2 rounded-lg border border-border bg-secondary p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-foreground">
                     Sample Hardware Record

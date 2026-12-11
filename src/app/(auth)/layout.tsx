@@ -40,13 +40,18 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid min-h-dvh w-full bg-background text-foreground lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-      <aside className="hidden min-w-0 flex-col justify-between border-r border-border bg-(--pastel-lavender) p-10 lg:flex xl:p-14">
+    <div className="grid min-h-dvh w-full bg-background text-foreground lg:grid-cols-[minmax(0,1.08fr)_minmax(420px,.92fr)]">
+      <aside className="relative hidden min-w-0 flex-col justify-between overflow-hidden border-r border-border bg-gradient-to-br from-(--pastel-lavender) via-background to-(--pastel-mint) p-10 lg:flex xl:p-14">
+        <div className="pointer-events-none absolute -left-32 top-1/4 size-[28rem] rounded-full bg-primary/10 blur-3xl" />
+        <div className="pointer-events-none absolute -right-24 bottom-0 size-80 rounded-full bg-(--pastel-peach) blur-3xl" />
+        <div className="relative">
         <AuthBrandDesktopHeader />
+        </div>
 
-        <div className="flex max-w-lg flex-col gap-8">
+        <div className="relative flex max-w-xl flex-col gap-9">
           <div className="flex flex-col gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground xl:text-[28px] xl:leading-[36px]">
+            <span className="w-fit rounded-md border border-border/80 bg-card/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[.18em] text-muted-foreground">IT operations platform</span>
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground xl:text-[40px] xl:leading-[1.12]">
               Unified control for IT assets, equipment handovers, and service desk
               SLAs.
             </h1>
@@ -56,14 +61,14 @@ export default function AuthLayout({
             </p>
           </div>
 
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-3">
             {PLATFORM_PILLARS.map((pillar, index) => {
               const Icon = pillar.icon;
               return (
                 <div key={pillar.title} className="flex flex-col gap-5">
                   {index > 0 ? <Separator /> : null}
-                  <div className="flex items-start gap-3.5">
-                    <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground">
+                  <div className="flex items-start gap-3.5 rounded-lg border border-border/70 bg-card/65 p-4 shadow-sm backdrop-blur-sm">
+                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-background text-primary">
                       <Icon className="size-4" />
                     </span>
                     <div className="flex min-w-0 flex-col gap-1.5">
@@ -93,13 +98,13 @@ export default function AuthLayout({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-4 border-t border-border pt-6 text-xs text-muted-foreground">
+        <div className="relative flex items-center justify-between gap-4 border-t border-border/80 pt-6 text-xs text-muted-foreground">
           <span>Admin Console and Employee Portal</span>
           <span>OIDC / SAML 2.0 Ready</span>
         </div>
       </aside>
 
-      <main className="flex min-w-0 flex-col justify-between p-4 sm:p-8 lg:p-12">
+      <main className="flex min-w-0 flex-col justify-between bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-(--pastel-lavender)/35 via-background to-background p-4 sm:p-8 lg:p-12">
         <div className="flex items-center justify-between gap-3">
           <AuthBrandMobileHeader />
           <div className="ml-auto flex items-center gap-2">
@@ -107,7 +112,7 @@ export default function AuthLayout({
           </div>
         </div>
 
-        <div className="mx-auto my-auto w-full max-w-[440px] py-8">
+        <div className="mx-auto my-auto w-full max-w-[460px] py-8 [&_[data-slot=card]]:rounded-lg [&_[data-slot=card]]:border-border/80 [&_[data-slot=card]]:bg-card/90 [&_[data-slot=card]]:shadow-xl [&_[data-slot=card]]:shadow-primary/5">
           {children}
         </div>
 

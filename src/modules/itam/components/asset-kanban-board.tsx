@@ -66,7 +66,7 @@ export function AssetKanbanBoard({
           return (
             <div
               key={col.key}
-              className={`flex min-w-0 flex-col gap-3 rounded-xl border border-border p-3 ${col.tint}`}
+              className={`flex min-w-0 flex-col gap-3 rounded-lg border border-border p-3 ${col.tint}`}
             >
               <div className="flex items-center justify-between gap-2 px-1">
                 <div className="flex items-center gap-2">

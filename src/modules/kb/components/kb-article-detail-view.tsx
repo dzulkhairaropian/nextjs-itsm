@@ -120,7 +120,7 @@ export function KbArticleDetailView({ articleId }: { articleId: string }) {
               {article.steps.map((step, index) => (
                 <li
                   key={`${article.id}-step-${index + 1}`}
-                  className="flex items-start gap-3 rounded-xl border border-border bg-muted/25 p-3.5 text-sm"
+                  className="flex items-start gap-3 rounded-lg border border-border bg-muted/25 p-3.5 text-sm"
                 >
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 font-mono text-xs font-semibold text-primary">
                     {index + 1}
@@ -130,7 +130,7 @@ export function KbArticleDetailView({ articleId }: { articleId: string }) {
               ))}
             </ol>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-4">
               <div className="flex flex-col gap-0.5">
                 <span className="text-sm font-medium text-foreground">
                   Did this resolve the issue?

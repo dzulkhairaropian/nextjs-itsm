@@ -22,7 +22,7 @@ export default function LicenseDetailPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-lg" />}>
       <LicenseDetailLoader params={params} />
     </Suspense>
   );

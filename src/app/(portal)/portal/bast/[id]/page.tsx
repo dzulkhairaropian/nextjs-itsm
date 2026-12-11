@@ -38,7 +38,7 @@ export default function PortalhandoverSignPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-lg" />}>
       <PortalhandoverSignLoader params={params} />
     </Suspense>
   );

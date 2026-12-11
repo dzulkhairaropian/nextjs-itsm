@@ -27,7 +27,7 @@ export default function OperationsCalendarPage({
   params: Promise<{ companyCode: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-lg" />}>
       <CalendarDbWrapper params={params} />
     </Suspense>
   );

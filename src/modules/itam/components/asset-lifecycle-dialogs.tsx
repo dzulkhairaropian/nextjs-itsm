@@ -182,7 +182,7 @@ function CheckoutFormBody({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-(--pastel-lavender) px-3.5 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-(--pastel-lavender) px-3.5 py-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <CodeTagBadge code={asset.assetTag} className="bg-card" />
           <Badge variant="outline" className="bg-card font-mono">
@@ -293,7 +293,7 @@ function CheckoutFormBody({
         </Field>
       </FieldGroup>
 
-      <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-secondary p-3 text-xs">
+      <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-secondary p-3 text-xs">
         <Checkbox
           checked={eulaAccepted}
           onCheckedChange={(checked) => setEulaAccepted(Boolean(checked))}
@@ -391,7 +391,7 @@ function CheckinFormBody({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-(--pastel-mint) px-3.5 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-(--pastel-mint) px-3.5 py-2.5 text-xs">
         <div className="flex items-center gap-2">
           <CodeTagBadge code={asset.assetTag} className="bg-card" />
           <span className="font-medium text-foreground">
@@ -560,7 +560,7 @@ function MaintenanceFormBody({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-(--pastel-peach) px-3.5 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-(--pastel-peach) px-3.5 py-2.5 text-xs">
         <CodeTagBadge code={asset.assetTag} className="bg-card" />
         <span className="text-muted-foreground">
           {asset.brand} {asset.productName}
@@ -641,7 +641,7 @@ function MaintenanceFormBody({
         </Field>
       </FieldGroup>
 
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-secondary p-3">
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-secondary p-3">
         <div className="flex flex-col gap-0.5">
           <span className="text-xs font-medium text-foreground">
             Mark status as In Repair

@@ -111,7 +111,7 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
             type="email"
             autoComplete="email"
             placeholder="name@company.com"
-            className="h-11 transition-all duration-200"
+            className="h-10 rounded-md transition-all duration-200"
             aria-invalid={Boolean(emailErrors?.length) || undefined}
             aria-describedby={emailErrors?.length ? "login-email-err" : undefined}
             disabled={isBusy}
@@ -136,7 +136,7 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
               Forgot password?
             </Link>
           </div>
-          <InputGroup className="h-11">
+          <InputGroup className="h-10 rounded-md">
             <InputGroupInput
               id="login-password"
               name="password"
@@ -185,7 +185,7 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
 
         <Button
           type="submit"
-          className="h-11 w-full bg-primary hover:bg-primary/90 active:bg-primary text-primary-foreground shadow-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="h-10 w-full rounded-md bg-primary hover:bg-primary/90 active:bg-primary text-primary-foreground shadow-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           disabled={isBusy}
         >
           {isPending ? (
@@ -210,7 +210,7 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
         <Button
           type="button"
           variant="outline"
-          className="h-11 w-full gap-2 border-border hover:bg-accent hover:border-accent-foreground/10 transition-all duration-200 disabled:opacity-50"
+          className="h-10 w-full rounded-md gap-2 border-border hover:bg-accent hover:border-accent-foreground/10 transition-all duration-200 disabled:opacity-50"
           asChild
           aria-disabled={isBusy}
         >
@@ -235,7 +235,7 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
               <Button
                 type="button"
                 variant="secondary"
-                className="h-11 w-full gap-2 hover:bg-secondary/80 transition-all duration-200 disabled:opacity-50"
+                className="h-10 w-full rounded-md gap-2 hover:bg-secondary/80 transition-all duration-200 disabled:opacity-50"
                 disabled={isBusy}
                 onClick={() => handleDemoLogin("admin")}
               >
@@ -254,7 +254,7 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 w-full gap-2 border-border hover:bg-accent hover:border-accent-foreground/10 transition-all duration-200 disabled:opacity-50"
+                className="h-10 w-full rounded-md gap-2 border-border hover:bg-accent hover:border-accent-foreground/10 transition-all duration-200 disabled:opacity-50"
                 disabled={isBusy}
                 onClick={() => handleDemoLogin("user")}
               >
