@@ -3,6 +3,7 @@
 import {
   BriefcaseIcon,
   Building2Icon,
+  EditIcon,
   FolderTreeIcon,
   MapPinIcon,
   PlusIcon,
@@ -68,11 +69,53 @@ import { MasterSectionHeader } from "./master-section-header";
 
 type OrgTab = "entities" | "locations" | "departments" | "positions";
 
+type OrgEntity = {
+  id: string;
+  code: string;
+  name: string;
+  entityKind: string;
+  parentCode: string | null;
+  path: string;
+  email: string;
+  address: string;
+  isActive: boolean;
+};
+
+type OrgLocation = {
+  id: string;
+  code: string;
+  name: string;
+  entityCode: string;
+  path: string;
+  city: string;
+  country: string;
+  postalCode: string;
+  address?: string;
+  isRecursive: boolean;
+};
+
+type OrgDepartment = {
+  id: string;
+  code: string;
+  name: string;
+  entityCode: string;
+  locationName: string;
+  managerName: string;
+};
+
+type OrgPosition = {
+  id: string;
+  name: string;
+  entityCode: string;
+  isRecursive: boolean;
+};
+
 export function MasterOrganizationView() {
   const data = useMasterDataset();
   const [activeTab, setActiveTab] = useState<OrgTab>("entities");
   const [query, setQuery] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{
     collection: OrgTab;
     id: string;
@@ -85,6 +128,26 @@ export function MasterOrganizationView() {
   const [entityScope, setEntityScope] = useState<"GRPA" | "DB" | "ABC" | "DEF">("DB");
   const [extraText, setExtraText] = useState("");
   const [isRecursive, setIsRecursive] = useState(true);
+  const [address, setAddress] = useState("");
+  const [city, setCity] = useState("");
+  const [country, setCountry] = useState("Indonesia");
+  const [postalCode, setPostalCode] = useState("");
+  const [locationName, setLocationName] = useState("");
+
+  // Edit form states
+  const [editId, setEditId] = useState("");
+  const [editCode, setEditCode] = useState("");
+  const [editName, setEditName] = useState("");
+  const [editEntityScope, setEditEntityScope] = useState<"GRPA" | "DB" | "ABC" | "DEF">("DB");
+  const [editExtraText, setEditExtraText] = useState("");
+  const [editIsRecursive, setEditIsRecursive] = useState(true);
+  const [editAddress, setEditAddress] = useState("");
+  const [editCity, setEditCity] = useState("");
+  const [editCountry, setEditCountry] = useState("Indonesia");
+  const [editPostalCode, setEditPostalCode] = useState("");
+  const [editIsActive, setEditIsActive] = useState(true);
+  const [editLocationName, setEditLocationName] = useState("");
+  const [editManagerName, setEditManagerName] = useState("");
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -94,7 +157,46 @@ export function MasterOrganizationView() {
     setExtraText("");
     setEntityScope("DB");
     setIsRecursive(true);
+    setAddress("");
+    setCity("");
+    setCountry("Indonesia");
+    setPostalCode("");
+    setLocationName("");
     setCreateOpen(true);
+  }
+
+  function openEditDialog(item: OrgEntity | OrgLocation | OrgDepartment | OrgPosition) {
+    setEditId(item.id);
+    setEditCode((item as { code?: string }).code || "");
+    setEditName(item.name);
+    setEditIsActive((item as OrgEntity).isActive ?? true);
+
+    if (activeTab === "entities") {
+      const entity = item as OrgEntity;
+      setEditEntityScope(entity.parentCode === null ? "GRPA" : entity.parentCode as "DB" | "ABC" | "DEF");
+      setEditExtraText(entity.email);
+      setEditAddress(entity.address);
+    } else if (activeTab === "locations") {
+      const loc = item as OrgLocation;
+      setEditEntityScope(loc.entityCode as "DB" | "ABC" | "DEF");
+      setEditExtraText(loc.city);
+      setEditCity(loc.city);
+      setEditCountry(loc.country ?? "Indonesia");
+      setEditPostalCode(loc.postalCode || "");
+      setEditAddress(loc.address ?? "");
+      setEditIsRecursive(loc.isRecursive);
+    } else if (activeTab === "departments") {
+      const dept = item as OrgDepartment;
+      setEditEntityScope(dept.entityCode as "DB" | "ABC" | "DEF");
+      setEditExtraText(dept.managerName);
+      setEditLocationName(dept.locationName);
+      setEditManagerName(dept.managerName);
+    } else {
+      const pos = item as OrgPosition;
+      setEditEntityScope(pos.entityCode as "GRPA" | "DB" | "ABC" | "DEF");
+      setEditIsRecursive(pos.isRecursive);
+    }
+    setEditOpen(true);
   }
 
   function handleCreateSubmit(event: React.FormEvent) {
@@ -117,7 +219,7 @@ export function MasterOrganizationView() {
           parentCode: "GRPA",
           path: `grpa.${cleanCode.toLowerCase()}`,
           email: extraText.trim() || `it@${cleanCode.toLowerCase()}.local`,
-          address: "Jakarta Operations Office",
+          address: address.trim() || "Jakarta Operations Office",
           isActive: true,
         },
       ]);
@@ -133,7 +235,10 @@ export function MasterOrganizationView() {
           name: name.trim(),
           entityCode: entityScope,
           path: `grpa.${entityScope.toLowerCase()}.${slug}`,
-          city: extraText.trim() || "Jakarta",
+          city: city.trim() || extraText.trim() || "Jakarta",
+          country: country.trim() || "Indonesia",
+          postalCode: postalCode.trim(),
+          address: address.trim(),
           isRecursive,
         },
       ]);
@@ -148,7 +253,7 @@ export function MasterOrganizationView() {
           code: cleanCode,
           name: name.trim(),
           entityCode: company,
-          locationName: "Jakarta HQ - Floor 2",
+          locationName: locationName || "Jakarta HQ - Floor 2",
           managerName: extraText.trim() || "Alex Pratama",
         },
       ]);
@@ -167,6 +272,89 @@ export function MasterOrganizationView() {
     }
 
     setCreateOpen(false);
+  }
+
+  function handleEditSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editName.trim()) {
+      toast.error("Name is required.");
+      return;
+    }
+
+    if (activeTab === "entities") {
+      const cleanCode = (editCode.trim() || "SUB").toUpperCase();
+      updateMasterCollection("entities", (prev) =>
+        prev.map((row) =>
+          row.id === editId
+            ? {
+                ...row,
+                code: cleanCode,
+                name: editName.trim(),
+                email: editExtraText.trim() || `it@${cleanCode.toLowerCase()}.local`,
+                address: editAddress.trim() || "Jakarta Operations Office",
+                isActive: editIsActive,
+              }
+            : row,
+        ),
+      );
+      toast.success(`Entity ${cleanCode} updated.`);
+    } else if (activeTab === "locations") {
+      const cleanCode = (editCode.trim() || `${editEntityScope}-LOC`).toUpperCase();
+      const slug = editName.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      updateMasterCollection("locations", (prev) =>
+        prev.map((row) =>
+          row.id === editId
+            ? {
+                ...row,
+                code: cleanCode,
+                name: editName.trim(),
+                entityCode: editEntityScope,
+                path: `grpa.${editEntityScope.toLowerCase()}.${slug}`,
+                city: editCity.trim() || "Jakarta",
+                country: editCountry.trim() || "Indonesia",
+                postalCode: editPostalCode.trim(),
+                address: editAddress.trim(),
+                isRecursive: editIsRecursive,
+              }
+            : row,
+        ),
+      );
+      toast.success(`Location "${editName.trim()}" updated.`);
+    } else if (activeTab === "departments") {
+      const cleanCode = (editCode.trim() || "DEPT").toUpperCase();
+      const company = editEntityScope === "GRPA" ? "DB" : editEntityScope;
+      updateMasterCollection("departments", (prev) =>
+        prev.map((row) =>
+          row.id === editId
+            ? {
+                ...row,
+                code: cleanCode,
+                name: editName.trim(),
+                entityCode: company,
+                locationName: editLocationName || "Jakarta HQ - Floor 2",
+                managerName: editManagerName || "Alex Pratama",
+              }
+            : row,
+        ),
+      );
+      toast.success(`Department ${cleanCode} updated.`);
+    } else {
+      updateMasterCollection("positions", (prev) =>
+        prev.map((row) =>
+          row.id === editId
+            ? {
+                ...row,
+                name: editName.trim(),
+                entityCode: editEntityScope,
+                isRecursive: editIsRecursive,
+              }
+            : row,
+        ),
+      );
+      toast.success(`Position "${editName.trim()}" updated.`);
+    }
+
+    setEditOpen(false);
   }
 
   function handleConfirmDelete() {
@@ -197,8 +385,7 @@ export function MasterOrganizationView() {
   );
   const filteredPositions = data.positions.filter(
     (p) =>
-      !normalizedQuery ||
-      `${p.name} ${p.entityCode}`.toLowerCase().includes(normalizedQuery),
+      !normalizedQuery || `${p.name} ${p.entityCode}`.toLowerCase().includes(normalizedQuery),
   );
 
   return (
@@ -301,6 +488,7 @@ export function MasterOrganizationView() {
                       <TableHead>Kind</TableHead>
                       <TableHead>ltree Path</TableHead>
                       <TableHead>Contact Email</TableHead>
+                      <TableHead>Address</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead className="text-right">Action</TableHead>
                     </TableRow>
@@ -325,8 +513,11 @@ export function MasterOrganizationView() {
                         <TableCell className="font-mono text-xs text-muted-foreground">
                           {entity.path}
                         </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
+                        <TableCell className="text-sm text-muted-foreground max-w-[200px] truncate">
                           {entity.email}
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground max-w-[200px] truncate">
+                          {entity.address}
                         </TableCell>
                         <TableCell>
                           <Switch
@@ -344,25 +535,36 @@ export function MasterOrganizationView() {
                           />
                         </TableCell>
                         <TableCell className="text-right">
-                          {entity.parentCode ? (
+                          <div className="flex items-center justify-end gap-1">
                             <Button
                               type="button"
                               variant="ghost"
                               size="icon-xs"
-                              aria-label={`Delete ${entity.name}`}
-                              onClick={() =>
-                                setDeleteTarget({
-                                  collection: "entities",
-                                  id: entity.id,
-                                  label: entity.name,
-                                })
-                              }
+                              aria-label={`Edit ${entity.name}`}
+                              onClick={() => openEditDialog(entity)}
                             >
-                              <Trash2Icon className="size-3.5 text-destructive" />
+                              <EditIcon className="size-3.5" />
                             </Button>
-                          ) : (
-                            <span className="text-xs text-muted-foreground">Root</span>
-                          )}
+                            {entity.parentCode ? (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-xs"
+                                aria-label={`Delete ${entity.name}`}
+                                onClick={() =>
+                                  setDeleteTarget({
+                                    collection: "entities",
+                                    id: entity.id,
+                                    label: entity.name,
+                                  })
+                                }
+                              >
+                                <Trash2Icon className="size-3.5 text-destructive" />
+                              </Button>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">Root</span>
+                            )}
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -380,6 +582,8 @@ export function MasterOrganizationView() {
                       <TableHead>Location Name</TableHead>
                       <TableHead>Entity</TableHead>
                       <TableHead>City</TableHead>
+                      <TableHead>Country</TableHead>
+                      <TableHead>Postal Code</TableHead>
                       <TableHead>ltree Path</TableHead>
                       <TableHead>Recursive</TableHead>
                       <TableHead className="text-right">Action</TableHead>
@@ -396,6 +600,10 @@ export function MasterOrganizationView() {
                           <Badge variant="secondary">{loc.entityCode}</Badge>
                         </TableCell>
                         <TableCell className="text-muted-foreground">{loc.city}</TableCell>
+                        <TableCell className="text-muted-foreground">{loc.country}</TableCell>
+                        <TableCell className="font-mono text-xs text-muted-foreground">
+                          {loc.postalCode || "-"}
+                        </TableCell>
                         <TableCell className="font-mono text-xs text-muted-foreground">
                           {loc.path}
                         </TableCell>
@@ -405,21 +613,32 @@ export function MasterOrganizationView() {
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-xs"
-                            aria-label={`Delete ${loc.name}`}
-                            onClick={() =>
-                              setDeleteTarget({
-                                collection: "locations",
-                                id: loc.id,
-                                label: loc.name,
-                              })
-                            }
-                          >
-                            <Trash2Icon className="size-3.5 text-destructive" />
-                          </Button>
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Edit ${loc.name}`}
+                              onClick={() => openEditDialog(loc)}
+                            >
+                              <EditIcon className="size-3.5" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Delete ${loc.name}`}
+                              onClick={() =>
+                                setDeleteTarget({
+                                  collection: "locations",
+                                  id: loc.id,
+                                  label: loc.name,
+                                })
+                              }
+                            >
+                              <Trash2Icon className="size-3.5 text-destructive" />
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -451,26 +670,37 @@ export function MasterOrganizationView() {
                         <TableCell>
                           <Badge variant="secondary">{dept.entityCode}</Badge>
                         </TableCell>
-                        <TableCell className="text-muted-foreground">
+                        <TableCell className="text-muted-foreground max-w-[200px] truncate">
                           {dept.locationName}
                         </TableCell>
                         <TableCell>{dept.managerName}</TableCell>
                         <TableCell className="text-right">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-xs"
-                            aria-label={`Delete ${dept.name}`}
-                            onClick={() =>
-                              setDeleteTarget({
-                                collection: "departments",
-                                id: dept.id,
-                                label: dept.name,
-                              })
-                            }
-                          >
-                            <Trash2Icon className="size-3.5 text-destructive" />
-                          </Button>
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Edit ${dept.name}`}
+                              onClick={() => openEditDialog(dept)}
+                            >
+                              <EditIcon className="size-3.5" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Delete ${dept.name}`}
+                              onClick={() =>
+                                setDeleteTarget({
+                                  collection: "departments",
+                                  id: dept.id,
+                                  label: dept.name,
+                                })
+                              }
+                            >
+                              <Trash2Icon className="size-3.5 text-destructive" />
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -503,21 +733,32 @@ export function MasterOrganizationView() {
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-xs"
-                            aria-label={`Delete ${pos.name}`}
-                            onClick={() =>
-                              setDeleteTarget({
-                                collection: "positions",
-                                id: pos.id,
-                                label: pos.name,
-                              })
-                            }
-                          >
-                            <Trash2Icon className="size-3.5 text-destructive" />
-                          </Button>
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Edit ${pos.name}`}
+                              onClick={() => openEditDialog(pos)}
+                            >
+                              <EditIcon className="size-3.5" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Delete ${pos.name}`}
+                              onClick={() =>
+                                setDeleteTarget({
+                                  collection: "positions",
+                                  id: pos.id,
+                                  label: pos.name,
+                                })
+                              }
+                            >
+                              <Trash2Icon className="size-3.5 text-destructive" />
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -529,8 +770,9 @@ export function MasterOrganizationView() {
         </CardContent>
       </Card>
 
+      {/* Create Dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>
               Add{" "}
@@ -619,6 +861,50 @@ export function MasterOrganizationView() {
               />
             </div>
 
+            {activeTab === "locations" ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="org-address">Address</Label>
+                  <Input
+                    id="org-address"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="Street address"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="org-country">Country</Label>
+                  <Input
+                    id="org-country"
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                    placeholder="Indonesia"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="org-postal">Postal Code</Label>
+                  <Input
+                    id="org-postal"
+                    value={postalCode}
+                    onChange={(e) => setPostalCode(e.target.value)}
+                    placeholder="12345"
+                  />
+                </div>
+              </div>
+            ) : null}
+
+            {activeTab === "departments" ? (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="org-location">Home Location</Label>
+                <Input
+                  id="org-location"
+                  value={locationName}
+                  onChange={(e) => setLocationName(e.target.value)}
+                  placeholder="e.g. Jakarta HQ - Floor 4"
+                />
+              </div>
+            ) : null}
+
             {activeTab === "locations" || activeTab === "positions" ? (
               <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
                 <Label htmlFor="org-recursive" className="text-sm font-normal">
@@ -641,6 +927,205 @@ export function MasterOrganizationView() {
                 Cancel
               </Button>
               <Button type="submit">Save Record</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Dialog */}
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>
+              Edit{" "}
+              {activeTab === "entities"
+                ? "Company / Entity"
+                : activeTab === "locations"
+                  ? "Location"
+                  : activeTab === "departments"
+                    ? "Department"
+                    : "Position"}
+            </DialogTitle>
+            <DialogDescription>
+              Update master organization record.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleEditSubmit} className="flex flex-col gap-4">
+            {activeTab !== "positions" ? (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="edit-org-code">Short Code</Label>
+                <Input
+                  id="edit-org-code"
+                  value={editCode}
+                  onChange={(e) => setEditCode(e.target.value)}
+                  placeholder="Short code"
+                />
+              </div>
+            ) : null}
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="edit-org-name">Name *</Label>
+              <Input
+                id="edit-org-name"
+                required
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                placeholder="Display name"
+              />
+            </div>
+
+            {activeTab !== "entities" ? (
+              <div className="flex flex-col gap-1.5">
+                <Label>Entity Scope</Label>
+                <Select
+                  value={editEntityScope}
+                  onValueChange={(v) =>
+                    setEditEntityScope(v as "GRPA" | "DB" | "ABC" | "DEF")
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="GRPA">GRPA — Group A</SelectItem>
+                      <SelectItem value="DB">DB — PT Daya Buana</SelectItem>
+                      <SelectItem value="ABC">ABC — PT ABC</SelectItem>
+                      <SelectItem value="DEF">DEF — PT DEF</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="edit-org-extra">
+                {activeTab === "entities"
+                  ? "Contact Email"
+                  : activeTab === "locations"
+                    ? "City"
+                    : activeTab === "departments"
+                      ? "Department Manager"
+                      : "Notes"}
+              </Label>
+              <Input
+                id="edit-org-extra"
+                value={editExtraText}
+                onChange={(e) => setEditExtraText(e.target.value)}
+                placeholder="Optional"
+              />
+            </div>
+
+            {activeTab === "entities" ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="edit-org-address">Address</Label>
+                  <Input
+                    id="edit-org-address"
+                    value={editAddress}
+                    onChange={(e) => setEditAddress(e.target.value)}
+                    placeholder="Street address"
+                  />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                  <Label htmlFor="edit-org-active" className="text-sm font-normal">
+                    Active
+                  </Label>
+                  <Switch
+                    id="edit-org-active"
+                    checked={editIsActive}
+                    onCheckedChange={setEditIsActive}
+                  />
+                </div>
+              </div>
+            ) : null}
+
+            {activeTab === "locations" ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5 sm:col-span-2">
+                  <Label htmlFor="edit-org-address">Address</Label>
+                  <Input
+                    id="edit-org-address"
+                    value={editAddress}
+                    onChange={(e) => setEditAddress(e.target.value)}
+                    placeholder="Street address"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="edit-org-city">City</Label>
+                  <Input
+                    id="edit-org-city"
+                    value={editCity}
+                    onChange={(e) => setEditCity(e.target.value)}
+                    placeholder="Jakarta"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="edit-org-country">Country</Label>
+                  <Input
+                    id="edit-org-country"
+                    value={editCountry}
+                    onChange={(e) => setEditCountry(e.target.value)}
+                    placeholder="Indonesia"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="edit-org-postal">Postal Code</Label>
+                  <Input
+                    id="edit-org-postal"
+                    value={editPostalCode}
+                    onChange={(e) => setEditPostalCode(e.target.value)}
+                    placeholder="12345"
+                  />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                  <Label htmlFor="edit-org-recursive" className="text-sm font-normal">
+                    Recursive across child entities
+                  </Label>
+                  <Switch
+                    id="edit-org-recursive"
+                    checked={editIsRecursive}
+                    onCheckedChange={setEditIsRecursive}
+                  />
+                </div>
+              </div>
+            ) : null}
+
+            {activeTab === "departments" ? (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="edit-org-location">Home Location</Label>
+                <Input
+                  id="edit-org-location"
+                  value={editLocationName}
+                  onChange={(e) => setEditLocationName(e.target.value)}
+                  placeholder="e.g. Jakarta HQ - Floor 4"
+                />
+              </div>
+            ) : null}
+
+            {activeTab === "positions" ? (
+              <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                <Label htmlFor="edit-pos-recursive" className="text-sm font-normal">
+                  Recursive across child entities
+                </Label>
+                <Switch
+                  id="edit-pos-recursive"
+                  checked={editIsRecursive}
+                  onCheckedChange={setEditIsRecursive}
+                />
+              </div>
+            ) : null}
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit">Update Record</Button>
             </DialogFooter>
           </form>
         </DialogContent>
