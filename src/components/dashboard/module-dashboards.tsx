@@ -201,6 +201,36 @@ export function DashboardModuleHeader({
   );
 }
 
+export function DashboardPulse({
+  eyebrow,
+  title,
+  description,
+  stats,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+  stats: Array<{ label: string; value: string | number; tone?: string }>;
+}) {
+  return (
+    <section className="grid gap-5 rounded-xl border border-border bg-gradient-to-br from-card via-card to-(--pastel-lavender) p-5 shadow-sm sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <div className="space-y-2">
+        <Badge variant="secondary" className="rounded-md">{eyebrow}</Badge>
+        <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {stats.map((stat) => (
+          <div key={stat.label} className="min-w-24 rounded-lg border border-border/70 bg-background/80 px-3 py-2.5 text-center">
+            <p className="font-mono text-xl font-semibold tabular-nums">{stat.value}</p>
+            <p className="text-[11px] text-muted-foreground">{stat.label}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /**
  * Dedicated IT Assets Fleet Dashboard (/dashboard/assets).
  */
@@ -471,6 +501,8 @@ export function InventoryModuleDashboard() {
         }
       />
 
+      <DashboardPulse eyebrow="INVENTORY CONTROL" title="Stock health at a glance" description={`Spot low balances and active stock counts across ${entityName}.`} stats={[{ label: "Units on hand", value: metrics.totalConsumableUnits }, { label: "Low stock", value: metrics.lowStockConsumables.length + metrics.lowStockComponents.length }, { label: "Opname active", value: metrics.activeOpnameSessions.length }]} />
+
       <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="mint"
@@ -672,6 +704,8 @@ export function LicensesModuleDashboard() {
         }
       />
 
+      <DashboardPulse eyebrow="LICENSE CONTROL" title="Seat usage and renewals" description={`Track allocation capacity and upcoming contract risks across ${entityName}.`} stats={[{ label: "License pools", value: metrics.licenses.length }, { label: "Seats in use", value: `${metrics.usedSeats}/${metrics.totalSeats}` }, { label: "Renewals due", value: metrics.expiringLicenses.length }]} />
+
       <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
@@ -806,6 +840,8 @@ export function ServiceDeskModuleDashboard() {
           </>
         }
       />
+
+      <DashboardPulse eyebrow="SERVICE OPERATIONS" title="Queue health and follow-up" description={`Prioritize open requests, SLA risks, and pending employee sign-offs across ${entityName}.`} stats={[{ label: "Open tickets", value: metrics.openTickets.length }, { label: "SLA at risk", value: metrics.atRiskTickets.length }, { label: "Sign-offs pending", value: metrics.pendinghandovers.length }]} />
 
       <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard

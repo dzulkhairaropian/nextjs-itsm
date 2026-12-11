@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import {
+  AlertTriangleIcon,
   ArrowRightIcon,
+  CalendarClockIcon,
   FileCheck2Icon,
   KeyRoundIcon,
   LaptopIcon,
@@ -10,6 +12,7 @@ import {
   PackageIcon,
   PlusIcon,
   ShieldCheckIcon,
+  WrenchIcon,
 } from "lucide-react";
 
 import { useCan } from "@/components/ability-context";
@@ -165,6 +168,59 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
           icon={<ShieldCheckIcon className="size-4 text-(--status-emerald-fg)" />}
         />
       </div>
+
+      <div className="grid gap-5 lg:grid-cols-12">
+        <Card className="min-w-0 lg:col-span-7">
+          <CardHeader>
+            <CardTitle>Recent Asset Activity</CardTitle>
+            <CardDescription>Latest asset records and current custody across {entityName}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {metrics.recentAssets.length ? metrics.recentAssets.slice(0, 5).map(({ asset, prevHolder }) => (
+              <Link key={asset.id} href={tenantHref(`/assets/${asset.id}`)} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5 transition-colors hover:bg-secondary/40">
+                <span className="min-w-0"><span className="font-mono text-xs font-semibold text-primary">{asset.assetTag}</span><span className="ml-2 text-sm font-medium">{asset.brand} {asset.productName}</span><span className="block truncate text-xs text-muted-foreground">{asset.assignedUser ? `Assigned to ${asset.assignedUser}` : `Stored at ${asset.locationName}`}{prevHolder ? ` · Previous: ${prevHolder.name}` : ""}</span></span>
+                <Badge variant="outline">{asset.status.label}</Badge>
+              </Link>
+            )) : <p className="py-8 text-center text-sm text-muted-foreground">No recent asset activity in this scope.</p>}
+            <Button variant="ghost" size="sm" className="w-full" asChild><Link href={tenantHref("/assets/transactions")}>View all transactions <ArrowRightIcon data-icon="inline-end" /></Link></Button>
+          </CardContent>
+        </Card>
+
+        <Card className="min-w-0 lg:col-span-5">
+          <CardHeader>
+            <CardTitle>Low Inventory</CardTitle>
+            <CardDescription>Consumables and components at or below minimum stock</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {[...metrics.lowStockConsumables.map((item) => ({ id: item.id, name: item.name, available: item.qtyAvailable, minimum: item.minAmt, kind: "Consumable" })), ...metrics.lowStockComponents.map((item) => ({ id: item.id, name: item.name, available: Math.max(0, item.qtyTotal - item.installations.reduce((sum, installation) => sum + installation.quantity, 0)), minimum: item.minAmt, kind: "Component" }))].slice(0, 6).map((item) => (
+              <div key={`${item.kind}-${item.id}`} className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5">
+                <span className="min-w-0"><span className="block truncate text-sm font-medium">{item.name}</span><span className="text-xs text-muted-foreground">{item.kind} · minimum {item.minimum}</span></span>
+                <Badge variant={item.available === 0 ? "destructive" : "secondary"}>{item.available} left</Badge>
+              </div>
+            ))}
+            {metrics.lowStockConsumables.length + metrics.lowStockComponents.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">No low inventory items.</p> : null}
+            <Button variant="ghost" size="sm" className="w-full" asChild><Link href={tenantHref("/dashboard/inventory")}>Open inventory dashboard <ArrowRightIcon data-icon="inline-end" /></Link></Button>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Needs Attention</CardTitle>
+          <CardDescription>Operational items that may need follow-up</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { label: "Audits overdue", value: metrics.assets.filter((asset) => asset.lastAuditAt && (Date.now() - new Date(asset.lastAuditAt).getTime()) > 365 * 24 * 60 * 60 * 1000).length, href: "/assets/transactions", icon: CalendarClockIcon },
+            { label: "Assets in repair", value: metrics.repairAssets, href: "/dashboard/assets", icon: WrenchIcon },
+            { label: "Past refresh age", value: metrics.agingAssets.length, href: "/assets/replacements", icon: AlertTriangleIcon },
+            { label: "SLA at risk", value: metrics.atRiskTickets.length, href: "/dashboard/service-desk", icon: LifeBuoyIcon },
+          ].map((item) => {
+            const Icon = item.icon;
+            return <Link key={item.label} href={tenantHref(item.href)} className="flex items-center justify-between gap-3 rounded-md border border-border p-4 transition-colors hover:bg-secondary/40"><span className="flex items-center gap-3"><span className="flex size-9 items-center justify-center rounded-md bg-secondary"><Icon className="size-4 text-muted-foreground" /></span><span className="text-sm font-medium">{item.label}</span></span><span className="font-mono text-xl font-semibold tabular-nums">{item.value}</span></Link>;
+          })}
+        </CardContent>
+      </Card>
 
       {moduleCards.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

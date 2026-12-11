@@ -11,7 +11,7 @@ import {
   WalletIcon,
 } from "lucide-react";
 
-import { DashboardModuleHeader } from "@/components/dashboard/module-dashboards";
+import { DashboardModuleHeader, DashboardPulse } from "@/components/dashboard/module-dashboards";
 import { type DashboardScopeCode } from "@/components/dashboard/use-live-dashboard-metrics";
 import { CodeChip } from "@/components/ds/code-chip";
 import { KpiMetricCard } from "@/components/ds/module-section-header";
@@ -81,6 +81,8 @@ export function FinanceModuleDashboard() {
           </Button>
         }
       />
+
+      <DashboardPulse eyebrow="FINANCE CONTROL" title="Asset value and depreciation" description="Review acquisition spend, current carrying value, and depreciated capital for this scope." stats={[{ label: "Purchase cost", value: formatIdr(metrics.totalPurchaseCostIdr) }, { label: "Net book value", value: formatIdr(metrics.totalBookValueIdr) }, { label: "Depreciated", value: `${metrics.depreciatedPct}%` }]} />
 
       <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
