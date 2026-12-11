@@ -26,6 +26,7 @@ import { toast } from "sonner";
 
 import { CodeChip } from "@/components/ds/code-chip";
 import { useTenantHref } from "@/components/tenant-context";
+import { buildAssetScanUrl } from "@/lib/asset-scan";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -107,7 +108,7 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
       typeof window !== "undefined"
         ? window.location.origin
         : "http://localhost:3000";
-    QRCode.toDataURL(`${origin}/c/${asset.entityCode}/assets/${asset.id}`, {
+    QRCode.toDataURL(buildAssetScanUrl(origin, asset.entityCode, asset.id), {
       width: 160,
       margin: 1,
       color: {

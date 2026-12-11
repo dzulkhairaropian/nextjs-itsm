@@ -4,7 +4,9 @@ import {
   KpiMetricCard,
   ModuleSectionHeader,
 } from "@/components/ds/module-section-header";
+import { Button } from "@/components/ui/button";
 import { useTenantHref } from "@/components/tenant-context";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import type { PastelSurfaceTone } from "@/lib/design-system";
 
 export type ItamSectionId =
@@ -68,3 +70,48 @@ export function ItamSectionHeader({
 
 export type ItamKpiTone = PastelSurfaceTone;
 export const ItamKpiCard = KpiMetricCard;
+
+export function ItamTablePagination({
+  count,
+  pageIndex,
+  pageSize = 8,
+  onPageChange,
+}: {
+  count: number;
+  pageIndex: number;
+  pageSize?: number;
+  onPageChange: (page: number) => void;
+}) {
+  const pageCount = Math.max(1, Math.ceil(count / pageSize));
+  const start = count === 0 ? 0 : pageIndex * pageSize + 1;
+  const end = Math.min(count, (pageIndex + 1) * pageSize);
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 text-xs text-muted-foreground">
+      <span className="tabular-nums">
+        Showing {start}–{end} of {count} records
+      </span>
+      <div className="flex items-center gap-2">
+        <span className="tabular-nums">Page {pageIndex + 1} of {pageCount}</span>
+        <Button
+          variant="outline"
+          size="icon-sm"
+          onClick={() => onPageChange(pageIndex - 1)}
+          disabled={pageIndex <= 0}
+          aria-label="Previous page"
+        >
+          <ChevronLeftIcon />
+        </Button>
+        <Button
+          variant="outline"
+          size="icon-sm"
+          onClick={() => onPageChange(pageIndex + 1)}
+          disabled={pageIndex + 1 >= pageCount}
+          aria-label="Next page"
+        >
+          <ChevronRightIcon />
+        </Button>
+      </div>
+    </div>
+  );
+}

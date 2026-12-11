@@ -26,6 +26,7 @@ import {
   statusLabels,
 } from "@/modules/master/schema";
 import { departments, entities, locations } from "@/modules/org/schema";
+import type { PublicAssetSummary } from "./public-asset-types";
 
 export interface DbAssetSummary {
   id: string;
@@ -494,4 +495,88 @@ export async function getAssetByIdFromDb(
       .limit(1);
     return row ?? null;
   });
+}
+
+const PUBLIC_ASSET_CONTEXT: ActorContext = {
+  userId: "00000000-0000-0000-0000-000000000000",
+  homeEntityId: "00000000-0000-0000-0000-000000000000",
+  allowedEntityIds: new Set<string>(),
+  allowedPaths: ["grpa"],
+  permissions: new Set<string>(),
+};
+
+const ASSET_UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function getPublicAssetSummaryFromDb(
+  entityCode: string,
+  assetRef: string,
+): Promise<PublicAssetSummary | null> {
+  const normalizedEntityCode = entityCode.trim().toUpperCase();
+  const ref = assetRef.trim();
+  if (
+    !isAuthBackendConfigured() ||
+    !/^[A-Z0-9_-]{1,20}$/.test(normalizedEntityCode) ||
+    !ref ||
+    ref.length > 200
+  ) {
+    return null;
+  }
+
+  try {
+    return await withDbContext(PUBLIC_ASSET_CONTEXT, "grpa", async (tx) => {
+      const [row] = await tx
+        .select({
+          assetTag: assets.assetTag,
+          serial: assets.serial,
+          entityCode: entities.code,
+          entityName: entities.name,
+          modelName: assetModels.name,
+          manufacturerName: manufacturers.name,
+          categoryName: categories.name,
+          statusName: statusLabels.name,
+        })
+        .from(assets)
+        .innerJoin(entities, eq(assets.entityId, entities.id))
+        .innerJoin(
+          assetDefinitions,
+          eq(assets.definitionId, assetDefinitions.id),
+        )
+        .innerJoin(statusLabels, eq(assets.statusId, statusLabels.id))
+        .leftJoin(assetModels, eq(assets.modelId, assetModels.id))
+        .leftJoin(
+          manufacturers,
+          eq(assetModels.manufacturerId, manufacturers.id),
+        )
+        .leftJoin(categories, eq(assetModels.categoryId, categories.id))
+        .where(
+          and(
+            eq(entities.code, normalizedEntityCode),
+            isNull(assets.deletedAt),
+            ASSET_UUID_REGEX.test(ref)
+              ? eq(assets.id, ref)
+              : eq(assets.assetTag, ref),
+          ),
+        )
+        .limit(1);
+
+      if (!row) return null;
+      return {
+        entityCode: row.entityCode,
+        entityName: row.entityName,
+        assetTag: row.assetTag,
+        modelName:
+          [row.manufacturerName, row.modelName].filter(Boolean).join(" ") ||
+          "Unspecified model",
+        categoryName: row.categoryName ?? "Uncategorized",
+        statusName: row.statusName,
+        maskedSerial: row.serial
+          ? `••••${row.serial.slice(-4)}`
+          : null,
+      };
+    });
+  } catch (error) {
+    unstable_rethrow(error);
+    return null;
+  }
 }

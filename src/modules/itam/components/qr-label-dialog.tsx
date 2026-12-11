@@ -233,8 +233,9 @@ export function QrLabelDialog({
           </DialogTitle>
           <DialogDescription>
             {targetList.length} asset{targetList.length === 1 ? "" : "s"} queued
-            with quiet zone. Generate QR Code, Code 128 (1D), DataMatrix, or
-            Combo stickers via bwip-js + Zebra ZPL.
+            with quiet zone. QR scans open a public, limited asset record.
+            Generate QR Code, Code 128 (1D), DataMatrix, or Combo stickers via
+            bwip-js + Zebra ZPL.
           </DialogDescription>
         </DialogHeader>
 

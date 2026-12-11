@@ -10,7 +10,9 @@ import {
   CopyPlusIcon,
   FlameIcon,
   RefreshCwIcon,
+  SearchIcon,
   WalletIcon,
+  XIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -52,6 +54,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { ExportMenuButton } from "@/components/ds/export-menu-button";
 import {
   downloadFormulaSafeCsv,
@@ -68,7 +76,11 @@ import {
   getWarrantyState,
 } from "@/modules/itam/mock-assets";
 import { AssetStatusBadge, CodeTagBadge, WarrantyBadge } from "./asset-badges";
-import { ItamKpiCard, ItamSectionHeader } from "./itam-section-header";
+import {
+  ItamKpiCard,
+  ItamSectionHeader,
+  ItamTablePagination,
+} from "./itam-section-header";
 
 type UrgencyTier = "critical" | "due" | "upcoming" | "healthy";
 type TierFilter = "all" | UrgencyTier;
@@ -124,6 +136,9 @@ export function ReplacementsPlannerView() {
   const [entityFilter, setEntityFilter] = useState(tenant.companyCode ?? "all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [tierFilter, setTierFilter] = useState<TierFilter>("all");
+  const [search, setSearch] = useState("");
+  const [pageIndex, setPageIndex] = useState(0);
+  const pageSize = 8;
   const [retireTarget, setRetireTarget] = useState<AssetRecord | null>(null);
 
   const plannedRows = useMemo<PlannedAssetRow[]>(() => {
@@ -211,11 +226,28 @@ export function ReplacementsPlannerView() {
   );
 
   const visibleRows = useMemo(
-    () =>
-      scopedByOrg.filter((row) =>
-        tierFilter === "all" ? true : row.tier === tierFilter,
-      ),
-    [scopedByOrg, tierFilter],
+    () => {
+      const query = search.trim().toLowerCase();
+      return scopedByOrg.filter((row) => {
+        if (tierFilter !== "all" && row.tier !== tierFilter) return false;
+        if (!query) return true;
+        return [
+          row.asset.assetTag,
+          row.asset.deviceName,
+          row.asset.serialNumber,
+          row.asset.brand,
+          row.asset.productName,
+          row.asset.assignedUser ?? "",
+          row.reason,
+        ].some((value) => value.toLowerCase().includes(query));
+      });
+    },
+    [scopedByOrg, search, tierFilter],
+  );
+
+  const pageRows = visibleRows.slice(
+    pageIndex * pageSize,
+    (pageIndex + 1) * pageSize,
   );
 
   const summary = useMemo(() => {
@@ -314,6 +346,7 @@ export function ReplacementsPlannerView() {
     const tag = retireTarget.assetTag;
     retireAssetInStore(retireTarget.id);
     setRetireTarget(null);
+    setPageIndex(0);
     toast.success(`Retired ${tag}`, {
       description: "Asset moved to Retired status and removed from refresh queue.",
     });
@@ -324,7 +357,7 @@ export function ReplacementsPlannerView() {
       <ItamSectionHeader
         activeSection="replacements"
         title="Asset Replacements Planner"
-        description="Forecast hardware refresh cycles, aged units, and CapEx budget across Group A based on lifecycle age and warranty expiry."
+        description="Forecast upcoming hardware refreshes and replacement spend from asset age, condition, and warranty coverage."
         actions={
           <>
             <ExportMenuButton
@@ -392,7 +425,10 @@ export function ReplacementsPlannerView() {
                 </span>
                 <Select
                   value={String(thresholdYears)}
-                  onValueChange={(v) => setThresholdYears(Number(v))}
+                  onValueChange={(v) => {
+                    setPageIndex(0);
+                    setThresholdYears(Number(v));
+                  }}
                 >
                   <SelectTrigger className="h-7 w-24 bg-background text-xs">
                     <SelectValue />
@@ -429,7 +465,10 @@ export function ReplacementsPlannerView() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Tabs
               value={tierFilter}
-              onValueChange={(v) => setTierFilter(v as TierFilter)}
+              onValueChange={(v) => {
+                setPageIndex(0);
+                setTierFilter(v as TierFilter);
+              }}
             >
               <TabsList className="flex h-auto flex-wrap justify-start gap-1">
                 <TabsTrigger value="all">All ({scopedByOrg.length})</TabsTrigger>
@@ -450,7 +489,42 @@ export function ReplacementsPlannerView() {
             </Tabs>
 
             <div className="flex flex-wrap items-center gap-2">
-              <Select value={entityFilter} onValueChange={setEntityFilter}>
+              <div className="w-full sm:w-64">
+                <InputGroup>
+                  <InputGroupAddon align="inline-start">
+                    <SearchIcon />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    placeholder="Search tag, model, holder..."
+                    value={search}
+                    onChange={(event) => {
+                      setPageIndex(0);
+                      setSearch(event.target.value);
+                    }}
+                  />
+                  {search ? (
+                    <InputGroupAddon align="inline-end">
+                      <InputGroupButton
+                        size="icon-xs"
+                        aria-label="Clear search"
+                        onClick={() => {
+                          setPageIndex(0);
+                          setSearch("");
+                        }}
+                      >
+                        <XIcon />
+                      </InputGroupButton>
+                    </InputGroupAddon>
+                  ) : null}
+                </InputGroup>
+              </div>
+              <Select
+                value={entityFilter}
+                onValueChange={(value) => {
+                  setPageIndex(0);
+                  setEntityFilter(value);
+                }}
+              >
                 <SelectTrigger className="w-40">
                   <SelectValue />
                 </SelectTrigger>
@@ -464,7 +538,13 @@ export function ReplacementsPlannerView() {
                 </SelectContent>
               </Select>
 
-              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <Select
+                value={categoryFilter}
+                onValueChange={(value) => {
+                  setPageIndex(0);
+                  setCategoryFilter(value);
+                }}
+              >
                 <SelectTrigger className="w-36">
                   <SelectValue />
                 </SelectTrigger>
@@ -495,8 +575,8 @@ export function ReplacementsPlannerView() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {visibleRows.length ? (
-                visibleRows.map((row) => (
+              {pageRows.length ? (
+                pageRows.map((row) => (
                   <TableRow key={row.asset.id}>
                     <TableCell className="px-4 py-3">
                       <div className="flex flex-col gap-1">
@@ -602,6 +682,12 @@ export function ReplacementsPlannerView() {
             </TableBody>
           </Table>
         </CardContent>
+        <ItamTablePagination
+          count={visibleRows.length}
+          pageIndex={pageIndex}
+          pageSize={pageSize}
+          onPageChange={setPageIndex}
+        />
       </Card>
 
       <AlertDialog

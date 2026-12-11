@@ -83,7 +83,11 @@ import {
 import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import { type AssetRecord, formatIdr } from "@/modules/itam/mock-assets";
 import { CodeTagBadge } from "./asset-badges";
-import { ItamKpiCard, ItamSectionHeader } from "./itam-section-header";
+import {
+  ItamKpiCard,
+  ItamSectionHeader,
+  ItamTablePagination,
+} from "./itam-section-header";
 
 type StatusFilter = "all" | TransferStatus;
 
@@ -395,6 +399,8 @@ export function AssetTransfersView() {
       : "all";
   const [search, setSearch] = useQueryState("q", parseAsString.withDefault(""));
   const [createOpen, setCreateOpen] = useState(false);
+  const [pageIndex, setPageIndex] = useState(0);
+  const pageSize = 8;
 
   const counts = useMemo(
     () => ({
@@ -427,6 +433,11 @@ export function AssetTransfersView() {
       );
     });
   }, [search, statusFilter, transfers]);
+
+  const pageTransfers = filteredTransfers.slice(
+    pageIndex * pageSize,
+    (pageIndex + 1) * pageSize,
+  );
 
   function handleExportCsv() {
     downloadFormulaSafeCsv(
@@ -519,7 +530,7 @@ export function AssetTransfersView() {
       <ItamSectionHeader
         activeSection="transfers"
         title="Asset Transfers & Relocations"
-        description="Track physical movement, department reallocation, and inter-entity transfers across PT Daya Buana, PT ABC, and PT DEF."
+        description="Manage location moves, department reassignments, and inter-company transfers through arrival confirmation."
         actions={
           <>
             <ExportMenuButton
@@ -580,7 +591,10 @@ export function AssetTransfersView() {
 
             <Tabs
               value={statusFilter}
-              onValueChange={(v) => setStatusFilter(v as StatusFilter)}
+              onValueChange={(v) => {
+                setPageIndex(0);
+                void setStatusFilter(v as StatusFilter);
+              }}
             >
               <TabsList className="flex h-auto flex-wrap justify-start gap-1">
                 <TabsTrigger value="all">All ({counts.all})</TabsTrigger>
@@ -610,14 +624,20 @@ export function AssetTransfersView() {
               <InputGroupInput
                 placeholder="Search TRF code, asset tag, location, carrier..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setPageIndex(0);
+                  void setSearch(e.target.value);
+                }}
               />
               {search ? (
                 <InputGroupAddon align="inline-end">
                   <InputGroupButton
                     size="icon-xs"
                     aria-label="Clear search"
-                    onClick={() => setSearch("")}
+                    onClick={() => {
+                      setPageIndex(0);
+                      void setSearch("");
+                    }}
                   >
                     <XIcon />
                   </InputGroupButton>
@@ -641,7 +661,7 @@ export function AssetTransfersView() {
             </TableHeader>
             <TableBody>
               {filteredTransfers.length ? (
-                filteredTransfers.map((trf) => (
+                pageTransfers.map((trf) => (
                   <TableRow key={trf.id}>
                     <TableCell className="px-4 py-3">
                       <div className="flex flex-col items-start gap-1">
@@ -743,6 +763,12 @@ export function AssetTransfersView() {
             </TableBody>
           </Table>
         </CardContent>
+        <ItamTablePagination
+          count={filteredTransfers.length}
+          pageIndex={pageIndex}
+          pageSize={pageSize}
+          onPageChange={setPageIndex}
+        />
       </Card>
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>

@@ -17,6 +17,7 @@ import {
 } from "@tanstack/react-table";
 import {
   ArrowUpDownIcon,
+  BoxesIcon,
   CheckCircle2Icon,
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -36,6 +37,8 @@ import {
   PrinterIcon,
   QrCodeIcon,
   SearchIcon,
+  ShieldAlertIcon,
+  ShieldXIcon,
   SlidersHorizontalIcon,
   Trash2Icon,
   UserCheckIcon,
@@ -116,7 +119,7 @@ import {
 import { AssetStatusBadge, WarrantyBadge } from "./asset-badges";
 import { AssetKanbanBoard } from "./asset-kanban-board";
 import { AssetQuickInspectSheet } from "./asset-quick-inspect-sheet";
-import { ItamSectionHeader } from "./itam-section-header";
+import { ItamKpiCard, ItamSectionHeader } from "./itam-section-header";
 import { QrLabelDialog } from "./qr-label-dialog";
 
 type CoreStatusFilter = "all" | "RTD" | "DEPLOYED" | "REPAIR" | "ATTENTION";
@@ -223,6 +226,10 @@ export function AssetsDataTable() {
     expiring: entityScopedAssets.filter((asset) => getWarrantyState(asset.warrantyUntil) === "Expiring Soon").length,
     expired: entityScopedAssets.filter((asset) => getWarrantyState(asset.warrantyUntil) === "Expired").length,
   }), [entityScopedAssets]);
+  const categoryCount = useMemo(
+    () => new Set(entityScopedAssets.map((asset) => asset.category)).size,
+    [entityScopedAssets],
+  );
 
   const activeFilterCount =
     (entityFilter !== "all" ? 1 : 0) +
@@ -651,14 +658,35 @@ export function AssetsDataTable() {
       ) : null}
 
       {counts.all > 0 ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-xs">
-          <span className="font-medium text-foreground">Inventory details</span>
-          <span className="text-muted-foreground">{counts.all} assets · {new Set(entityScopedAssets.map((asset) => asset.category)).size} categories</span>
-          <span className="mx-1 hidden h-4 w-px bg-border sm:block" />
-          <span className="font-medium text-muted-foreground">Warranty</span>
-          <Button size="sm" variant={warrantyFilter === "Expiring Soon" ? "secondary" : "outline"} onClick={() => setWarrantyFilter(warrantyFilter === "Expiring Soon" ? "all" : "Expiring Soon")}>{warrantyCounts.expiring} expiring soon</Button>
-          <Button size="sm" variant={warrantyFilter === "Expired" ? "secondary" : "outline"} onClick={() => setWarrantyFilter(warrantyFilter === "Expired" ? "all" : "Expired")}>{warrantyCounts.expired} expired</Button>
-          <span className="ml-auto text-muted-foreground">{filteredData.length} matching records</span>
+        <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+          <ItamKpiCard
+            tone="lavender"
+            label="Total Assets"
+            value={counts.all}
+            hint="In this company inventory"
+            icon={<LaptopIcon className="size-4 text-primary" />}
+          />
+          <ItamKpiCard
+            tone="mint"
+            label="Categories"
+            value={categoryCount}
+            hint="Equipment categories tracked"
+            icon={<BoxesIcon className="size-4 text-(--status-emerald-fg)" />}
+          />
+          <ItamKpiCard
+            tone="peach"
+            label="Warranty Expiring Soon"
+            value={warrantyCounts.expiring}
+            hint="Coverage ending soon"
+            icon={<ShieldAlertIcon className="size-4 text-(--status-amber-fg)" />}
+          />
+          <ItamKpiCard
+            tone="blush"
+            label="Warranty Expired"
+            value={warrantyCounts.expired}
+            hint="Coverage period has ended"
+            icon={<ShieldXIcon className="size-4 text-(--status-rose-fg)" />}
+          />
         </div>
       ) : null}
 

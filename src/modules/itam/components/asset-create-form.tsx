@@ -71,6 +71,7 @@ import {
 } from "@/modules/itam/asset-store";
 import { createAssetsFromUiAction } from "@/modules/itam/ui-actions";
 import { useTenantHref, useTenantScope } from "@/components/tenant-context";
+import { buildAssetScanUrl } from "@/lib/asset-scan";
 import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
 import {
   ASSET_STATUS_MAP,
@@ -443,14 +444,17 @@ export function AssetCreateForm({
 
   useEffect(() => {
     let active = true;
-    QRCode.toDataURL(`https://itsm.local/assets/${previews.firstTag}`, {
-      width: 144,
-      margin: 1,
-      color: {
-        dark: "#1e1b2e",
-        light: "#ffffff",
+    QRCode.toDataURL(
+      buildAssetScanUrl("https://itsm.local", entityCode, previews.firstTag),
+      {
+        width: 144,
+        margin: 1,
+        color: {
+          dark: "#1e1b2e",
+          light: "#ffffff",
+        },
       },
-    })
+    )
       .then((url) => {
         if (active) setPreviewQrUrl(url);
       })
@@ -460,7 +464,7 @@ export function AssetCreateForm({
     return () => {
       active = false;
     };
-  }, [previews.firstTag]);
+  }, [entityCode, previews.firstTag]);
 
   const parsedCost = Number(purchaseCost) || 0;
 

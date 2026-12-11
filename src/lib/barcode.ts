@@ -1,4 +1,7 @@
 import bwipjs from "bwip-js";
+import { buildAssetScanUrl } from "./asset-scan";
+
+export { buildAssetScanUrl } from "./asset-scan";
 
 export type BarcodeSymbology = "qr" | "code128" | "datamatrix" | "combo";
 
@@ -18,20 +21,11 @@ export function toSafeFilename(code: string): string {
     .replace(/[^A-Za-z0-9._-]/g, "-");
 }
 
-export function buildAssetScanUrl(
-  origin: string,
-  entityCode: string,
-  assetId: string,
-): string {
-  const normalizedOrigin = origin.replace(/\/+$/, "");
-  return `${normalizedOrigin}/c/${entityCode}/assets/${assetId}`;
-}
-
 export function buildAssetZpl(
   asset: BarcodeAssetPayload,
   symbology: BarcodeSymbology = "qr",
 ): string {
-  const qrPayload = `/c/${asset.entityCode}/assets/${asset.id}`;
+  const qrPayload = `/asset/${asset.entityCode}?ref=${encodeURIComponent(asset.id)}`;
   const productShort = asset.productName.slice(0, 24);
 
   if (symbology === "code128") {

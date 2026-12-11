@@ -71,7 +71,11 @@ import {
 import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import { type AssetRecord, formatIdr } from "@/modules/itam/mock-assets";
 import { CodeTagBadge } from "./asset-badges";
-import { ItamKpiCard, ItamSectionHeader } from "./itam-section-header";
+import {
+  ItamKpiCard,
+  ItamSectionHeader,
+  ItamTablePagination,
+} from "./itam-section-header";
 
 type TransactionKind =
   | "Handover"
@@ -169,6 +173,8 @@ export function AssetTransactionsView() {
   const [search, setSearch] = useQueryState("q", parseAsString.withDefault(""));
 
   const [pickMode, setPickMode] = useState<"checkout" | "checkin" | null>(null);
+  const [pageIndex, setPageIndex] = useState(0);
+  const pageSize = 8;
 
   const allEntries = useMemo<LedgerEntry[]>(() => {
     const rows: LedgerEntry[] = [];
@@ -215,25 +221,30 @@ export function AssetTransactionsView() {
     return rows.sort((a, b) => b.date.localeCompare(a.date));
   }, [assets]);
 
+  const scopedEntries = useMemo(
+    () =>
+      entityFilter === "all"
+        ? allEntries
+        : allEntries.filter((entry) => entry.entityCode === entityFilter),
+    [allEntries, entityFilter],
+  );
+
   const counts = useMemo(
     () => ({
-      all: allEntries.length,
-      Handover: allEntries.filter((e) => e.kind === "Handover").length,
-      Return: allEntries.filter((e) => e.kind === "Return").length,
-      Transfer: allEntries.filter((e) => e.kind === "Transfer").length,
-      Audit: allEntries.filter((e) => e.kind === "Audit").length,
-      Maintenance: allEntries.filter((e) => e.kind === "Maintenance").length,
+      all: scopedEntries.length,
+      Handover: scopedEntries.filter((e) => e.kind === "Handover").length,
+      Return: scopedEntries.filter((e) => e.kind === "Return").length,
+      Transfer: scopedEntries.filter((e) => e.kind === "Transfer").length,
+      Audit: scopedEntries.filter((e) => e.kind === "Audit").length,
+      Maintenance: scopedEntries.filter((e) => e.kind === "Maintenance").length,
     }),
-    [allEntries],
+    [scopedEntries],
   );
 
   const filteredEntries = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return allEntries.filter((entry) => {
+    return scopedEntries.filter((entry) => {
       if (kindFilter !== "all" && entry.kind !== kindFilter) return false;
-      if (entityFilter !== "all" && entry.entityCode !== entityFilter) {
-        return false;
-      }
       if (!q) return true;
       return (
         entry.assetTag.toLowerCase().includes(q) ||
@@ -244,15 +255,30 @@ export function AssetTransactionsView() {
         entry.notes.toLowerCase().includes(q)
       );
     });
-  }, [allEntries, entityFilter, kindFilter, search]);
+  }, [kindFilter, scopedEntries, search]);
+
+  const pageEntries = filteredEntries.slice(
+    pageIndex * pageSize,
+    (pageIndex + 1) * pageSize,
+  );
 
   const deployableAssets = useMemo(
-    () => assets.filter((a) => a.status.isDeployable),
-    [assets],
+    () =>
+      assets.filter(
+        (a) =>
+          a.status.isDeployable &&
+          (entityFilter === "all" || a.entityCode === entityFilter),
+      ),
+    [assets, entityFilter],
   );
   const deployedAssets = useMemo(
-    () => assets.filter((a) => a.status.isDeployed),
-    [assets],
+    () =>
+      assets.filter(
+        (a) =>
+          a.status.isDeployed &&
+          (entityFilter === "all" || a.entityCode === entityFilter),
+      ),
+    [assets, entityFilter],
   );
 
   function handleExportCsv() {
@@ -324,7 +350,7 @@ export function AssetTransactionsView() {
       <ItamSectionHeader
         activeSection="transactions"
         title="Asset Transactions Ledger"
-        description="Immutable REA custody, handover, return, relocation, audit, and maintenance event history across Group A."
+        description="Review custody, handover, return, relocation, audit, and maintenance events for this workspace."
         actions={
           <>
             <ExportMenuButton
@@ -358,7 +384,7 @@ export function AssetTransactionsView() {
           tone="lavender"
           label="Total Logged Events"
           value={counts.all}
-          hint={`Across ${assets.length} tracked hardware units`}
+          hint={`Across ${entityFilter === "all" ? assets.length : assets.filter((asset) => asset.entityCode === entityFilter).length} tracked hardware units`}
           icon={<ArrowLeftRightIcon className="size-4 text-primary" />}
         />
         <ItamKpiCard
@@ -397,7 +423,10 @@ export function AssetTransactionsView() {
 
             <Tabs
               value={kindFilter}
-              onValueChange={(v) => setKindFilter(v as KindFilter)}
+              onValueChange={(v) => {
+                setPageIndex(0);
+                void setKindFilter(v as KindFilter);
+              }}
               className="shrink-0"
             >
               <TabsList className="flex h-auto flex-wrap justify-start gap-1">
@@ -432,14 +461,20 @@ export function AssetTransactionsView() {
                 <InputGroupInput
                   placeholder="Search tag, handover no, holder, notes..."
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => {
+                    setPageIndex(0);
+                    void setSearch(e.target.value);
+                  }}
                 />
                 {search ? (
                   <InputGroupAddon align="inline-end">
                     <InputGroupButton
                       size="icon-xs"
                       aria-label="Clear search"
-                      onClick={() => setSearch("")}
+                      onClick={() => {
+                        setPageIndex(0);
+                        void setSearch("");
+                      }}
                     >
                       <XIcon />
                     </InputGroupButton>
@@ -448,7 +483,13 @@ export function AssetTransactionsView() {
               </InputGroup>
             </div>
 
-            <Select value={entityFilter} onValueChange={setEntityFilter}>
+            <Select
+              value={entityFilter}
+              onValueChange={(value) => {
+                setPageIndex(0);
+                setEntityFilter(value);
+              }}
+            >
               <SelectTrigger className="w-44">
                 <SelectValue />
               </SelectTrigger>
@@ -478,7 +519,7 @@ export function AssetTransactionsView() {
             </TableHeader>
             <TableBody>
               {filteredEntries.length ? (
-                filteredEntries.map((entry) => {
+                pageEntries.map((entry) => {
                   const meta = KIND_BADGE_MAP[entry.kind];
                   return (
                     <TableRow key={entry.id}>
@@ -589,6 +630,12 @@ export function AssetTransactionsView() {
             </TableBody>
           </Table>
         </CardContent>
+        <ItamTablePagination
+          count={filteredEntries.length}
+          pageIndex={pageIndex}
+          pageSize={pageSize}
+          onPageChange={setPageIndex}
+        />
       </Card>
 
       <Dialog
