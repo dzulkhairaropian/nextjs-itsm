@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { actorToSessionProfile, getCurrentActor } from "@/core/auth/session";
-import { BastPortalSignView } from "@/modules/bast/components/bast-portal-sign-view";
+import { handoverPortalSignView } from "@/modules/handover/components/handover-portal-sign-view";
 
 export const instant = false;
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: "Review and digitally sign your equipment handover note.",
 };
 
-async function PortalBastSignLoader({
+async function PortalhandoverSignLoader({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -27,19 +27,19 @@ async function PortalBastSignLoader({
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <BastPortalSignView bastId={id} session={session} />
+      <handoverPortalSignView handoverId={id} session={session} />
     </div>
   );
 }
 
-export default function PortalBastSignPage({
+export default function PortalhandoverSignPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   return (
     <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
-      <PortalBastSignLoader params={params} />
+      <PortalhandoverSignLoader params={params} />
     </Suspense>
   );
 }

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -45,7 +45,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { downloadBastDocument } from "@/modules/bast/bast-document-export";
+import { downloadhandoverDocument } from "@/modules/HANDOVER/handover-document-export";
 import type { ConsumableRecord } from "@/modules/consumables/mock-consumables";
 import { getSuggestedReorderQty } from "@/modules/consumables/mock-consumables";
 import { CodeChip } from "@/components/ds/code-chip";
@@ -295,14 +295,14 @@ export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
                               {mov.notes}
                             </TableCell>
                             <TableCell className="px-4 py-3 text-right">
-                              {mov.referenceNo?.startsWith("BAST/") ? (
+                              {mov.referenceNo?.startsWith("HANDOVER/") ? (
                                 <Button
                                   type="button"
                                   size="xs"
                                   variant="outline"
                                   onClick={() =>
-                                    void downloadBastDocument({
-                                      bastNumber: mov.referenceNo!,
+                                    void downloadhandoverDocument({
+                                      handoverNumber: mov.referenceNo!,
                                       docTypeLabel: "Consumable Issue Handover",
                                       date: mov.date,
                                       entityCode: item.entityCode,
@@ -454,7 +454,7 @@ export function ConsumableDetailView({ item }: { item: ConsumableRecord }) {
                   <span className="text-right font-medium text-foreground">
                     {(() => {
                       const lastIssue = item.movements.find(
-                        (m) => m.type === "Issue / BAST",
+                        (m) => m.type === "Issue / handover",
                       );
                       return lastIssue
                         ? `${lastIssue.recipientOrSource} (${lastIssue.date})`

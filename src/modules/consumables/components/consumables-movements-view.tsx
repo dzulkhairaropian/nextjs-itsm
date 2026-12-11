@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -55,7 +55,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { downloadBastDocument } from "@/modules/bast/bast-document-export";
+import { downloadhandoverDocument } from "@/modules/HANDOVER/handover-document-export";
 import { useConsumables } from "@/modules/consumables/consumable-store";
 import type {
   ConsumableMovementType,
@@ -112,7 +112,7 @@ export function ConsumablesMovementsView() {
     () => ({
       all: allMovements.length,
       restock: allMovements.filter((m) => m.type === "Restock").length,
-      issue: allMovements.filter((m) => m.type === "Issue / BAST").length,
+      issue: allMovements.filter((m) => m.type === "Issue / handover").length,
       adjustment: allMovements.filter((m) => m.type === "Adjustment").length,
       unitsIn: allMovements
         .filter((m) => m.qtyDelta > 0)
@@ -291,7 +291,7 @@ export function ConsumablesMovementsView() {
                 <TabsTrigger value="Restock">
                   Restock ({counts.restock})
                 </TabsTrigger>
-                <TabsTrigger value="Issue / BAST">
+                <TabsTrigger value="Issue / handover">
                   Handover Issue ({counts.issue})
                 </TabsTrigger>
                 <TabsTrigger value="Adjustment">
@@ -426,14 +426,14 @@ export function ConsumablesMovementsView() {
                     </TableCell>
 
                     <TableCell className="px-4 py-3 text-right">
-                      {row.referenceNo?.startsWith("BAST/") ? (
+                      {row.referenceNo?.startsWith("HANDOVER/") ? (
                         <Button
                           type="button"
                           size="xs"
                           variant="outline"
                           onClick={() =>
-                            void downloadBastDocument({
-                              bastNumber: row.referenceNo!,
+                            void downloadhandoverDocument({
+                              handoverNumber: row.referenceNo!,
                               docTypeLabel: "Consumable Issue Handover",
                               date: row.date,
                               entityCode: row.entityCode,

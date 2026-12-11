@@ -16,7 +16,7 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
-import { useBastDocuments } from "@/modules/bast/bast-store";
+import { usehandoverDocuments } from "@/modules/HANDOVER/handover-store";
 import { useComponents } from "@/modules/components/component-store";
 import { useConsumables } from "@/modules/consumables/consumable-store";
 import { useAssets } from "@/modules/itam/asset-store";
@@ -35,7 +35,7 @@ export function CommandSearch() {
   const consumables = useConsumables();
   const components = useComponents();
   const licenses = useLicenses();
-  const basts = useBastDocuments();
+  const handovers = usehandoverDocuments();
   const tickets = useTickets();
   const kbArticles = useKbArticles();
   const stockCounts = useStockCounts();
@@ -172,15 +172,15 @@ export function CommandSearch() {
           <CommandSeparator />
 
           <CommandGroup heading="Handover Notes">
-            {basts.slice(0, 5).map((doc) => (
+            {handovers.slice(0, 5).map((doc) => (
               <CommandItem
                 key={doc.id}
-                value={`${doc.bastNumber} ${doc.receivedByName} ${doc.entityCode} ${doc.status.label}`}
-                onSelect={() => navigate(tenantHref(`/bast/${doc.id}`))}
+                value={`${doc.handoverNumber} ${doc.receivedByName} ${doc.entityCode} ${doc.status.label}`}
+                onSelect={() => navigate(tenantHref(`/HANDOVER/${doc.id}`))}
               >
                 <DynamicIcon name="file-edit" className="size-4 text-muted-foreground" />
                 <span className="font-mono text-xs font-medium">
-                  {doc.bastNumber}
+                  {doc.handoverNumber}
                 </span>
                 <span className="truncate text-xs text-muted-foreground">
                   {doc.receivedByName} · {doc.status.label}
@@ -224,7 +224,7 @@ export function CommandSearch() {
               <DynamicIcon name="clipboard-check" className="size-4 text-muted-foreground" />
               <span>Stock Opname &amp; QR Audits</span>
             </CommandItem>
-            <CommandItem onSelect={() => navigate(tenantHref("/bast"))}>
+            <CommandItem onSelect={() => navigate(tenantHref("/handover"))}>
               <DynamicIcon name="file-edit" className="size-4 text-muted-foreground" />
               <span>Handover Notes</span>
             </CommandItem>

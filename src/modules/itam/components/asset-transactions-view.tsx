@@ -59,8 +59,8 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  downloadBastDocument,
-} from "@/modules/bast/bast-document-export";
+  downloadhandoverDocument,
+} from "@/modules/HANDOVER/handover-document-export";
 import { ExportMenuButton } from "@/components/ds/export-menu-button";
 import {
   downloadFormulaSafeCsv,
@@ -185,7 +185,7 @@ export function AssetTransactionsView() {
           entityCode: asset.entityCode,
           entityName: asset.entityName,
           assetLabel: `${asset.brand} ${asset.productName}`,
-          referenceCode: c.bastNumber,
+          referenceCode: c.handoverNumber,
           actor: c.actor,
           target: c.target,
           notes: c.notes,
@@ -538,14 +538,14 @@ export function AssetTransactionsView() {
 
                       <TableCell className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {entry.referenceCode?.startsWith("BAST/") ? (
+                          {entry.referenceCode?.startsWith("HANDOVER/") ? (
                             <Button
                               type="button"
                               size="xs"
                               variant="outline"
                               onClick={() =>
-                                void downloadBastDocument({
-                                  bastNumber: entry.referenceCode!,
+                                void downloadhandoverDocument({
+                                  handoverNumber: entry.referenceCode!,
                                   docTypeLabel: KIND_BADGE_MAP[entry.kind].label,
                                   date: entry.date,
                                   entityCode: entry.entityCode,

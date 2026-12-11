@@ -6,8 +6,8 @@ import { PortalShell } from "@/components/layout/portal-shell";
 import { TenantProvider } from "@/components/tenant-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { actorToSessionProfile, getCurrentActor } from "@/core/auth/session";
-import { BastDbHydrator } from "@/modules/bast/components/bast-db-hydrator";
-import { loadWorkspaceBastsForCurrentActor } from "@/modules/bast/queries";
+import { handoverDbHydrator } from "@/modules/HANDOVER/components/handover-db-hydrator";
+import { loadWorkspacehandoversForCurrentActor } from "@/modules/HANDOVER/queries";
 import { ItamDbHydrator } from "@/modules/itam/components/itam-db-hydrator";
 import { loadWorkspaceAssetsForCurrentActor } from "@/modules/itam/queries";
 import { loadTenantScopeDataForCurrentActor } from "@/modules/org/queries";
@@ -44,10 +44,10 @@ async function AuthenticatedPortalInner({
   const scopeCode =
     actor.homeEntityCode === "GRPA" ? "GRPA" : actor.homeEntityCode;
 
-  const [dbBasts, dbAssets] =
+  const [dbhandovers, dbAssets] =
     actor.authSource === "better-auth"
       ? await Promise.all([
-          loadWorkspaceBastsForCurrentActor(scopeCode),
+          loadWorkspacehandoversForCurrentActor(scopeCode),
           loadWorkspaceAssetsForCurrentActor(scopeCode),
         ])
       : [null, null];
@@ -71,7 +71,7 @@ async function AuthenticatedPortalInner({
         actorRoleName={actor.roleLabel}
         authSource={actor.authSource}
       >
-        <BastDbHydrator basts={dbBasts} />
+        <handoverDbHydrator handovers={dbhandovers} />
         <ItamDbHydrator assets={dbAssets} />
         <PortalShell session={session} authSource={actor.authSource}>
           {children}

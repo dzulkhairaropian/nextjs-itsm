@@ -11,7 +11,7 @@ export type ConsumableCategory =
 
 export type ConsumableMovementType =
   | "Restock"
-  | "Issue / BAST"
+  | "Issue / handover"
   | "Adjustment"
   | "Transfer";
 
@@ -96,10 +96,10 @@ export const MOCK_CONSUMABLES: ConsumableRecord[] = [
     movements: [
       {
         id: "mov-101",
-        type: "Issue / BAST",
+        type: "Issue / handover",
         qtyDelta: -1,
         balanceAfter: 3,
-        referenceNo: "BAST/DB/HO/2612/0001",
+        referenceNo: "HANDOVER/DB/HO/2612/0001",
         actor: "Admin Demo",
         recipientOrSource: "Dina Kusuma (FAT)",
         date: "2026-12-07",
@@ -138,10 +138,10 @@ export const MOCK_CONSUMABLES: ConsumableRecord[] = [
     movements: [
       {
         id: "mov-102",
-        type: "Issue / BAST",
+        type: "Issue / handover",
         qtyDelta: -1,
         balanceAfter: 14,
-        referenceNo: "BAST/DB/HO/2612/0001",
+        referenceNo: "HANDOVER/DB/HO/2612/0001",
         actor: "Admin Demo",
         recipientOrSource: "Dina Kusuma (FAT)",
         date: "2026-12-07",
@@ -180,10 +180,10 @@ export const MOCK_CONSUMABLES: ConsumableRecord[] = [
     movements: [
       {
         id: "mov-104",
-        type: "Issue / BAST",
+        type: "Issue / handover",
         qtyDelta: -2,
         balanceAfter: 0,
-        referenceNo: "BAST/DB/CON/2612/0003",
+        referenceNo: "HANDOVER/DB/CON/2612/0003",
         actor: "Rafi Pratama",
         recipientOrSource: "Supply Chain & Logistics (Surabaya)",
         date: "2026-12-05",
@@ -222,10 +222,10 @@ export const MOCK_CONSUMABLES: ConsumableRecord[] = [
       },
       {
         id: "mov-106",
-        type: "Issue / BAST",
+        type: "Issue / handover",
         qtyDelta: -3,
         balanceAfter: 22,
-        referenceNo: "BAST/DB/CON/2612/0004",
+        referenceNo: "HANDOVER/DB/CON/2612/0004",
         actor: "Rafi Pratama",
         recipientOrSource: "Meeting Room Floor 4",
         date: "2026-12-03",
@@ -284,10 +284,10 @@ export const MOCK_CONSUMABLES: ConsumableRecord[] = [
     movements: [
       {
         id: "mov-108",
-        type: "Issue / BAST",
+        type: "Issue / handover",
         qtyDelta: -1,
         balanceAfter: 11,
-        referenceNo: "BAST/ABC/HO/2611/0009",
+        referenceNo: "HANDOVER/ABC/HO/2611/0009",
         actor: "Admin Demo",
         recipientOrSource: "Nadia Putri (Sales)",
         date: "2026-11-20",
@@ -315,10 +315,10 @@ export const MOCK_CONSUMABLES: ConsumableRecord[] = [
     movements: [
       {
         id: "mov-109",
-        type: "Issue / BAST",
+        type: "Issue / handover",
         qtyDelta: -2,
         balanceAfter: 4,
-        referenceNo: "BAST/DEF/CON/2611/0002",
+        referenceNo: "HANDOVER/DEF/CON/2611/0002",
         actor: "Admin Demo",
         recipientOrSource: "PT DEF Engineering",
         date: "2026-11-22",

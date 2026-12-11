@@ -111,7 +111,7 @@ export function AssetQuickInspectSheet({
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-muted-foreground">Latest Handover</span>
                   <span className="font-mono text-foreground tabular-nums">
-                    {asset.custodyHistory[0]?.bastNumber ?? "None"}
+                    {asset.custodyHistory[0]?.handoverNumber ?? "None"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">

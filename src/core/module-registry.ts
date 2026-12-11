@@ -8,7 +8,7 @@ export interface NavItemDef {
   requiredPermission: string;
 }
 
-export interface BastSelectableItem {
+export interface handoverSelectableItem {
   id: string;
   itemType: string;
   code: string;
@@ -17,14 +17,14 @@ export interface BastSelectableItem {
   unit: string;
 }
 
-export interface BastItemProvider {
+export interface handoverItemProvider {
   itemType: string;
   label: string;
   searchAvailable: (
     tx: DbTransaction,
     entityId: string,
     query: string,
-  ) => Promise<BastSelectableItem[]>;
+  ) => Promise<handoverSelectableItem[]>;
   reserveOrDeduct: (
     tx: DbTransaction,
     itemId: string,
@@ -42,7 +42,7 @@ export interface AppModuleDefinition {
   id: string;
   label: string;
   navItems: NavItemDef[];
-  bastProviders?: BastItemProvider[];
+  handoverProviders?: handoverItemProvider[];
 }
 
 export class ModuleRegistry {
@@ -68,17 +68,17 @@ export class ModuleRegistry {
     return all.filter((mod) => enabledSet.has(mod.id));
   }
 
-  getBastProviders(enabledSet?: Set<string>): BastItemProvider[] {
+  gethandoverProviders(enabledSet?: Set<string>): handoverItemProvider[] {
     return this.getEnabledModules(enabledSet).flatMap(
-      (mod) => mod.bastProviders ?? [],
+      (mod) => mod.handoverProviders ?? [],
     );
   }
 
-  getBastProvider(
+  gethandoverProvider(
     itemType: string,
     enabledSet?: Set<string>,
-  ): BastItemProvider | undefined {
-    return this.getBastProviders(enabledSet).find(
+  ): handoverItemProvider | undefined {
+    return this.gethandoverProviders(enabledSet).find(
       (provider) => provider.itemType === itemType,
     );
   }

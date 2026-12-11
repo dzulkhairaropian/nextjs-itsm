@@ -11,7 +11,7 @@ import { domainEventBus } from "@/core/event-bus";
 import { assertAllowedEntity, withDbContext } from "@/core/scope";
 import { isGroupScopeCode } from "@/lib/design-system";
 import { recordAuditEvent } from "@/modules/audit/audit.service";
-import { bastDocuments, bastItems, custodyTransactions } from "@/modules/bast/schema";
+import { handoverDocuments, handoverItems, custodyTransactions } from "@/modules/HANDOVER/schema";
 import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";
 import { createAutoAssetTicketInTx } from "@/modules/itsm/auto-ticket.service";
@@ -278,7 +278,7 @@ export async function checkoutAssetFromUiAction(
   input: z.infer<typeof checkoutFromUiSchema>,
 ): Promise<
   | { ok: true; persisted: false }
-  | { ok: true; persisted: true; bastNumber: string; bastId: string }
+  | { ok: true; persisted: true; handoverNumber: string; handoverId: string }
   | { ok: false; error: string }
 > {
   try {
@@ -364,21 +364,21 @@ export async function checkoutAssetFromUiAction(
         if (locRow) locId = locRow.id;
       }
 
-      const [bastNumber] = await generateNextCodes(tx, "bast_number", {
+      const [handoverNumber] = await generateNextCodes(tx, "handover_number", {
         entityCode: entityRow.code,
-        bastTypeCode: "HO",
+        handoverTypeCode: "HO",
       });
 
       const recipientFullName = [recipient.firstName, recipient.lastName]
         .filter(Boolean)
         .join(" ");
 
-      const [bastDoc] = await tx
-        .insert(bastDocuments)
+      const [handoverDoc] = await tx
+        .insert(handoverDocuments)
         .values({
           entityId: entityRow.id,
-          bastNumber,
-          bastTypeCode: parsed.expectedReturnDate ? "LN" : "HO",
+          handoverNumber,
+          handoverTypeCode: parsed.expectedReturnDate ? "LN" : "HO",
           statusCode: "PENDING_SIG",
           issuedById: ctx.actor.userId,
           receivedById: recipient.id,
@@ -388,10 +388,10 @@ export async function checkoutAssetFromUiAction(
           expectedReturnDate: parsed.expectedReturnDate || null,
           notes: parsed.notes ?? "Standard asset handover",
         })
-        .returning({ id: bastDocuments.id, bastNumber: bastDocuments.bastNumber });
+        .returning({ id: handoverDocuments.id, handoverNumber: handoverDocuments.handoverNumber });
 
-      await tx.insert(bastItems).values({
-        bastId: bastDoc.id,
+      await tx.insert(handoverItems).values({
+        handoverId: handoverDoc.id,
         itemType: "asset",
         assetId: assetRow.id,
         itemCode: assetRow.assetTag,
@@ -416,12 +416,12 @@ export async function checkoutAssetFromUiAction(
         entityId: entityRow.id,
         resourceType: "asset",
         assetId: assetRow.id,
-        bastId: bastDoc.id,
+        handoverId: handoverDoc.id,
         eventType: "Handover",
         qtyDelta: -1,
         actorName: ctx.actor.name,
         targetName: recipientFullName,
-        notes: parsed.notes ?? "Checked out via BAST",
+        notes: parsed.notes ?? "Checked out via handover",
       });
 
       await createAutoAssetTicketInTx(tx, {
@@ -431,7 +431,7 @@ export async function checkoutAssetFromUiAction(
         assetId: assetRow.id,
         assetTag: assetRow.assetTag,
         assetName: assetRow.name ?? assetRow.assetTag,
-        bastId: bastDoc.id,
+        handoverId: handoverDoc.id,
         actorUserId: ctx.actor.userId,
         actorName: ctx.actor.name,
         targetUserId: recipient.id,
@@ -447,7 +447,7 @@ export async function checkoutAssetFromUiAction(
         itemId: assetRow.id,
         targetType: "user",
         targetId: recipient.id,
-        diffMeta: { bastNumber: bastDoc.bastNumber },
+        diffMeta: { handoverNumber: handoverDoc.handoverNumber },
       });
 
       return {
@@ -455,19 +455,19 @@ export async function checkoutAssetFromUiAction(
         assetId: assetRow.id,
         assetTag: assetRow.assetTag,
         recipientUserId: recipient.id,
-        bastId: bastDoc.id,
-        bastNumber: bastDoc.bastNumber,
+        handoverId: handoverDoc.id,
+        handoverNumber: handoverDoc.handoverNumber,
       };
     });
 
     await domainEventBus.emit("asset.checked_out", result);
     revalidatePath("/c/[companyCode]/assets", "layout");
-    revalidatePath("/c/[companyCode]/bast", "layout");
+    revalidatePath("/c/[companyCode]/handover", "layout");
     return {
       ok: true,
       persisted: true,
-      bastId: result.bastId,
-      bastNumber: result.bastNumber,
+      handoverId: result.handoverId,
+      handoverNumber: result.handoverNumber,
     };
   } catch (error) {
     return {

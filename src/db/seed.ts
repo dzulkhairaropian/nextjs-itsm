@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { encryptSecret } from "../lib/crypto";
-import { MOCK_BAST_DOCUMENTS } from "../modules/bast/mock-bast";
+import { MOCK_handover_DOCUMENTS } from "../modules/HANDOVER/mock-handover";
 import { MOCK_COMPONENTS } from "../modules/components/mock-components";
 import { MOCK_CONSUMABLES } from "../modules/consumables/mock-consumables";
 import { MOCK_ASSETS } from "../modules/itam/mock-assets";
@@ -24,8 +24,8 @@ import {
   auditEvents,
   authAccount,
   authUser,
-  bastDocuments,
-  bastItems,
+  handoverDocuments,
+  handoverItems,
   categories,
   componentInstallations,
   components,
@@ -242,7 +242,7 @@ async function seed() {
           "licenses:read",
           "licenses:write",
           "licenses:view_keys",
-          "bast:issue",
+          "handover:issue",
           "tickets:manage",
           "iam:manage",
         ],
@@ -252,7 +252,7 @@ async function seed() {
         id: seedUuid("role:entity_it_admin"),
         slug: "entity_it_admin",
         name: "Entity IT Admin",
-        description: "Full ITAM, BAST, and ITSM administration scoped to assigned PT.",
+        description: "Full ITAM, handover, and ITSM administration scoped to assigned PT.",
         permissions: [
           "assets:read",
           "assets:write",
@@ -266,7 +266,7 @@ async function seed() {
           "licenses:read",
           "licenses:write",
           "licenses:view_keys",
-          "bast:issue",
+          "handover:issue",
           "tickets:manage",
         ],
         isSystem: true,
@@ -283,7 +283,7 @@ async function seed() {
           "consumables:read",
           "components:read",
           "licenses:read",
-          "bast:issue",
+          "handover:issue",
           "tickets:manage",
         ],
         isSystem: true,
@@ -292,8 +292,8 @@ async function seed() {
         id: seedUuid("role:employee"),
         slug: "employee",
         name: "Employee (Self-Service)",
-        description: "End-user portal access for assigned assets, BAST signing, and service tickets.",
-        permissions: ["portal:read", "bast:sign_own", "tickets:create_own"],
+        description: "End-user portal access for assigned assets, handover signing, and service tickets.",
+        permissions: ["portal:read", "handover:sign_own", "tickets:create_own"],
         isSystem: true,
       },
     ];
@@ -713,10 +713,10 @@ async function seed() {
           resetScope: "never",
         },
         {
-          id: seedUuid("num:bast_number"),
+          id: seedUuid("num:handover_number"),
           entityId: entityIdByCode.get("GRPA")!,
-          targetField: "bast_number",
-          pattern: "BAST/{ENTITY_CODE}/{BAST_TYPE_CODE}/{YYMM}/{SEQ:4}",
+          targetField: "handover_number",
+          pattern: "HANDOVER/{ENTITY_CODE}/{handover_TYPE_CODE}/{YYMM}/{SEQ:4}",
           resetScope: "per_month",
         },
         {
@@ -880,16 +880,16 @@ async function seed() {
       await db.insert(licenseSeats).values(seatRows).onConflictDoNothing();
     }
 
-    // 11. Seed Unified BAST Documents & Items
+    // 11. Seed Unified handover Documents & Items
     const consumableIdByMockId = new Map<string, string>(
       MOCK_CONSUMABLES.map((c) => [c.id, seedUuid(`consumable:${c.id}`)]),
     );
 
-    const bastRows = MOCK_BAST_DOCUMENTS.map((doc) => ({
-      id: seedUuid(`bast:${doc.id}`),
+    const handoverRows = MOCK_handover_DOCUMENTS.map((doc) => ({
+      id: seedUuid(`handover:${doc.id}`),
       entityId: entityIdByCode.get(doc.entityCode)!,
-      bastNumber: doc.bastNumber,
-      bastTypeCode: doc.docType,
+      handoverNumber: doc.handoverNumber,
+      handoverTypeCode: doc.docType,
       statusCode: doc.status.code,
       issuedById: userIdByName.get(doc.issuedByName) ?? null,
       receivedById: userIdByName.get(doc.receivedByName) ?? null,
@@ -905,16 +905,16 @@ async function seed() {
       rejectedReason: doc.rejectionReason,
       notes: doc.notes,
     }));
-    await db.insert(bastDocuments).values(bastRows).onConflictDoNothing();
+    await db.insert(handoverDocuments).values(handoverRows).onConflictDoNothing();
 
-    const bastIdByMockId = new Map<string, string>(
-      MOCK_BAST_DOCUMENTS.map((b) => [b.id, seedUuid(`bast:${b.id}`)]),
+    const handoverIdByMockId = new Map<string, string>(
+      MOCK_handover_DOCUMENTS.map((b) => [b.id, seedUuid(`handover:${b.id}`)]),
     );
 
-    const bastItemRows = MOCK_BAST_DOCUMENTS.flatMap((doc) =>
+    const handoverItemRows = MOCK_handover_DOCUMENTS.flatMap((doc) =>
       doc.items.map((item) => ({
-        id: seedUuid(`bast-item:${doc.id}:${item.id}`),
-        bastId: seedUuid(`bast:${doc.id}`),
+        id: seedUuid(`handover-item:${doc.id}:${item.id}`),
+        handoverId: seedUuid(`handover:${doc.id}`),
         itemType: item.itemKind,
         assetId:
           item.itemKind === "asset"
@@ -930,8 +930,8 @@ async function seed() {
         unit: item.unitLabel,
       })),
     );
-    if (bastItemRows.length > 0) {
-      await db.insert(bastItems).values(bastItemRows).onConflictDoNothing();
+    if (handoverItemRows.length > 0) {
+      await db.insert(handoverItems).values(handoverItemRows).onConflictDoNothing();
     }
 
     // 12. Seed Service Desk Tickets & Activities
@@ -954,8 +954,8 @@ async function seed() {
       assetId: t.linkedAssetId
         ? (assetIdByMockId.get(t.linkedAssetId) ?? null)
         : null,
-      bastId: t.linkedBastId
-        ? (bastIdByMockId.get(t.linkedBastId) ?? null)
+      handoverId: t.linkedhandoverId
+        ? (handoverIdByMockId.get(t.linkedhandoverId) ?? null)
         : null,
       pausedMinutes: t.totalPausedMinutes,
       createdAt: new Date(t.createdAtIso),
@@ -1168,7 +1168,7 @@ async function seed() {
       .onConflictDoNothing();
 
     console.log(
-      `✓ Seed complete: ${entityRows.length} entities, ${userRows.length} users (+ ${authSeedAccounts.length} Better Auth accounts), ${assetRows.length} assets, ${consumableRows.length} consumables, ${componentRows.length} components, ${licenseRows.length} licenses, ${bastRows.length} BASTs, ${ticketRows.length} tickets, ${kbRows.length} KB articles, ${opnameRows.length} stock counts.`,
+      `✓ Seed complete: ${entityRows.length} entities, ${userRows.length} users (+ ${authSeedAccounts.length} Better Auth accounts), ${assetRows.length} assets, ${consumableRows.length} consumables, ${componentRows.length} components, ${licenseRows.length} licenses, ${handoverRows.length} handovers, ${ticketRows.length} tickets, ${kbRows.length} KB articles, ${opnameRows.length} stock counts.`,
     );
   } finally {
     await pool.end();

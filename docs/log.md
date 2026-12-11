@@ -8,7 +8,7 @@
 ## 1. Status Repository & Commit Terakhir
 * **Remote:** `https://github.com/dzulkhairaropian/nextjs-itsm.git` (`branch: main`)
 * **Riwayat Commit Sesi Ini:**
-  * `4eb6c7c` — `first commit` (Seluruh UI awal: Auth split Pastel, App Shell, Dashboard, Portal, Appearance Settings, IT Assets + BAST Export, Consumables, Components, dan Licenses & Seats).
+  * `4eb6c7c` — `first commit` (Seluruh UI awal: Auth split Pastel, App Shell, Dashboard, Portal, Appearance Settings, IT Assets + handover Export, Consumables, Components, dan Licenses & Seats).
   * `9d3fbca` — `feat: add PostgreSQL ltree type for entity and location hierarchy paths` (Setup Environment, Docker Compose, Drizzle ORM, 29-tabel schema Zero-Enum, migrasi SQL awal, dan Seeder PostgreSQL).
   * **Perubahan Terbaru (Belum di-commit):** Seluruh modul UI **Master Data & IAM (RBAC)** (`/master/*`), pembaruan sidebar `DashboardShell`, instalasi paket `better-auth`, `@casl/ability`, `nuqs`, `vitest`, dan file `docs/log.md` ini.
 
@@ -72,19 +72,19 @@
   * `bwip-js` (`^4.11.4`) — `src/lib/barcode.ts` + `QrLabelDialog` multi-symbology (QR Code, Code 128, DataMatrix, Combo) + Zebra ZPL.
   * `vitest` (`^4.1.12`) — `vitest.config.mts` + suite unit test di `tests/`.
 
-### E. Modul **Unified BAST Documents** (`/bast`, `/portal/bast/[id]`, `/verify/[token]`)
+### E. Modul **Unified handover Documents** (`/handover`, `/portal/HANDOVER/[id]`, `/verify/[token]`)
 * **Rute & UI:**
-  * `/bast` ([bast-ledger-view.tsx](../src/modules/bast/components/bast-ledger-view.tsx)): Ledger BAST dengan `nuqs` URL filter, TanStack Table v8, KPI strip, Export `.xlsx`/`.csv`, Download A4 BAST, serta aksi Void & Rollback.
-  * `/bast/new` ([bast-new-wizard.tsx](../src/modules/bast/components/bast-new-wizard.tsx)): **Unified BAST Builder** yang menggabungkan beberapa **IT Assets + Consumables** dalam 1 dokumen dengan validasi Same-Entity Invariant dan opsi tanda tangan langsung atau kirim ke Employee Portal.
-  * `/bast/[id]` & `/portal/bast/[id]` ([signature-pad.tsx](../src/modules/bast/components/signature-pad.tsx), [bast-portal-sign-view.tsx](../src/modules/bast/components/bast-portal-sign-view.tsx)): `<SignaturePad />` berbasis canvas (stroke JSON + PNG, menolak SVG), verifikasi principal penerima, dan guard anti-double-rollback saat Reject/Void.
-  * `/verify/[token]` ([bast-verify-view.tsx](../src/modules/bast/components/bast-verify-view.tsx)): Halaman verifikasi QR publik *data-minimized* (hanya menampilkan inisial penerima, tanpa email/PII).
-  * Menghubungkan **BAST Documents** ke sidebar `DashboardShell`, `CommandSearch`, dan kartu interaktif di `/portal`.
+  * `/handover` ([handover-ledger-view.tsx](../src/modules/HANDOVER/components/handover-ledger-view.tsx)): Ledger handover dengan `nuqs` URL filter, TanStack Table v8, KPI strip, Export `.xlsx`/`.csv`, Download A4 handover, serta aksi Void & Rollback.
+  * `/HANDOVER/new` ([handover-new-wizard.tsx](../src/modules/HANDOVER/components/handover-new-wizard.tsx)): **Unified handover Builder** yang menggabungkan beberapa **IT Assets + Consumables** dalam 1 dokumen dengan validasi Same-Entity Invariant dan opsi tanda tangan langsung atau kirim ke Employee Portal.
+  * `/HANDOVER/[id]` & `/portal/HANDOVER/[id]` ([signature-pad.tsx](../src/modules/HANDOVER/components/signature-pad.tsx), [handover-portal-sign-view.tsx](../src/modules/HANDOVER/components/handover-portal-sign-view.tsx)): `<SignaturePad />` berbasis canvas (stroke JSON + PNG, menolak SVG), verifikasi principal penerima, dan guard anti-double-rollback saat Reject/Void.
+  * `/verify/[token]` ([handover-verify-view.tsx](../src/modules/HANDOVER/components/handover-verify-view.tsx)): Halaman verifikasi QR publik *data-minimized* (hanya menampilkan inisial penerima, tanpa email/PII).
+  * Menghubungkan **handover Documents** ke sidebar `DashboardShell`, `CommandSearch`, dan kartu interaktif di `/portal`.
 
 ### F. Modul **Service Desk Tickets & SLA Engine** (`/tickets`, `/tickets/sla`, `/tickets/new`, `/tickets/[id]`)
 * **Model & SLA Engine (`src/modules/itsm/`):**
   * [mock-tickets.ts](../src/modules/itsm/mock-tickets.ts) & [ticket-store.ts](../src/modules/itsm/ticket-store.ts): Status Zero-Enum (`NEW`, `IN_PROGRESS`, `PENDING` dengan `isPaused: true`, `RESOLVED`, `CLOSED`), Priority SLA (`P1_CRIT`–`P4_LOW`), kalkulator `computeTicketSla()` yang menjeda clock otomatis saat status `PENDING`, pemisahan komentar publik vs *internal note* (`isPrivate: true`), dan export `.xlsx`/`.csv`.
-* **UI, Portal & Integrasi BAST:**
-  * `/tickets`, `/tickets/sla`, `/tickets/new`, `/tickets/[id]` beserta tombol **"Buat BAST dari Tiket"** yang otomatis mengisi penerima/entitas di `/bast/new?ticketId=...` dan menautkan nomor BAST kembali ke tiket.
+* **UI, Portal & Integrasi handover:**
+  * `/tickets`, `/tickets/sla`, `/tickets/new`, `/tickets/[id]` beserta tombol **"Buat handover dari Tiket"** yang otomatis mengisi penerima/entitas di `/HANDOVER/new?ticketId=...` dan menautkan nomor handover kembali ke tiket.
   * Portal karyawan (`/portal`) kini menampilkan panel **My Service Desk Tickets** + modal kirim tiket langsung ([portal-tickets-panel.tsx](../src/modules/itsm/components/portal-tickets-panel.tsx)).
   * Terhubung ke sidebar `DashboardShell`, `CommandSearch` (`Ctrl+K`), dan suite unit test [tickets.test.ts](../tests/tickets.test.ts).
 
@@ -94,18 +94,18 @@
 * **Stock Opname (`/stock-counts`, `/stock-counts/new`, `/stock-counts/[id]` + `/c/[companyCode]/stock-counts/*`):**
   * [mock-stock-counts.ts](../src/modules/stock-counts/mock-stock-counts.ts) & [stock-count-store.ts](../src/modules/stock-counts/stock-count-store.ts) (`itsm_stock_counts_v1`): Snapshot item aset/consumable per entity/lokasi, input scanner QR/Barcode interaktif, deteksi selisih (*Matched*, *Shortage*, *Surplus*, *Pending*), lock/reopen sesi, dan Export Variance Report `.xlsx`/`.csv`.
 * **Sidebar, Tenant Routes & CommandSearch:**
-  * 100% menu sidebar `DashboardShell` kini aktif (tanpa placeholder lagi); `tenant-routes.ts` dan `CommandSearch` (`Ctrl+K`) diperbarui untuk `/bast`, `/tickets`, `/kb`, dan `/stock-counts`.
+  * 100% menu sidebar `DashboardShell` kini aktif (tanpa placeholder lagi); `tenant-routes.ts` dan `CommandSearch` (`Ctrl+K`) diperbarui untuk `/handover`, `/tickets`, `/kb`, dan `/stock-counts`.
 * **Ekstensi Drizzle Schema (43 Tabel), Migrasi SQL & Seeder:**
-  * Penambahan schema modular: [bast/schema.ts](../src/modules/bast/schema.ts), [itsm/schema.ts](../src/modules/itsm/schema.ts), [kb/schema.ts](../src/modules/kb/schema.ts), [stock-counts/schema.ts](../src/modules/stock-counts/schema.ts), + re-export `auth-schema` di [src/db/schema/index.ts](../src/db/schema/index.ts).
+  * Penambahan schema modular: [HANDOVER/schema.ts](../src/modules/HANDOVER/schema.ts), [itsm/schema.ts](../src/modules/itsm/schema.ts), [kb/schema.ts](../src/modules/kb/schema.ts), [stock-counts/schema.ts](../src/modules/stock-counts/schema.ts), + re-export `auth-schema` di [src/db/schema/index.ts](../src/db/schema/index.ts).
   * Migrasi baru: `drizzle/0001_sticky_mother_askani.sql` (total **43 tabel**).
-  * [src/db/seed.ts](../src/db/seed.ts) diperluas untuk ikut mengisi `bast_documents`, `bast_items`, `tickets`, `ticket_activities`, `kb_articles`, `stock_counts`, dan `stock_count_items`.
+  * [src/db/seed.ts](../src/db/seed.ts) diperluas untuk ikut mengisi `handover_documents`, `handover_items`, `tickets`, `ticket_activities`, `kb_articles`, `stock_counts`, dan `stock_count_items`.
 * **Unit Tests & Verifikasi:**
   * Penambahan [tests/kb.test.ts](../tests/kb.test.ts) dan [tests/stock-counts.test.ts](../tests/stock-counts.test.ts) — total **8 test files, 21 tests lulus** via `npm.cmd run test`, plus `typecheck`, `eslint`, dan `next build` (577 halaman) exit 0.
 
 ---
 
 ## 3. Catatan Kondisi Saat Ini & Langkah Lanjut
-1. **UI Prototype masih pakai `localStorage`:** Halaman ITAM, Consumables, Components, Licenses, BAST, Service Tickets, Knowledge Base, Stock Opname, dan Master/IAM saat ini membaca/menulis ke `localStorage` browser (`MOCK_*` / `INITIAL_*`). Skema DB 43 tabel + migrasi + `seed.ts` sudah siap.
+1. **UI Prototype masih pakai `localStorage`:** Halaman ITAM, Consumables, Components, Licenses, handover, Service Tickets, Knowledge Base, Stock Opname, dan Master/IAM saat ini membaca/menulis ke `localStorage` browser (`MOCK_*` / `INITIAL_*`). Skema DB 43 tabel + migrasi + `seed.ts` sudah siap.
 2. **Menjalankan PostgreSQL Lokal (setelah membuka Docker Desktop):**
    ```powershell
    npm.cmd run db:up
@@ -118,26 +118,26 @@
 
 ---
 
-### H. Live Docker Stack, PostgreSQL RLS, ITAM & Master DB Hydration, RBAC Sidebar & BAST PDF/MinIO/Mailpit *(Terbaru)*
+### H. Live Docker Stack, PostgreSQL RLS, ITAM & Master DB Hydration, RBAC Sidebar & handover PDF/MinIO/Mailpit *(Terbaru)*
 * **Docker Stack & Database Lokal:**
   * [docker-compose.yml](../docker-compose.yml) & [08-LOCAL-SETUP-AND-ENV.md](./08-LOCAL-SETUP-AND-ENV.md): Memperbarui image MinIO ke `cgr.dev/chainguard/minio:latest` (`user: "0:0"`) dan menyalakan `postgres:16-alpine`, `minio`, dan `mailpit` secara lokal.
-  * `npm.cmd run db:bootstrap`, `db:migrate` (**44 tabel** termasuk `audit_events` + `drizzle/0002_majestic_night_nurse.sql`), `db:rls` (`public.rls_entity_matches` `SECURITY DEFINER`, 25 `FORCE ROW LEVEL SECURITY` policies, & trigger append-only `trg_audit_events_immutable`), `db:seed` (entitas, roles, 3 akun Better Auth credential, master data, ITAM, BAST, ITSM, KB, Stock Opname), & `db:verify` lulus.
+  * `npm.cmd run db:bootstrap`, `db:migrate` (**44 tabel** termasuk `audit_events` + `drizzle/0002_majestic_night_nurse.sql`), `db:rls` (`public.rls_entity_matches` `SECURITY DEFINER`, 25 `FORCE ROW LEVEL SECURITY` policies, & trigger append-only `trg_audit_events_immutable`), `db:seed` (entitas, roles, 3 akun Better Auth credential, master data, ITAM, handover, ITSM, KB, Stock Opname), & `db:verify` lulus.
 * **Auth Session, RBAC Sidebar & Multi-Entity Scope Guard:**
   * [session.ts](../src/core/auth/session.ts), [ability-context.tsx](../src/components/ability-context.tsx), [workspace-shell-guard.tsx](../src/components/layout/workspace-shell-guard.tsx), & [dashboard-shell.tsx](../src/components/layout/dashboard-shell.tsx): `getCurrentActor()` memetakan session `better-auth` ke izin CASL dari `user_role_assignments` + RLS scope `GRPA` vs `DB/ABC/DEF`, memblokir akun `employee` dari admin workspace, dan menyaring menu sidebar secara dinamis berdasarkan `can(...)`.
 * **Hydration PostgreSQL & Server Actions untuk IT Assets & Master Data:**
   * [itam/queries.ts](../src/modules/itam/queries.ts), [asset-store.ts](../src/modules/itam/asset-store.ts), [itam-db-hydrator.tsx](../src/modules/itam/components/itam-db-hydrator.tsx), & [itam/ui-actions.ts](../src/modules/itam/ui-actions.ts): Auto-hidrasi aset dari PostgreSQL saat login `better-auth` dan sinkronisasi aksi Create, Checkout, Check-in, serta Soft Delete langsung ke PostgreSQL (tetap kompatibel dengan Demo Mode).
   * [master/queries.ts](../src/modules/master/queries.ts), [master-store.ts](../src/modules/master/master-store.ts), [master-db-hydrator.tsx](../src/modules/master/components/master-db-hydrator.tsx): Auto-hidrasi Master Data dari PostgreSQL di `/c/[companyCode]/master/*`.
-* **BAST Atomic Service, PDF Generator, MinIO S3 & Mailpit Email:**
-  * [bast.service.ts](../src/modules/bast/bast.service.ts) & [validation.ts](../src/modules/bast/validation.ts): Transaksi atomik `issueBastInDb` dan `signOrRejectBastInDb` (`FOR UPDATE` anti-double-rollback, Same-Entity Invariant, validasi PNG/stroke anti-SVG SEC-04).
-  * [bast-pdf-document.tsx](../src/modules/bast/bast-pdf-document.tsx) & `/api/pdf/bast/[id]` ([route.ts](../src/app/api/pdf/bast/[id]/route.ts)): Render PDF A4 via `@react-pdf/renderer`, opsional arsip ke MinIO S3 ([s3.ts](../src/lib/s3.ts)), dan integrasi Mailpit SMTP ([mailer.ts](../src/lib/mailer.ts)) pada reset password Better Auth & notifikasi BAST.
+* **handover Atomic Service, PDF Generator, MinIO S3 & Mailpit Email:**
+  * [handover.service.ts](../src/modules/HANDOVER/handover.service.ts) & [validation.ts](../src/modules/HANDOVER/validation.ts): Transaksi atomik `issuehandoverInDb` dan `signOrRejecthandoverInDb` (`FOR UPDATE` anti-double-rollback, Same-Entity Invariant, validasi PNG/stroke anti-SVG SEC-04).
+  * [handover-pdf-document.tsx](../src/modules/HANDOVER/handover-pdf-document.tsx) & `/api/pdf/HANDOVER/[id]` ([route.ts](../src/app/api/pdf/HANDOVER/[id]/route.ts)): Render PDF A4 via `@react-pdf/renderer`, opsional arsip ke MinIO S3 ([s3.ts](../src/lib/s3.ts)), dan integrasi Mailpit SMTP ([mailer.ts](../src/lib/mailer.ts)) pada reset password Better Auth & notifikasi handover.
 
-### I. Polish User Portal Role-Aware, Standardisasi *Handover Notes*, & Sinkronisasi End-to-End BAST + Portal ke PostgreSQL *(Terbaru)*
+### I. Polish User Portal Role-Aware, Standardisasi *Handover Notes*, & Sinkronisasi End-to-End handover + Portal ke PostgreSQL *(Terbaru)*
 * **Standardisasi Istilah Bahasa Inggris (`Handover Notes`):**
-  * Mengubah seluruh label UI user-facing, judul/footer PDF (@react-pdf/renderer & export HTML), serta isi email Mailpit dari *"BAST / Berita Acara Serah Terima"* menjadi istilah Inggris murni (**Handover Notes**, **Handover Ledger**, **New Handover Note**, **Equipment Handover Note**) tanpa memecah URL internal maupun skema DB.
-* **User Portal (`/portal` & `/portal/bast/[id]`) dengan Sidebar Role-Aware:**
-  * [portal-shell-guard.tsx](../src/components/layout/portal-shell-guard.tsx), [portal-shell.tsx](../src/components/layout/portal-shell.tsx), [portal-dashboard-view.tsx](../src/components/portal/portal-dashboard-view.tsx), & [(portal)/layout.tsx](../src/app/(portal)/layout.tsx): Menambahkan sidebar terpadu pada portal karyawan yang memfilter grup `Self-Service` vs `IT Operations` dinamis berdasarkan permission CASL (`tickets:manage`, `bast:issue`, `assets:read`, dll. di [ability.ts](../src/core/auth/ability.ts)), lengkap dengan 4 KPI cards, alert tanda tangan tertunda, dan pemilih **Preview Portal by Role** untuk admin.
+  * Mengubah seluruh label UI user-facing, judul/footer PDF (@react-pdf/renderer & export HTML), serta isi email Mailpit dari *"handover / Berita Acara Serah Terima"* menjadi istilah Inggris murni (**Handover Notes**, **Handover Ledger**, **New Handover Note**, **Equipment Handover Note**) tanpa memecah URL internal maupun skema DB.
+* **User Portal (`/portal` & `/portal/HANDOVER/[id]`) dengan Sidebar Role-Aware:**
+  * [portal-shell-guard.tsx](../src/components/layout/portal-shell-guard.tsx), [portal-shell.tsx](../src/components/layout/portal-shell.tsx), [portal-dashboard-view.tsx](../src/components/portal/portal-dashboard-view.tsx), & [(portal)/layout.tsx](../src/app/(portal)/layout.tsx): Menambahkan sidebar terpadu pada portal karyawan yang memfilter grup `Self-Service` vs `IT Operations` dinamis berdasarkan permission CASL (`tickets:manage`, `handover:issue`, `assets:read`, dll. di [ability.ts](../src/core/auth/ability.ts)), lengkap dengan 4 KPI cards, alert tanda tangan tertunda, dan pemilih **Preview Portal by Role** untuk admin.
 * **Sinkronisasi End-to-End Handover Notes & Portal ke PostgreSQL:**
-  * [bast/queries.ts](../src/modules/bast/queries.ts), [bast-db-hydrator.tsx](../src/modules/bast/components/bast-db-hydrator.tsx), [/c/[companyCode]/bast/layout.tsx](../src/app/(workspace)/c/[companyCode]/bast/layout.tsx), & [bast/ui-actions.ts](../src/modules/bast/ui-actions.ts): Auto-hidrasi data aset & handover notes dari PostgreSQL di `/c/[companyCode]/bast/*` maupun `/portal/*`, menyambungkan penerbitan ([bast-new-wizard.tsx](../src/modules/bast/components/bast-new-wizard.tsx)), tanda tangan/penolakan ([bast-portal-sign-view.tsx](../src/modules/bast/components/bast-portal-sign-view.tsx)), void & witness ([bast-detail-view.tsx](../src/modules/bast/components/bast-detail-view.tsx), [bast-ledger-view.tsx](../src/modules/bast/components/bast-ledger-view.tsx)), unduh PDF resmi `/api/pdf/bast/[id]?download=1&archive=1`, serta verifikasi QR publik DB di [/verify/[token]](../src/app/verify/[token]/page.tsx).
+  * [HANDOVER/queries.ts](../src/modules/HANDOVER/queries.ts), [handover-db-hydrator.tsx](../src/modules/HANDOVER/components/handover-db-hydrator.tsx), [/c/[companyCode]/HANDOVER/layout.tsx](../src/app/(workspace)/c/[companyCode]/HANDOVER/layout.tsx), & [HANDOVER/ui-actions.ts](../src/modules/HANDOVER/ui-actions.ts): Auto-hidrasi data aset & handover notes dari PostgreSQL di `/c/[companyCode]/HANDOVER/*` maupun `/portal/*`, menyambungkan penerbitan ([handover-new-wizard.tsx](../src/modules/HANDOVER/components/handover-new-wizard.tsx)), tanda tangan/penolakan ([handover-portal-sign-view.tsx](../src/modules/HANDOVER/components/handover-portal-sign-view.tsx)), void & witness ([handover-detail-view.tsx](../src/modules/HANDOVER/components/handover-detail-view.tsx), [handover-ledger-view.tsx](../src/modules/HANDOVER/components/handover-ledger-view.tsx)), unduh PDF resmi `/api/pdf/HANDOVER/[id]?download=1&archive=1`, serta verifikasi QR publik DB di [/verify/[token]](../src/app/verify/[token]/page.tsx).
   * Perbaikan Next.js 16.5 `cacheComponents` & *instant UI validation*: menambahkan `unstable_rethrow(error)` di helper sesi/query serta `experimental.instantInsights.validationLevel: "manual-warning"` di [next.config.ts](../next.config.ts).
 
 ### J. Modular Category Code & Product/Asset Entry (`Master Catalog` + `Asset Intake`) *(Terbaru)*
@@ -160,7 +160,7 @@
 
 ### L. Dedicated Per-Module Live Dashboards (`Overview` + `IT Assets` + `Inventory` + `Licenses` + `Service Desk`) *(Terbaru)*
 * **Hidrasi PostgreSQL & Tenant Switching untuk Dashboard per Modul:**
-  * Memperbarui [/c/[companyCode]/dashboard/layout.tsx](../src/app/(workspace)/c/[companyCode]/dashboard/layout.tsx) dan [/g/dashboard/layout.tsx](../src/app/(workspace)/g/dashboard/layout.tsx) agar menghidrasi `ItamDbHydrator` & `BastDbHydrator` untuk seluruh sub-halaman dashboard, serta memperbarui [tenant-routes.ts](../src/lib/tenant-routes.ts) & [dashboard-shell.tsx](../src/components/layout/dashboard-shell.tsx) dengan sub-menu `Dashboards` per modul terfilter CASL (`Executive Overview`, `IT Assets`, `Consumables & Parts`, `Licenses & Seats`, `Service Desk & BAST`).
+  * Memperbarui [/c/[companyCode]/dashboard/layout.tsx](../src/app/(workspace)/c/[companyCode]/dashboard/layout.tsx) dan [/g/dashboard/layout.tsx](../src/app/(workspace)/g/dashboard/layout.tsx) agar menghidrasi `ItamDbHydrator` & `handoverDbHydrator` untuk seluruh sub-halaman dashboard, serta memperbarui [tenant-routes.ts](../src/lib/tenant-routes.ts) & [dashboard-shell.tsx](../src/components/layout/dashboard-shell.tsx) dengan sub-menu `Dashboards` per modul terfilter CASL (`Executive Overview`, `IT Assets`, `Consumables & Parts`, `Licenses & Seats`, `Service Desk & handover`).
 * **Dedicated Module Dashboards (`src/components/dashboard/`):**
   * [use-live-dashboard-metrics.ts](../src/components/dashboard/use-live-dashboard-metrics.ts): Hook terpusat menghitung metrik *real-time* lintas 8 modul per entitas (`DB`/`ABC`/`DEF`) maupun holding (`GRPA`).
   * [module-dashboards.tsx](../src/components/dashboard/module-dashboards.tsx): Dashboard terpisah yang fokus & rapi untuk masing-masing domain — `AssetsModuleDashboard` (`/dashboard/assets`), `InventoryModuleDashboard` (`/dashboard/inventory`), `LicensesModuleDashboard` (`/dashboard/licenses`), dan `ServiceDeskModuleDashboard` (`/dashboard/service-desk`), lengkap dengan navigasi antar-modul & scope switcher.
@@ -171,7 +171,7 @@
   * Menambahkan helper bersama [action-context.ts](../src/core/auth/action-context.ts) dan loader terpadu [workspace-all-db-loader.tsx](../src/components/layout/workspace-all-db-loader.tsx) serta layout DB hydrator untuk **Service Tickets** (`itsm`), **Consumables** (`consumables`), **Components** (`components`), **Licenses & Seats** (`licenses`), **Knowledge Base** (`kb`), **Stock Opname** (`stock-counts`), **Asset Requests & Kits** (`requests`), `/c/[companyCode]/dashboard`, `/g/dashboard`, dan `/portal`.
   * Menyambungkan seluruh form, modal aksi, dan detail view (Ticket create/status/comment/assign, Consumable CRUD/restock/issue/adjust, Component CRUD/install/detach/restock, License CRUD/allocate/revoke/renew, KB publish/edit/helpful/delete, Stock Opname create/scan/qty/lock/delete) ke PostgreSQL Server Actions dengan RLS (`withDbContext`) & CASL (`assertPermission`) serta mempertahankan Demo Mode (`localStorage`).
 * **Auto-Ticketing & Lifecycle Enhancements (`AssetTicketService` Parity):**
-  * [auto-ticket.service.ts](../src/modules/itsm/auto-ticket.service.ts) otomatis membuat tiket Service Desk terhubung (`asset_id`, `bast_id`) saat **Checkout** (`expectedReturnDate`), **Check-in**, **Maintenance** (`createMaintenanceLogFromUiAction`), serta **1-Click Kit Checkout**, dan menampilkan status *Expected Return / Overdue* di [asset-detail-view.tsx](../src/modules/itam/components/asset-detail-view.tsx).
+  * [auto-ticket.service.ts](../src/modules/itsm/auto-ticket.service.ts) otomatis membuat tiket Service Desk terhubung (`asset_id`, `handover_id`) saat **Checkout** (`expectedReturnDate`), **Check-in**, **Maintenance** (`createMaintenanceLogFromUiAction`), serta **1-Click Kit Checkout**, dan menampilkan status *Expected Return / Overdue* di [asset-detail-view.tsx](../src/modules/itam/components/asset-detail-view.tsx).
   * Memperluas skema Drizzle ([requests/schema.ts](../src/modules/requests/schema.ts), `depreciation_id`, `expected_return_date`, `detached_at`, `previous_assignee_name`/`previous_assigned_at`), RLS ([rls-policies.sql](../docker/postgres/rls-policies.sql)), migrasi SQL `drizzle/0004_acoustic_colossus.sql`, dan seeder [seed.ts](../src/db/seed.ts) (`depreciation_rules`, `asset_kits`, `asset_requests`).
 * **Modul Baru Assetika Parity (tanpa GA module):**
   * **Financial & Book Value Dashboard (`/dashboard/finance` & `/g/dashboard/finance`):** [finance-utils.ts](../src/modules/itam/finance-utils.ts) & [finance-dashboard.tsx](../src/components/dashboard/finance-dashboard.tsx) menghitung depresiasi garis lurus (*straight-line* vs *salvage floor*), Net Book Value, Cost by Category/Department, High-Value & Fully Depreciated assets.

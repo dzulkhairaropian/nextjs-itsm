@@ -20,7 +20,7 @@ const MOVEMENT_BADGE_META: Record<
   { label: string; tone: StatusTone; icon: string }
 > = {
   Restock: { label: "Restock", tone: "emerald", icon: "arrow-up" },
-  "Issue / BAST": { label: "Handover Issue", tone: "sky", icon: "arrow-down" },
+  "Issue / handover": { label: "Handover Issue", tone: "sky", icon: "arrow-down" },
   Adjustment: { label: "Adjustment", tone: "stone", icon: "check-circle-2" },
   Transfer: { label: "Transfer", tone: "purple", icon: "arrow-left-right" },
 };

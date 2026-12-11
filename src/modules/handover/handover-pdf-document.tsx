@@ -8,7 +8,7 @@ import {
   View,
 } from "@react-pdf/renderer";
 
-export interface BastPdfLineItem {
+export interface handoverPdfLineItem {
   itemType: string;
   itemCode: string;
   itemName: string;
@@ -17,9 +17,9 @@ export interface BastPdfLineItem {
   conditionNote?: string | null;
 }
 
-export interface BastPdfViewModel {
-  bastNumber: string;
-  bastTypeCode: string;
+export interface handoverPdfViewModel {
+  handoverNumber: string;
+  handoverTypeCode: string;
   statusCode: string;
   entityName: string;
   entityCode: string;
@@ -33,7 +33,7 @@ export interface BastPdfViewModel {
   signedAtIso?: string | null;
   rejectedReason?: string | null;
   signaturePngDataUrl?: string | null;
-  items: BastPdfLineItem[];
+  items: handoverPdfLineItem[];
 }
 
 const DOC_TYPE_TITLES: Record<string, string> = {
@@ -236,14 +236,14 @@ const styles = StyleSheet.create({
   },
 });
 
-export function BastPdfDocument({ data }: { data: BastPdfViewModel }) {
+export function handoverPdfDocument({ data }: { data: handoverPdfViewModel }) {
   const title =
-    DOC_TYPE_TITLES[data.bastTypeCode] ??
+    DOC_TYPE_TITLES[data.handoverTypeCode] ??
     "ASSET & INVENTORY HANDOVER NOTE";
 
   return (
     <Document
-      title={data.bastNumber}
+      title={data.handoverNumber}
       author={data.entityName}
       subject="IT Service Management Handover Note"
     >
@@ -258,7 +258,7 @@ export function BastPdfDocument({ data }: { data: BastPdfViewModel }) {
             </Text>
           </View>
           <View style={styles.docBadge}>
-            <Text style={styles.docBadgeNumber}>{data.bastNumber}</Text>
+            <Text style={styles.docBadgeNumber}>{data.handoverNumber}</Text>
             <Text style={styles.docBadgeStatus}>Status: {data.statusCode}</Text>
           </View>
         </View>
@@ -282,7 +282,7 @@ export function BastPdfDocument({ data }: { data: BastPdfViewModel }) {
             </View>
             <View style={styles.metaRow}>
               <Text style={styles.metaLabel}>Document Type</Text>
-              <Text style={styles.metaValue}>{data.bastTypeCode}</Text>
+              <Text style={styles.metaValue}>{data.handoverTypeCode}</Text>
             </View>
           </View>
           <View style={styles.metaCol}>
@@ -366,7 +366,7 @@ export function BastPdfDocument({ data }: { data: BastPdfViewModel }) {
 
         <View style={styles.footer} fixed>
           <Text>
-            {data.entityName} · Handover Note ({data.bastNumber})
+            {data.entityName} · Handover Note ({data.handoverNumber})
           </Text>
           <Text>Verification Token: {data.verificationToken}</Text>
         </View>
@@ -375,8 +375,8 @@ export function BastPdfDocument({ data }: { data: BastPdfViewModel }) {
   );
 }
 
-export async function renderBastPdfBuffer(
-  data: BastPdfViewModel,
+export async function renderhandoverPdfBuffer(
+  data: handoverPdfViewModel,
 ): Promise<Buffer> {
-  return renderToBuffer(<BastPdfDocument data={data} />);
+  return renderToBuffer(<handoverPdfDocument data={data} />);
 }

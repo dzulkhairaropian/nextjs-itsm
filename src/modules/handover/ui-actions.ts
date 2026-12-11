@@ -8,10 +8,10 @@ import { getCurrentActor } from "@/core/auth/session";
 import { withDbContext } from "@/core/scope";
 import { isGroupScopeCode } from "@/lib/design-system";
 import {
-  issueBastInDb,
-  signOrRejectBastInDb,
-} from "@/modules/bast/bast.service";
-import { bastDocuments } from "@/modules/bast/schema";
+  issuehandoverInDb,
+  signOrRejecthandoverInDb,
+} from "@/modules/HANDOVER/handover.service";
+import { handoverDocuments } from "@/modules/HANDOVER/schema";
 import { consumables } from "@/modules/consumables/schema";
 import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";
@@ -77,15 +77,15 @@ const issueFromUiSchema = z.object({
   notifyByEmail: z.boolean().default(true),
 });
 
-export async function issueBastFromUiAction(
+export async function issuehandoverFromUiAction(
   input: z.infer<typeof issueFromUiSchema>,
 ): Promise<
   | { ok: true; persisted: false }
   | {
       ok: true;
       persisted: true;
-      bastId: string;
-      bastNumber: string;
+      handoverId: string;
+      handoverNumber: string;
       verificationToken: string;
     }
   | { ok: false; error: string }
@@ -197,7 +197,7 @@ export async function issueBastFromUiAction(
     );
 
     const dbDocType = parsed.docType === "TR" ? "TRF" : parsed.docType;
-    const issued = await issueBastInDb(ctx.actor, ctx.activePath, {
+    const issued = await issuehandoverInDb(ctx.actor, ctx.activePath, {
       entityId: resolved.entityId,
       docTypeCode: dbDocType,
       receivedById: resolved.recipientId,
@@ -209,22 +209,22 @@ export async function issueBastFromUiAction(
     });
 
     if (parsed.inPersonSignature) {
-      await signOrRejectBastInDb(ctx.actor, ctx.activePath, {
-        bastId: issued.id,
+      await signOrRejecthandoverInDb(ctx.actor, ctx.activePath, {
+        handoverId: issued.id,
         decision: "signed",
         signature: parsed.inPersonSignature,
       });
     }
 
-    revalidatePath("/c/[companyCode]/bast", "layout");
+    revalidatePath("/c/[companyCode]/handover", "layout");
     revalidatePath("/c/[companyCode]/assets", "layout");
     revalidatePath("/portal", "layout");
 
     return {
       ok: true,
       persisted: true,
-      bastId: issued.id,
-      bastNumber: issued.bastNumber,
+      handoverId: issued.id,
+      handoverNumber: issued.handoverNumber,
       verificationToken: issued.verificationToken,
     };
   } catch (error) {
@@ -239,7 +239,7 @@ export async function issueBastFromUiAction(
 }
 
 const transitionFromUiSchema = z.object({
-  bastIdOrNumber: z.string().trim().min(1),
+  handoverIdOrNumber: z.string().trim().min(1),
   decision: z.enum(["signed", "rejected", "void"]),
   reason: z.string().trim().max(1000).optional(),
   signature: z
@@ -252,7 +252,7 @@ const transitionFromUiSchema = z.object({
     .optional(),
 });
 
-export async function transitionBastFromUiAction(
+export async function transitionhandoverFromUiAction(
   input: z.infer<typeof transitionFromUiSchema>,
 ): Promise<
   | { ok: true; persisted: false }
@@ -269,14 +269,14 @@ export async function transitionBastFromUiAction(
       ctx.activePath,
       async (tx) => {
         const [doc] = await tx
-          .select({ id: bastDocuments.id })
-          .from(bastDocuments)
+          .select({ id: handoverDocuments.id })
+          .from(handoverDocuments)
           .where(
             or(
-              UUID_REGEX.test(parsed.bastIdOrNumber)
-                ? eq(bastDocuments.id, parsed.bastIdOrNumber)
-                : eq(bastDocuments.bastNumber, parsed.bastIdOrNumber),
-              eq(bastDocuments.verificationToken, parsed.bastIdOrNumber),
+              UUID_REGEX.test(parsed.handoverIdOrNumber)
+                ? eq(handoverDocuments.id, parsed.handoverIdOrNumber)
+                : eq(handoverDocuments.handoverNumber, parsed.handoverIdOrNumber),
+              eq(handoverDocuments.verificationToken, parsed.handoverIdOrNumber),
             ),
           )
           .limit(1);
@@ -287,14 +287,14 @@ export async function transitionBastFromUiAction(
       },
     );
 
-    const updated = await signOrRejectBastInDb(ctx.actor, ctx.activePath, {
-      bastId: targetId,
+    const updated = await signOrRejecthandoverInDb(ctx.actor, ctx.activePath, {
+      handoverId: targetId,
       decision: parsed.decision,
       reason: parsed.reason,
       signature: parsed.signature,
     });
 
-    revalidatePath("/c/[companyCode]/bast", "layout");
+    revalidatePath("/c/[companyCode]/handover", "layout");
     revalidatePath("/c/[companyCode]/assets", "layout");
     revalidatePath("/portal", "layout");
 

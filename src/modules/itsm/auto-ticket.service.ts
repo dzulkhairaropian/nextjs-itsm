@@ -11,7 +11,7 @@ export interface AutoAssetTicketInput {
   assetId?: string | null;
   assetTag: string;
   assetName: string;
-  bastId?: string | null;
+  handoverId?: string | null;
   actorUserId?: string | null;
   actorName: string;
   targetUserId?: string | null;
@@ -78,7 +78,7 @@ export async function createAutoAssetTicketInTx(
       assigneeId: input.actorUserId ?? null,
       assigneeName: input.actorName,
       assetId: input.assetId ?? null,
-      bastId: input.bastId ?? null,
+      handoverId: input.handoverId ?? null,
     })
     .returning({ id: tickets.id, ticketCode: tickets.ticketCode });
 

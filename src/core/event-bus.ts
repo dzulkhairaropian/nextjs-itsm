@@ -10,30 +10,30 @@ export interface DomainEventMap {
     assetId: string;
     assetTag: string;
     recipientUserId: string;
-    bastId?: string;
+    handoverId?: string;
   };
   "asset.checked_in": {
     entityId: string;
     assetId: string;
     assetTag: string;
-    bastId?: string;
+    handoverId?: string;
   };
-  "bast.issued": {
+  "handover.issued": {
     entityId: string;
-    bastId: string;
-    bastNumber: string;
+    handoverId: string;
+    handoverNumber: string;
     receivedById: string;
   };
-  "bast.signed": {
+  "handover.signed": {
     entityId: string;
-    bastId: string;
-    bastNumber: string;
+    handoverId: string;
+    handoverNumber: string;
     ticketId?: string | null;
   };
-  "bast.rejected": {
+  "handover.rejected": {
     entityId: string;
-    bastId: string;
-    bastNumber: string;
+    handoverId: string;
+    handoverNumber: string;
     reason: string;
   };
   "ticket.created": {

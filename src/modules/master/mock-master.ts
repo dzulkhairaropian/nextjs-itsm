@@ -736,9 +736,9 @@ export const INITIAL_MASTER_DATASET: MasterDataset = {
     },
     {
       id: "num-3",
-      targetField: "bast_number",
-      label: "BAST Document",
-      pattern: "BAST/{ENTITY_CODE}/{BAST_TYPE_CODE}/{YYMM}/{SEQ:4}",
+      targetField: "handover_number",
+      label: "handover Document",
+      pattern: "HANDOVER/{ENTITY_CODE}/{handover_TYPE_CODE}/{YYMM}/{SEQ:4}",
       resetScope: "per_month",
       entityScope: "GRPA",
       nextSeq: 3,

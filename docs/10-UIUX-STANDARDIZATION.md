@@ -6,7 +6,7 @@
 
 ## 1. Tujuan & Prinsip Utama
 
-1. **Proporsional & Konsisten**: Seluruh modul workspace (`/dashboard`, ITAM, Consumables, Components, Licenses, Finance, Service Desk, Operations, Stock Opname, BAST, Master Data) memakai ritme vertikal, lebar kontainer, header, dan KPI card yang seragam.
+1. **Proporsional & Konsisten**: Seluruh modul workspace (`/dashboard`, ITAM, Consumables, Components, Licenses, Finance, Service Desk, Operations, Stock Opname, handover, Master Data) memakai ritme vertikal, lebar kontainer, header, dan KPI card yang seragam.
 2. **Pastel Light & Twilight Dark**: Permukaan menggunakan palet pastel lembut pada mode terang (`#f8f7fc`) dan twilight plum-slate pada mode gelap (`#161522`). Perubahan warna wajib melewati CSS variables di `src/app/globals.css` dan mapping di `src/lib/design-system.ts`.
 3. **Dual Reading vs Operational Mode**:
    - **Operational / Workspace** (`DashboardShell`): Kontainer lebar hingga `max-w-[1440px]` untuk tabel padat, kanban/calendar, dan formulir cepat.
@@ -33,7 +33,7 @@
 
 ## 3. Header Modul & Tab Strip Standar
 
-Seluruh halaman modul dan sub-halaman operasional **wajib** memakai `ModuleSectionHeader` (`src/components/ds/module-section-header.tsx`) atau wrapper modulnya (`ItamSectionHeader`, `ConsumableSectionHeader`, `ComponentSectionHeader`, `LicenseSectionHeader`, `BastSectionHeader`, `TicketSectionHeader`, `KbSectionHeader`, `StockCountSectionHeader`, `MasterSectionHeader`, `OperationsSectionHeader`, `DashboardModuleHeader`).
+Seluruh halaman modul dan sub-halaman operasional **wajib** memakai `ModuleSectionHeader` (`src/components/ds/module-section-header.tsx`) atau wrapper modulnya (`ItamSectionHeader`, `ConsumableSectionHeader`, `ComponentSectionHeader`, `LicenseSectionHeader`, `handoverSectionHeader`, `TicketSectionHeader`, `KbSectionHeader`, `StockCountSectionHeader`, `MasterSectionHeader`, `OperationsSectionHeader`, `DashboardModuleHeader`).
 
 ### Anatomi `ModuleSectionHeader`
 1. **Breadcrumb**: `Dashboard / <Module> / <Active Tab>` menggunakan teks ringkas dan separator konsisten.
@@ -85,7 +85,7 @@ Untuk bar filter di atas tabel atau kalender (seperti di `operations-calendar-vi
 
 ### Tabel Data
 - **Header Tabel (`<th>`)**: Gunakan **sentence case** (contoh: `Asset code`, `Assigned to`, `Purchase value`), **bukan** ALL CAPS, agar mudah dipindai.
-- **Kolom Kode & Nominal**: Pakai `font-mono` (kode aset, nomor tiket, nomor BAST, stok, nilai IDR).
+- **Kolom Kode & Nominal**: Pakai `font-mono` (kode aset, nomor tiket, nomor handover, stok, nilai IDR).
 - **Empty State**: Sajikan pesan singkat yang jelas dengan ikon kontekstual dari `ICON_REGISTRY` (`src/lib/design-system.ts`) dan CTA bila relevan.
 
 ### Badge & Chip Status

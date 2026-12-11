@@ -55,9 +55,9 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  type BastLineItem,
-  downloadBastDocument,
-} from "@/modules/bast/bast-document-export";
+  type handoverLineItem,
+  downloadhandoverDocument,
+} from "@/modules/HANDOVER/handover-document-export";
 import {
   issueConsumableInStore,
   useConsumables,
@@ -65,7 +65,7 @@ import {
 import { useTenantHref } from "@/components/tenant-context";
 import {
   checkoutAssetInStore,
-  getNextBastNumber,
+  getNexthandoverNumber,
   getNextDeviceSequence,
   getTodayIsoDate,
   useAssets,
@@ -146,7 +146,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
   const tenantHref = useTenantHref();
   const allAssets = useAssets();
   const consumables = useConsumables();
-  const previewBast = getNextBastNumber(allAssets, asset.entityCode, "HO");
+  const previewhandover = getNexthandoverNumber(allAssets, asset.entityCode, "HO");
 
   const entityDefaultUser =
     RECIPIENT_DIRECTORY.find((u) => u.entityCode === asset.entityCode) ??
@@ -297,13 +297,13 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
       return;
     }
 
-    const effectiveBastNumber = dbRes.persisted ? dbRes.bastNumber : previewBast;
+    const effectivehandoverNumber = dbRes.persisted ? dbRes.handoverNumber : previewhandover;
 
     for (const bundle of selectedBundles) {
       issueConsumableInStore(bundle.item.id, {
         quantity: bundle.qty,
         recipient: `${recipientName.trim()} (${deptCode})`,
-        referenceNo: effectiveBastNumber,
+        referenceNo: effectivehandoverNumber,
         notes: `Bundled with ${asset.assetTag} checkout.`,
       });
     }
@@ -316,7 +316,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
       departmentCode: deptCode,
       departmentName: selectedDeptName,
       locationName,
-      bastNumber: effectiveBastNumber,
+      handoverNumber: effectivehandoverNumber,
       notes: combinedNotes,
       nextDeviceName: syncDeviceName ? nextDeviceName : null,
       supervisorName,
@@ -328,7 +328,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
       router.refresh();
     }
 
-    const extraItems: BastLineItem[] = selectedBundles.map((b) => ({
+    const extraItems: handoverLineItem[] = selectedBundles.map((b) => ({
       itemCode: b.item.sku,
       secondaryCode: b.item.itemCode,
       itemName: b.item.name,
@@ -337,12 +337,12 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
     }));
 
     toast.success(`Checked out ${asset.assetTag}`, {
-      description: `Handed over to ${recipientName.trim()} (${effectiveBastNumber}).`,
+      description: `Handed over to ${recipientName.trim()} (${effectivehandoverNumber}).`,
       action: {
         label: "Download Handover",
         onClick: () =>
-          void downloadBastDocument({
-            bastNumber: effectiveBastNumber,
+          void downloadhandoverDocument({
+            handoverNumber: effectivehandoverNumber,
             docTypeLabel: isTemporaryLoan
               ? "Equipment Loan Handover Note"
               : "Equipment Handover Note",
@@ -425,7 +425,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
         </div>
 
         <Badge variant="outline" className="bg-card font-mono">
-          {previewBast}
+          {previewhandover}
         </Badge>
       </section>
 
@@ -596,7 +596,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
                   <CardTitle>Bundle Consumable Supplies (Same Handover)</CardTitle>
                   <CardDescription>
                     Optional supplies from {asset.entityName} warehouse included
-                    in {previewBast}
+                    in {previewhandover}
                   </CardDescription>
                 </div>
                 <Badge variant="secondary" className="font-mono">
@@ -758,7 +758,7 @@ export function AssetCheckoutView({ asset }: { asset: AssetRecord }) {
                   <span className="leading-relaxed text-muted-foreground">
                     Generate handover note{" "}
                     <strong className="font-mono text-foreground">
-                      {previewBast}
+                      {previewhandover}
                     </strong>{" "}
                     with IT acceptable-use &amp; digital custody acceptance.
                   </span>

@@ -7,19 +7,19 @@ import { assertPermission, canPermission } from "@/core/auth/ability";
 import type { AuthenticatedActor } from "@/core/auth/session";
 import { domainEventBus } from "@/core/event-bus";
 import { type ActorContext, assertAllowedEntity, withDbContext } from "@/core/scope";
-import { sendBastNotificationEmail } from "@/lib/mailer";
+import { sendhandoverNotificationEmail } from "@/lib/mailer";
 import { getServerEnv } from "@/lib/env";
 import { isS3Configured, uploadBufferToS3 } from "@/lib/s3";
 import { recordAuditEvent } from "@/modules/audit/audit.service";
 import {
-  bastDocuments,
-  bastItems,
+  handoverDocuments,
+  handoverItems,
   custodyTransactions,
-} from "@/modules/bast/schema";
+} from "@/modules/HANDOVER/schema";
 import {
-  type BastSignatureStroke,
-  validateBastSignaturePayload,
-} from "@/modules/bast/validation";
+  type handoverSignatureStroke,
+  validatehandoverSignaturePayload,
+} from "@/modules/HANDOVER/validation";
 import { consumables } from "@/modules/consumables/schema";
 import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";
@@ -30,7 +30,7 @@ import { departments, entities } from "@/modules/org/schema";
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export const issueBastSchema = z.object({
+export const issuehandoverSchema = z.object({
   entityId: z.string().uuid(),
   docTypeCode: z.enum(["HO", "LN", "RT", "TRF"]),
   receivedById: z.string().uuid(),
@@ -48,10 +48,10 @@ export const issueBastSchema = z.object({
   notifyByEmail: z.boolean().default(false),
 });
 
-export type IssueBastInput = z.infer<typeof issueBastSchema>;
+export type IssuehandoverInput = z.infer<typeof issuehandoverSchema>;
 
-export const signOrRejectBastSchema = z.object({
-  bastId: z.string().uuid(),
+export const signOrRejecthandoverSchema = z.object({
+  handoverId: z.string().uuid(),
   decision: z.enum(["signed", "rejected", "void"]),
   reason: z.string().trim().max(1000).optional(),
   signature: z
@@ -71,16 +71,16 @@ export const signOrRejectBastSchema = z.object({
     .optional(),
 });
 
-export type SignOrRejectBastInput = z.infer<typeof signOrRejectBastSchema>;
+export type SignOrRejecthandoverInput = z.infer<typeof signOrRejecthandoverSchema>;
 
-export async function issueBastInDb(
+export async function issuehandoverInDb(
   actor: AuthenticatedActor,
   activePath: string,
-  rawInput: IssueBastInput,
+  rawInput: IssuehandoverInput,
 ) {
-  const input = issueBastSchema.parse(rawInput);
+  const input = issuehandoverSchema.parse(rawInput);
   if (input.assetIds.length === 0 && input.consumableItems.length === 0) {
-    throw new Error("At least one asset or consumable item is required to issue a BAST.");
+    throw new Error("At least one asset or consumable item is required to issue a handover.");
   }
 
   assertAllowedEntity(actor, input.entityId);
@@ -96,10 +96,10 @@ export async function issueBastInDb(
     }
 
     if (
-      !canPermission(actor.ability, "bast:issue", entityRow.code) &&
-      !canPermission(actor.ability, "bast:write", entityRow.code)
+      !canPermission(actor.ability, "handover:issue", entityRow.code) &&
+      !canPermission(actor.ability, "handover:write", entityRow.code)
     ) {
-      assertPermission(actor.ability, "bast:issue", entityRow.code);
+      assertPermission(actor.ability, "handover:issue", entityRow.code);
     }
 
     const [recipient] = await tx
@@ -201,21 +201,21 @@ export async function issueBastInDb(
       }
     }
 
-    const [bastNumber] = await generateNextCodes(tx, "bast_number", {
+    const [handoverNumber] = await generateNextCodes(tx, "handover_number", {
       entityCode: entityRow.code,
-      bastTypeCode: input.docTypeCode,
+      handoverTypeCode: input.docTypeCode,
     });
 
     const recipientName = [recipient.firstName, recipient.lastName]
       .filter(Boolean)
       .join(" ");
 
-    const [bastDoc] = await tx
-      .insert(bastDocuments)
+    const [handoverDoc] = await tx
+      .insert(handoverDocuments)
       .values({
         entityId: entityRow.id,
-        bastNumber,
-        bastTypeCode: input.docTypeCode,
+        handoverNumber,
+        handoverTypeCode: input.docTypeCode,
         statusCode: "PENDING_SIG",
         issuedById: actor.userId,
         receivedById: recipient.id,
@@ -226,11 +226,11 @@ export async function issueBastInDb(
       })
       .returning();
 
-    const itemRowsToInsert: Array<typeof bastItems.$inferInsert> = [];
+    const itemRowsToInsert: Array<typeof handoverItems.$inferInsert> = [];
 
     for (const assetRow of lockedAssets) {
       itemRowsToInsert.push({
-        bastId: bastDoc.id,
+        handoverId: handoverDoc.id,
         itemType: "asset",
         assetId: assetRow.id,
         itemCode: assetRow.assetTag,
@@ -267,7 +267,7 @@ export async function issueBastInDb(
         entityId: entityRow.id,
         resourceType: "asset",
         assetId: assetRow.id,
-        bastId: bastDoc.id,
+        handoverId: handoverDoc.id,
         eventType:
           input.docTypeCode === "RT"
             ? "Return"
@@ -279,14 +279,14 @@ export async function issueBastInDb(
         qtyDelta: input.docTypeCode === "RT" ? 1 : -1,
         actorName: actor.name,
         targetName: recipientName,
-        notes: input.notes ?? `${bastNumber} issued`,
+        notes: input.notes ?? `${handoverNumber} issued`,
       });
     }
 
     for (const reqItem of input.consumableItems) {
       const con = consumableMap.get(reqItem.consumableId)!;
       itemRowsToInsert.push({
-        bastId: bastDoc.id,
+        handoverId: handoverDoc.id,
         itemType: "consumable",
         consumableId: con.id,
         itemCode: con.code,
@@ -309,34 +309,34 @@ export async function issueBastInDb(
         entityId: entityRow.id,
         resourceType: "consumable",
         consumableId: con.id,
-        bastId: bastDoc.id,
+        handoverId: handoverDoc.id,
         eventType: input.docTypeCode === "RT" ? "Return" : "Consume",
         qtyDelta,
         actorName: actor.name,
         targetName: recipientName,
-        notes: input.notes ?? `${bastNumber} consumable movement`,
+        notes: input.notes ?? `${handoverNumber} consumable movement`,
       });
     }
 
-    await tx.insert(bastItems).values(itemRowsToInsert);
+    await tx.insert(handoverItems).values(itemRowsToInsert);
 
     await recordAuditEvent(tx, {
       entityId: entityRow.id,
       actorUserId: actor.userId,
-      actionType: "bast.issued",
-      itemType: "bast",
-      itemId: bastDoc.id,
+      actionType: "handover.issued",
+      itemType: "handover",
+      itemId: handoverDoc.id,
       targetType: "user",
       targetId: recipient.id,
       diffMeta: {
-        bastNumber: bastDoc.bastNumber,
-        docTypeCode: bastDoc.bastTypeCode,
+        handoverNumber: handoverDoc.handoverNumber,
+        docTypeCode: handoverDoc.handoverTypeCode,
         itemCount: itemRowsToInsert.length,
       },
     });
 
     return {
-      bastDoc,
+      handoverDoc,
       entityName: entityRow.name,
       entityCode: entityRow.code,
       recipientEmail: recipient.email,
@@ -344,38 +344,38 @@ export async function issueBastInDb(
     };
   });
 
-  await domainEventBus.emit("bast.issued", {
-    entityId: txResult.bastDoc.entityId,
-    bastId: txResult.bastDoc.id,
-    bastNumber: txResult.bastDoc.bastNumber,
-    receivedById: txResult.bastDoc.receivedById ?? input.receivedById,
+  await domainEventBus.emit("handover.issued", {
+    entityId: txResult.handoverDoc.entityId,
+    handoverId: txResult.handoverDoc.id,
+    handoverNumber: txResult.handoverDoc.handoverNumber,
+    receivedById: txResult.handoverDoc.receivedById ?? input.receivedById,
   });
 
   if (input.notifyByEmail && txResult.recipientEmail) {
     const appUrl = getServerEnv().NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
-    await sendBastNotificationEmail({
+    await sendhandoverNotificationEmail({
       to: txResult.recipientEmail,
       recipientName: txResult.recipientName,
-      bastNumber: txResult.bastDoc.bastNumber,
+      handoverNumber: txResult.handoverDoc.handoverNumber,
       entityName: txResult.entityName,
-      verificationUrl: `${appUrl}/verify/bast/${txResult.bastDoc.verificationToken}`,
-      pdfDownloadUrl: `${appUrl}/api/pdf/bast/${txResult.bastDoc.id}`,
+      verificationUrl: `${appUrl}/verify/HANDOVER/${txResult.handoverDoc.verificationToken}`,
+      pdfDownloadUrl: `${appUrl}/api/pdf/HANDOVER/${txResult.handoverDoc.id}`,
     });
   }
 
-  return txResult.bastDoc;
+  return txResult.handoverDoc;
 }
 
-export async function signOrRejectBastInDb(
+export async function signOrRejecthandoverInDb(
   actor: AuthenticatedActor,
   activePath: string,
-  rawInput: SignOrRejectBastInput,
+  rawInput: SignOrRejecthandoverInput,
 ) {
-  const input = signOrRejectBastSchema.parse(rawInput);
+  const input = signOrRejecthandoverSchema.parse(rawInput);
 
   if (input.decision === "signed") {
-    const check = validateBastSignaturePayload({
-      strokes: (input.signature?.strokes ?? []) as BastSignatureStroke[],
+    const check = validatehandoverSignaturePayload({
+      strokes: (input.signature?.strokes ?? []) as handoverSignatureStroke[],
       pngDataUrl: input.signature?.pngDataUrl ?? null,
     });
     if (!check.ok) {
@@ -384,33 +384,33 @@ export async function signOrRejectBastInDb(
   }
 
   const txResult = await withDbContext(actor, activePath, async (tx) => {
-    const [bastDoc] = await tx
+    const [handoverDoc] = await tx
       .select()
-      .from(bastDocuments)
-      .where(eq(bastDocuments.id, input.bastId))
+      .from(handoverDocuments)
+      .where(eq(handoverDocuments.id, input.handoverId))
       .for("update");
-    if (!bastDoc) {
-      throw new Error("BAST document not found or outside RLS scope.");
+    if (!handoverDoc) {
+      throw new Error("handover document not found or outside RLS scope.");
     }
 
     const [entityRow] = await tx
       .select()
       .from(entities)
-      .where(eq(entities.id, bastDoc.entityId))
+      .where(eq(entities.id, handoverDoc.entityId))
       .limit(1);
     if (!entityRow) throw new Error("Entity not found.");
 
     // SEC-02: Anti-replay & anti-double-rollback status check
-    if (bastDoc.statusCode !== "PENDING_SIG") {
+    if (handoverDoc.statusCode !== "PENDING_SIG") {
       throw new Error(
-        `BAST ${bastDoc.bastNumber} is already ${bastDoc.statusCode} and cannot transition again.`,
+        `handover ${handoverDoc.handoverNumber} is already ${handoverDoc.statusCode} and cannot transition again.`,
       );
     }
 
-    const isRecipient = bastDoc.receivedById === actor.userId;
+    const isRecipient = handoverDoc.receivedById === actor.userId;
     const isAdminWitness =
-      canPermission(actor.ability, "bast:issue", entityRow.code) ||
-      canPermission(actor.ability, "bast:write", entityRow.code);
+      canPermission(actor.ability, "handover:issue", entityRow.code) ||
+      canPermission(actor.ability, "handover:write", entityRow.code);
     if (!isRecipient && !isAdminWitness) {
       throw new Error("Only the designated recipient or an IT witness may transition this handover note.");
     }
@@ -425,12 +425,12 @@ export async function signOrRejectBastInDb(
         const base64Body = pngDataUrl.replace(/^data:image\/png;base64,/, "");
         const buffer = Buffer.from(base64Body, "base64");
         const upload = await uploadBufferToS3({
-          key: `bast/${entityRow.code}/${bastDoc.bastNumber}/signature-${Date.now()}.png`,
+          key: `HANDOVER/${entityRow.code}/${handoverDoc.handoverNumber}/signature-${Date.now()}.png`,
           body: buffer,
           contentType: "image/png",
           metadata: {
-            bastId: bastDoc.id,
-            bastNumber: bastDoc.bastNumber,
+            handoverId: handoverDoc.id,
+            handoverNumber: handoverDoc.handoverNumber,
             signerId: actor.userId,
           },
         });
@@ -438,7 +438,7 @@ export async function signOrRejectBastInDb(
       }
 
       const [updatedDoc] = await tx
-        .update(bastDocuments)
+        .update(handoverDocuments)
         .set({
           statusCode: "SIGNED",
           signedAt: new Date(),
@@ -451,16 +451,16 @@ export async function signOrRejectBastInDb(
             signedAt: new Date().toISOString(),
           },
         })
-        .where(eq(bastDocuments.id, bastDoc.id))
+        .where(eq(handoverDocuments.id, handoverDoc.id))
         .returning();
 
       await recordAuditEvent(tx, {
         entityId: entityRow.id,
         actorUserId: actor.userId,
-        actionType: "bast.signed",
-        itemType: "bast",
-        itemId: bastDoc.id,
-        diffMeta: { bastNumber: bastDoc.bastNumber, s3Key: s3ObjectKey },
+        actionType: "handover.signed",
+        itemType: "handover",
+        itemId: handoverDoc.id,
+        diffMeta: { handoverNumber: handoverDoc.handoverNumber, s3Key: s3ObjectKey },
       });
 
       return { updatedDoc, decision: "signed" as const };
@@ -469,8 +469,8 @@ export async function signOrRejectBastInDb(
     // Decision === "rejected": Roll back linked assets & consumables atomically
     const items = await tx
       .select()
-      .from(bastItems)
-      .where(eq(bastItems.bastId, bastDoc.id));
+      .from(handoverItems)
+      .where(eq(handoverItems.handoverId, handoverDoc.id));
 
     const [rtdStatus, deployedStatus] = await Promise.all([
       tx
@@ -489,13 +489,13 @@ export async function signOrRejectBastInDb(
 
     for (const item of items) {
       if (item.itemType === "asset" && item.assetId && rtdStatus && deployedStatus) {
-        if (bastDoc.bastTypeCode === "RT") {
+        if (handoverDoc.handoverTypeCode === "RT") {
           await tx
             .update(assets)
             .set({
               statusId: deployedStatus.id,
-              assignedType: bastDoc.receivedById ? "user" : null,
-              assignedId: bastDoc.receivedById,
+              assignedType: handoverDoc.receivedById ? "user" : null,
+              assignedId: handoverDoc.receivedById,
               updatedAt: new Date(),
             })
             .where(eq(assets.id, item.assetId));
@@ -515,18 +515,18 @@ export async function signOrRejectBastInDb(
           entityId: entityRow.id,
           resourceType: "asset",
           assetId: item.assetId,
-          bastId: bastDoc.id,
+          handoverId: handoverDoc.id,
           eventType: "Correction",
-          qtyDelta: bastDoc.bastTypeCode === "RT" ? -1 : 1,
+          qtyDelta: handoverDoc.handoverTypeCode === "RT" ? -1 : 1,
           actorName: actor.name,
-          targetName: bastDoc.receivedByName,
-          notes: `Rollback due to BAST rejection: ${input.reason ?? "Rejected"}`,
+          targetName: handoverDoc.receivedByName,
+          notes: `Rollback due to handover rejection: ${input.reason ?? "Rejected"}`,
         });
       }
 
       if (item.itemType === "consumable" && item.consumableId) {
         const rollbackDelta =
-          bastDoc.bastTypeCode === "RT" ? -item.quantity : item.quantity;
+          handoverDoc.handoverTypeCode === "RT" ? -item.quantity : item.quantity;
 
         await tx
           .update(consumables)
@@ -539,36 +539,36 @@ export async function signOrRejectBastInDb(
           entityId: entityRow.id,
           resourceType: "consumable",
           consumableId: item.consumableId,
-          bastId: bastDoc.id,
+          handoverId: handoverDoc.id,
           eventType: "Correction",
           qtyDelta: rollbackDelta,
           actorName: actor.name,
-          targetName: bastDoc.receivedByName,
-          notes: `Consumable stock rollback due to rejection (${bastDoc.bastNumber})`,
+          targetName: handoverDoc.receivedByName,
+          notes: `Consumable stock rollback due to rejection (${handoverDoc.handoverNumber})`,
         });
       }
     }
 
     const isVoid = input.decision === "void";
     const [updatedDoc] = await tx
-      .update(bastDocuments)
+      .update(handoverDocuments)
       .set({
         statusCode: isVoid ? "VOID" : "REJECTED",
         rejectedReason:
           input.reason?.trim() ||
           (isVoid ? "Voided by IT Admin" : "Rejected by recipient"),
       })
-      .where(eq(bastDocuments.id, bastDoc.id))
+      .where(eq(handoverDocuments.id, handoverDoc.id))
       .returning();
 
     await recordAuditEvent(tx, {
       entityId: entityRow.id,
       actorUserId: actor.userId,
-      actionType: isVoid ? "bast.voided" : "bast.rejected",
-      itemType: "bast",
-      itemId: bastDoc.id,
+      actionType: isVoid ? "handover.voided" : "handover.rejected",
+      itemType: "handover",
+      itemId: handoverDoc.id,
       diffMeta: {
-        bastNumber: bastDoc.bastNumber,
+        handoverNumber: handoverDoc.handoverNumber,
         reason: updatedDoc.rejectedReason,
         rolledBackItemCount: items.length,
       },
@@ -578,16 +578,16 @@ export async function signOrRejectBastInDb(
   });
 
   if (txResult.decision === "signed") {
-    await domainEventBus.emit("bast.signed", {
+    await domainEventBus.emit("handover.signed", {
       entityId: txResult.updatedDoc.entityId,
-      bastId: txResult.updatedDoc.id,
-      bastNumber: txResult.updatedDoc.bastNumber,
+      handoverId: txResult.updatedDoc.id,
+      handoverNumber: txResult.updatedDoc.handoverNumber,
     });
   } else {
-    await domainEventBus.emit("bast.rejected", {
+    await domainEventBus.emit("handover.rejected", {
       entityId: txResult.updatedDoc.entityId,
-      bastId: txResult.updatedDoc.id,
-      bastNumber: txResult.updatedDoc.bastNumber,
+      handoverId: txResult.updatedDoc.id,
+      handoverNumber: txResult.updatedDoc.handoverNumber,
       reason: txResult.updatedDoc.rejectedReason ?? "Rejected",
     });
   }
@@ -595,21 +595,21 @@ export async function signOrRejectBastInDb(
   return txResult.updatedDoc;
 }
 
-export async function getBastPdfDataFromDb(
+export async function gethandoverPdfDataFromDb(
   actor: ActorContext,
   activePath: string,
-  bastIdOrToken: string,
+  handoverIdOrToken: string,
 ) {
   return withDbContext(actor, activePath, async (tx) => {
     const [doc] = await tx
       .select()
-      .from(bastDocuments)
+      .from(handoverDocuments)
       .where(
         or(
-          UUID_REGEX.test(bastIdOrToken)
-            ? eq(bastDocuments.id, bastIdOrToken)
-            : eq(bastDocuments.verificationToken, bastIdOrToken),
-          eq(bastDocuments.bastNumber, bastIdOrToken),
+          UUID_REGEX.test(handoverIdOrToken)
+            ? eq(handoverDocuments.id, handoverIdOrToken)
+            : eq(handoverDocuments.verificationToken, handoverIdOrToken),
+          eq(handoverDocuments.handoverNumber, handoverIdOrToken),
         ),
       )
       .limit(1);
@@ -624,7 +624,7 @@ export async function getBastPdfDataFromDb(
       doc.issuedById
         ? tx.select().from(users).where(eq(users.id, doc.issuedById)).limit(1).then((r) => r[0])
         : Promise.resolve(undefined),
-      tx.select().from(bastItems).where(eq(bastItems.bastId, doc.id)),
+      tx.select().from(handoverItems).where(eq(handoverItems.handoverId, doc.id)),
     ]);
 
     return {

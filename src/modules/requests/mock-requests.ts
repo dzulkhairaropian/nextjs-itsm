@@ -24,7 +24,7 @@ export type AssetRequestRecord = {
   reviewedByName: string | null;
   reviewedAt: string | null;
   reviewNotes: string | null;
-  linkedBastNumber: string | null;
+  linkedhandoverNumber: string | null;
   createdAt: string;
 };
 
@@ -46,7 +46,7 @@ export const REQUEST_STATUS_META: Record<
 > = {
   PENDING: { label: "Pending Approval", tone: "amber" },
   APPROVED: { label: "Approved", tone: "sky" },
-  FULFILLED: { label: "Fulfilled & BAST Issued", tone: "emerald" },
+  FULFILLED: { label: "Fulfilled & handover Issued", tone: "emerald" },
   REJECTED: { label: "Rejected", tone: "rose" },
 };
 
@@ -67,7 +67,7 @@ export const MOCK_ASSET_REQUESTS: AssetRequestRecord[] = [
     reviewedByName: null,
     reviewedAt: null,
     reviewNotes: null,
-    linkedBastNumber: null,
+    linkedhandoverNumber: null,
     createdAt: "2026-12-08 09:15",
   },
   {
@@ -86,7 +86,7 @@ export const MOCK_ASSET_REQUESTS: AssetRequestRecord[] = [
     reviewedByName: "Alex Pratama",
     reviewedAt: "2026-12-08 11:30",
     reviewNotes: "Approved — assign available spare monitor from IT Storage Room A.",
-    linkedBastNumber: null,
+    linkedhandoverNumber: null,
     createdAt: "2026-12-07 14:20",
   },
   {
@@ -105,7 +105,7 @@ export const MOCK_ASSET_REQUESTS: AssetRequestRecord[] = [
     reviewedByName: "Alex Pratama",
     reviewedAt: "2026-12-06 16:00",
     reviewNotes: "Issued ThinkPad L14 + Wireless Mouse + USB-C Hub bundle.",
-    linkedBastNumber: "BAST/ABC/HO/2612/0001",
+    linkedhandoverNumber: "HANDOVER/ABC/HO/2612/0001",
     createdAt: "2026-12-06 10:05",
   },
 ];

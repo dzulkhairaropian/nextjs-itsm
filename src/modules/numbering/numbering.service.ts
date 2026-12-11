@@ -7,13 +7,13 @@ export interface NumberingTokens {
   productCode?: string;
   deptCode?: string;
   catCode?: string;
-  bastTypeCode?: string;
+  handoverTypeCode?: string;
   date?: Date;
 }
 
 /**
  * Sanitizes code tokens before substitution into Asset Tags, Device Names,
- * or BAST numbers (uppercase alphanumeric only).
+ * or handover numbers (uppercase alphanumeric only).
  */
 export function sanitizeCodeToken(raw: string | undefined, fallback = "XX"): string {
   const cleaned = (raw ?? "")
@@ -76,8 +76,8 @@ export function buildScopeKey(
   if (pattern.includes("{CAT}")) {
     keys.push(sanitizeCodeToken(tokens.catCode, "GEN"));
   }
-  if (pattern.includes("{BAST_TYPE_CODE}")) {
-    keys.push(sanitizeCodeToken(tokens.bastTypeCode, "HO"));
+  if (pattern.includes("{handover_TYPE_CODE}")) {
+    keys.push(sanitizeCodeToken(tokens.handoverTypeCode, "HO"));
   }
 
   const dates = formatDateTokens(tokens.date ?? new Date());
@@ -103,7 +103,7 @@ export function formatNumberingCode(
     .replaceAll("{PRODUCT_CODE}", sanitizeCodeToken(tokens.productCode, "GEN"))
     .replaceAll("{DEPT_CODE}", sanitizeCodeToken(tokens.deptCode, "IT"))
     .replaceAll("{CAT}", sanitizeCodeToken(tokens.catCode, "GEN"))
-    .replaceAll("{BAST_TYPE_CODE}", sanitizeCodeToken(tokens.bastTypeCode, "HO"))
+    .replaceAll("{handover_TYPE_CODE}", sanitizeCodeToken(tokens.handoverTypeCode, "HO"))
     .replaceAll("{YYMMDD}", dates.yymmdd)
     .replaceAll("{YYMM}", dates.yymm)
     .replaceAll("{YYYY}", dates.yyyy)

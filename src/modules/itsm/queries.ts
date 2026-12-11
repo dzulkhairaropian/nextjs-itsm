@@ -7,7 +7,7 @@ import {
   resolveWorkspaceQueryContext,
 } from "@/core/auth/action-context";
 import { withDbContext } from "@/core/scope";
-import { bastDocuments } from "@/modules/bast/schema";
+import { handoverDocuments } from "@/modules/HANDOVER/schema";
 import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";
 import {
@@ -72,18 +72,18 @@ export async function loadWorkspaceTicketsForCurrentActor(
           name: assets.name,
         })
         .from(assets);
-      const bastRows = await tx
+      const handoverRows = await tx
         .select({
-          id: bastDocuments.id,
-          bastNumber: bastDocuments.bastNumber,
+          id: handoverDocuments.id,
+          handoverNumber: handoverDocuments.handoverNumber,
         })
-        .from(bastDocuments);
+        .from(handoverDocuments);
 
       const entityById = new Map(entityRows.map((e) => [e.id, e]));
       const userById = new Map(userRows.map((u) => [u.id, u]));
       const deptById = new Map(deptRows.map((d) => [d.id, d]));
       const assetById = new Map(assetRows.map((a) => [a.id, a]));
-      const bastById = new Map(bastRows.map((b) => [b.id, b]));
+      const handoverById = new Map(handoverRows.map((b) => [b.id, b]));
 
       const ticketIds = ticketRows.map((t) => t.id);
       const activityMap = new Map<string, ServiceTicketRecord["activities"]>();
@@ -102,12 +102,12 @@ export async function loadWorkspaceTicketsForCurrentActor(
             authorName: a.actorName,
             authorEmail: "",
             authorRole:
-              a.activityType === "status_change" || a.activityType === "bast_linked"
+              a.activityType === "status_change" || a.activityType === "handover_linked"
                 ? "Technician"
                 : "Requester",
             isPrivate: a.isPrivate,
             kind:
-              a.activityType === "status_change" || a.activityType === "bast_linked"
+              a.activityType === "status_change" || a.activityType === "handover_linked"
                 ? a.activityType
                 : "comment",
             body: a.body,
@@ -125,7 +125,7 @@ export async function loadWorkspaceTicketsForCurrentActor(
           ? deptById.get(requester.departmentId)
           : undefined;
         const linkedAsset = row.assetId ? assetById.get(row.assetId) : undefined;
-        const linkedBast = row.bastId ? bastById.get(row.bastId) : undefined;
+        const linkedhandover = row.handoverId ? handoverById.get(row.handoverId) : undefined;
         const statusCode = mapDbStatus(row.statusCode);
         const priorityCode = mapDbPriority(row.priorityCode);
 
@@ -150,8 +150,8 @@ export async function loadWorkspaceTicketsForCurrentActor(
           linkedAssetId: linkedAsset?.id ?? null,
           linkedAssetTag: linkedAsset?.assetTag ?? null,
           linkedAssetName: linkedAsset?.name ?? null,
-          linkedBastId: linkedBast?.id ?? null,
-          linkedBastNumber: linkedBast?.bastNumber ?? null,
+          linkedhandoverId: linkedhandover?.id ?? null,
+          linkedhandoverNumber: linkedhandover?.handoverNumber ?? null,
           createdAtIso: row.createdAt.toISOString(),
           firstResponseAtIso:
             statusCode !== "NEW" ? row.updatedAt.toISOString() : null,

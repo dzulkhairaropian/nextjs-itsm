@@ -176,8 +176,8 @@ export function createTicketPure(
     linkedAssetId: input.linkedAssetId ?? null,
     linkedAssetTag: input.linkedAssetTag ?? null,
     linkedAssetName: input.linkedAssetName ?? null,
-    linkedBastId: null,
-    linkedBastNumber: null,
+    linkedhandoverId: null,
+    linkedhandoverNumber: null,
     createdAtIso: nowIso,
     firstResponseAtIso: null,
     resolvedAtIso: null,
@@ -410,10 +410,10 @@ export function assignTicketInStore(
   );
 }
 
-export function linkBastToTicketInStore(
+export function linkhandoverToTicketInStore(
   ticketId: string,
-  bastId: string,
-  bastNumber: string,
+  handoverId: string,
+  handoverNumber: string,
 ): void {
   const current = readSnapshot();
   const nowIso = new Date().toISOString();
@@ -427,14 +427,14 @@ export function linkBastToTicketInStore(
         authorEmail: "admin@group-a.local",
         authorRole: "Technician",
         isPrivate: false,
-        kind: "bast_linked",
-        body: `Linked official handover document ${bastNumber} to this ticket.`,
+        kind: "handover_linked",
+        body: `Linked official handover document ${handoverNumber} to this ticket.`,
         createdAt: timestamp,
       };
       return {
         ...t,
-        linkedBastId: bastId,
-        linkedBastNumber: bastNumber,
+        linkedhandoverId: handoverId,
+        linkedhandoverNumber: handoverNumber,
         firstResponseAtIso: t.firstResponseAtIso ?? nowIso,
         activities: [activity, ...t.activities],
       };
@@ -471,7 +471,7 @@ export function exportTicketsToCsv(tickets: ServiceTicketRecord[]): void {
       "Requester",
       "Assignee",
       "Linked Asset",
-      "Linked BAST",
+      "Linked handover",
       "Created At",
     ],
     tickets.map((t) => {
@@ -489,7 +489,7 @@ export function exportTicketsToCsv(tickets: ServiceTicketRecord[]): void {
         t.requesterName,
         t.assigneeName ?? "Unassigned",
         t.linkedAssetTag ?? "-",
-        t.linkedBastNumber ?? "-",
+        t.linkedhandoverNumber ?? "-",
         t.createdAtIso.slice(0, 10),
       ];
     }),
@@ -514,7 +514,7 @@ export async function exportTicketsToXlsx(
       { header: "Requester" },
       { header: "Assignee" },
       { header: "Linked Asset", isTextCode: true },
-      { header: "Linked BAST", isTextCode: true },
+      { header: "Linked handover", isTextCode: true },
       { header: "TTR Elapsed (m)", numFmt: "#,##0" },
       { header: "TTR Target (m)", numFmt: "#,##0" },
       { header: "Created At", isTextCode: true },
@@ -534,7 +534,7 @@ export async function exportTicketsToXlsx(
         t.requesterName,
         t.assigneeName ?? "Unassigned",
         t.linkedAssetTag ?? "-",
-        t.linkedBastNumber ?? "-",
+        t.linkedhandoverNumber ?? "-",
         sla.ttrElapsedMinutes,
         sla.ttrTargetMinutes,
         t.createdAtIso.slice(0, 10),

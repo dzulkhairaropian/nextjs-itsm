@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { BastDbHydrator } from "@/modules/bast/components/bast-db-hydrator";
-import { loadWorkspaceBastsForCurrentActor } from "@/modules/bast/queries";
+import { handoverDbHydrator } from "@/modules/handover/components/handover-db-hydrator";
+import { loadWorkspacehandoversForCurrentActor } from "@/modules/handover/queries";
 import { ItamDbHydrator } from "@/modules/itam/components/itam-db-hydrator";
 import { loadWorkspaceAssetsForCurrentActor } from "@/modules/itam/queries";
 
-async function BastDbLoader({
+async function handoverDbLoader({
   params,
   children,
 }: {
@@ -12,21 +12,21 @@ async function BastDbLoader({
   children: React.ReactNode;
 }) {
   const { companyCode } = await params;
-  const [dbBasts, dbAssets] = await Promise.all([
-    loadWorkspaceBastsForCurrentActor(companyCode),
+  const [dbhandovers, dbAssets] = await Promise.all([
+    loadWorkspacehandoversForCurrentActor(companyCode),
     loadWorkspaceAssetsForCurrentActor(companyCode),
   ]);
 
   return (
     <>
-      <BastDbHydrator basts={dbBasts} />
+      <handoverDbHydrator handovers={dbhandovers} />
       <ItamDbHydrator assets={dbAssets} />
       {children}
     </>
   );
 }
 
-export default function BastDbLayout({
+export default function handoverDbLayout({
   params,
   children,
 }: {
@@ -35,7 +35,7 @@ export default function BastDbLayout({
 }) {
   return (
     <Suspense fallback={children}>
-      <BastDbLoader params={params}>{children}</BastDbLoader>
+      <handoverDbLoader params={params}>{children}</handoverDbLoader>
     </Suspense>
   );
 }

@@ -32,7 +32,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { downloadBastDocument } from "@/modules/bast/bast-document-export";
+import { downloadhandoverDocument } from "@/modules/HANDOVER/handover-document-export";
 import {
   type AssetRecord,
   formatIdr,
@@ -121,7 +121,7 @@ export function AssetDetailTabs({
                 </span>
                 <span className="font-mono text-xs text-muted-foreground tabular-nums">
                   {prevHolder
-                    ? `${prevHolder.eventType}${prevHolder.bastNumber ? ` · ${prevHolder.bastNumber}` : ""} · ${prevHolder.date}`
+                    ? `${prevHolder.eventType}${prevHolder.handoverNumber ? ` · ${prevHolder.handoverNumber}` : ""} · ${prevHolder.date}`
                     : "No previous handover or return recorded"}
                 </span>
               </div>
@@ -332,7 +332,7 @@ export function AssetDetailTabs({
                         {item.eventType}
                       </TableCell>
                       <TableCell className="font-mono text-[13px] tabular-nums text-primary">
-                        {item.bastNumber ?? "N/A"}
+                        {item.handoverNumber ?? "N/A"}
                       </TableCell>
                       <TableCell className="text-[13px]">
                         {item.target}
@@ -347,14 +347,14 @@ export function AssetDetailTabs({
                         {item.notes}
                       </TableCell>
                       <TableCell className="text-right">
-                        {item.bastNumber?.startsWith("BAST/") ? (
+                        {item.handoverNumber?.startsWith("HANDOVER/") ? (
                           <Button
                             type="button"
                             size="xs"
                             variant="outline"
                             onClick={() =>
-                              void downloadBastDocument({
-                                bastNumber: item.bastNumber!,
+                              void downloadhandoverDocument({
+                                handoverNumber: item.handoverNumber!,
                                 docTypeLabel: `${item.eventType} Handover`,
                                 date: item.date,
                                 entityCode: asset.entityCode,

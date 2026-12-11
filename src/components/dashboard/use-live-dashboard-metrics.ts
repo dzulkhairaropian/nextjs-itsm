@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { useTenantScope } from "@/components/tenant-context";
-import { useBastDocuments } from "@/modules/bast/bast-store";
+import { usehandoverDocuments } from "@/modules/HANDOVER/handover-store";
 import { getComponentRemainingQty } from "@/modules/components/mock-components";
 import { useComponents } from "@/modules/components/component-store";
 import { useConsumables } from "@/modules/consumables/consumable-store";
@@ -44,7 +44,7 @@ export function useLiveDashboardMetrics(scopeCode: DashboardScopeCode) {
   const allConsumables = useConsumables();
   const allComponents = useComponents();
   const allLicenses = useLicenses();
-  const allBasts = useBastDocuments();
+  const allhandovers = usehandoverDocuments();
   const allTickets = useTickets();
   const allStockCounts = useStockCounts();
   const allKbArticles = useKbArticles();
@@ -56,7 +56,7 @@ export function useLiveDashboardMetrics(scopeCode: DashboardScopeCode) {
     const consumables = inScope(allConsumables, scopeCode);
     const components = inScope(allComponents, scopeCode);
     const licenses = inScope(allLicenses, scopeCode);
-    const basts = inScope(allBasts, scopeCode);
+    const handovers = inScope(allhandovers, scopeCode);
     const tickets = inScope(allTickets, scopeCode);
     const stockCounts = inScope(allStockCounts, scopeCode);
     const kbArticles = allKbArticles.filter(
@@ -177,8 +177,8 @@ export function useLiveDashboardMetrics(scopeCode: DashboardScopeCode) {
       return state === "Expiring Soon" || state === "Expired";
     });
 
-    const pendingBasts = basts.filter((b) => b.status.isPendingSignature);
-    const signedBasts = basts.filter((b) => b.status.isSigned);
+    const pendinghandovers = handovers.filter((b) => b.status.isPendingSignature);
+    const signedhandovers = handovers.filter((b) => b.status.isSigned);
 
     const ticketsWithSla = tickets.map((ticket) => ({
       ticket,
@@ -274,7 +274,7 @@ export function useLiveDashboardMetrics(scopeCode: DashboardScopeCode) {
           !t.status.isResolved &&
           !t.status.isTerminal,
       ).length;
-      const ePendingBasts = allBasts.filter(
+      const ePendinghandovers = allhandovers.filter(
         (b) => b.entityCode === entity.code && b.status.isPendingSignature,
       ).length;
 
@@ -295,7 +295,7 @@ export function useLiveDashboardMetrics(scopeCode: DashboardScopeCode) {
         totalSeats: eTotalSeats,
         usedSeats: eUsedSeats,
         openTickets: eOpenTickets,
-        pendingBasts: ePendingBasts,
+        pendinghandovers: ePendinghandovers,
         utilizationPct:
           eAssets.length > 0 ? Math.round((eDeployed / eAssets.length) * 100) : 0,
       };
@@ -306,7 +306,7 @@ export function useLiveDashboardMetrics(scopeCode: DashboardScopeCode) {
       consumables,
       components,
       licenses,
-      basts,
+      handovers,
       tickets,
       stockCounts,
       kbArticles,
@@ -335,8 +335,8 @@ export function useLiveDashboardMetrics(scopeCode: DashboardScopeCode) {
       totalSeats,
       usedSeats,
       expiringLicenses,
-      pendingBasts,
-      signedBasts,
+      pendinghandovers,
+      signedhandovers,
       ticketsWithSla,
       openTickets,
       atRiskTickets,
@@ -350,7 +350,7 @@ export function useLiveDashboardMetrics(scopeCode: DashboardScopeCode) {
     };
   }, [
     allAssets,
-    allBasts,
+    allhandovers,
     allComponents,
     allConsumables,
     allKbArticles,

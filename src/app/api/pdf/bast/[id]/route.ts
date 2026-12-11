@@ -3,11 +3,11 @@ import { canPermission } from "@/core/auth/ability";
 import { getCurrentActor } from "@/core/auth/session";
 import { isS3Configured, uploadBufferToS3 } from "@/lib/s3";
 import {
-  type BastPdfViewModel,
-  renderBastPdfBuffer,
-} from "@/modules/bast/bast-pdf-document";
-import { getBastPdfDataFromDb } from "@/modules/bast/bast.service";
-import { MOCK_BAST_DOCUMENTS } from "@/modules/bast/mock-bast";
+  type handoverPdfViewModel,
+  renderhandoverPdfBuffer,
+} from "@/modules/handover/handover-pdf-document";
+import { gethandoverPdfDataFromDb } from "@/modules/handover/handover.service";
+import { MOCK_handover_DOCUMENTS } from "@/modules/handover/mock-handover";
 
 export async function GET(
   request: Request,
@@ -24,7 +24,7 @@ export async function GET(
     return NextResponse.json({ error: "Missing handover note identifier" }, { status: 400 });
   }
 
-  let pdfModel: BastPdfViewModel | null = null;
+  let pdfModel: handoverPdfViewModel | null = null;
 
   if (actor.authSource === "better-auth") {
     const activePath =
@@ -33,16 +33,16 @@ export async function GET(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const dbData = await getBastPdfDataFromDb(actor, activePath, decodedId);
+    const dbData = await gethandoverPdfDataFromDb(actor, activePath, decodedId);
     if (!dbData) {
       return NextResponse.json({ error: "Handover note not found" }, { status: 404 });
     }
 
     const isRecipient = dbData.doc.receivedById === actor.userId;
-    const canReadBast =
-      canPermission(actor.ability, "bast:read", dbData.entityCode) ||
-      canPermission(actor.ability, "bast:issue", dbData.entityCode);
-    if (!isRecipient && !canReadBast) {
+    const canReadhandover =
+      canPermission(actor.ability, "handover:read", dbData.entityCode) ||
+      canPermission(actor.ability, "handover:issue", dbData.entityCode);
+    if (!isRecipient && !canReadhandover) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -52,8 +52,8 @@ export async function GET(
       | undefined;
 
     pdfModel = {
-      bastNumber: dbData.doc.bastNumber,
-      bastTypeCode: dbData.doc.bastTypeCode,
+      handoverNumber: dbData.doc.handoverNumber,
+      handoverTypeCode: dbData.doc.handoverTypeCode,
       statusCode: dbData.doc.statusCode,
       entityName: dbData.entityName,
       entityCode: dbData.entityCode,
@@ -77,10 +77,10 @@ export async function GET(
       })),
     };
   } else {
-    const mockDoc = MOCK_BAST_DOCUMENTS.find(
+    const mockDoc = MOCK_handover_DOCUMENTS.find(
       (d) =>
         d.id === decodedId ||
-        d.bastNumber === decodedId ||
+        d.handoverNumber === decodedId ||
         d.verificationToken === decodedId,
     );
     if (!mockDoc) {
@@ -88,8 +88,8 @@ export async function GET(
     }
 
     pdfModel = {
-      bastNumber: mockDoc.bastNumber,
-      bastTypeCode: mockDoc.docType,
+      handoverNumber: mockDoc.handoverNumber,
+      handoverTypeCode: mockDoc.docType,
       statusCode: mockDoc.status.code,
       entityName: mockDoc.entityName,
       entityCode: mockDoc.entityCode,
@@ -114,17 +114,17 @@ export async function GET(
     };
   }
 
-  const pdfBuffer = await renderBastPdfBuffer(pdfModel);
-  const safeFilename = pdfModel.bastNumber.replace(/[^a-zA-Z0-9._-]/g, "-");
+  const pdfBuffer = await renderhandoverPdfBuffer(pdfModel);
+  const safeFilename = pdfModel.handoverNumber.replace(/[^a-zA-Z0-9._-]/g, "-");
 
   const url = new URL(request.url);
   if (url.searchParams.get("archive") === "1" && isS3Configured()) {
     await uploadBufferToS3({
-      key: `bast/${pdfModel.entityCode}/${safeFilename}.pdf`,
+      key: `handover/${pdfModel.entityCode}/${safeFilename}.pdf`,
       body: pdfBuffer,
       contentType: "application/pdf",
       metadata: {
-        bastNumber: pdfModel.bastNumber,
+        handoverNumber: pdfModel.handoverNumber,
         entityCode: pdfModel.entityCode,
       },
     }).catch(() => undefined);

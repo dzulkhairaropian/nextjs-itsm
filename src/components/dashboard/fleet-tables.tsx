@@ -86,7 +86,7 @@ export function WorkspaceOperationsQueueCard({
 }: {
   scopeCode?: DashboardScopeCode;
 }) {
-  const [tab, setTab] = useState<"tickets" | "bast" | "stock" | "assets">(
+  const [tab, setTab] = useState<"tickets" | "handover" | "stock" | "assets">(
     "tickets",
   );
   const tenant = useTenantScope();
@@ -99,7 +99,7 @@ export function WorkspaceOperationsQueueCard({
   const ticketRows = (
     metrics.openTickets.length > 0 ? metrics.openTickets : metrics.ticketsWithSla
   ).slice(0, 5);
-  const bastRows = [...metrics.pendingBasts, ...metrics.signedBasts].slice(0, 5);
+  const handoverRows = [...metrics.pendinghandovers, ...metrics.signedhandovers].slice(0, 5);
   const stockRenewalCount =
     metrics.lowStockConsumables.length +
     metrics.lowStockComponents.length +
@@ -119,8 +119,8 @@ export function WorkspaceOperationsQueueCard({
               href={tenantHref(
                 tab === "tickets"
                   ? "/tickets"
-                  : tab === "bast"
-                    ? "/bast"
+                  : tab === "handover"
+                    ? "/handover"
                     : tab === "stock"
                       ? "/consumables/low-stock"
                       : "/assets",
@@ -136,7 +136,7 @@ export function WorkspaceOperationsQueueCard({
         <Tabs
           value={tab}
           onValueChange={(next) =>
-            setTab(next as "tickets" | "bast" | "stock" | "assets")
+            setTab(next as "tickets" | "handover" | "stock" | "assets")
           }
           className="flex flex-col gap-4"
         >
@@ -144,8 +144,8 @@ export function WorkspaceOperationsQueueCard({
             <TabsTrigger value="tickets">
               Service Tickets ({metrics.openTickets.length})
             </TabsTrigger>
-            <TabsTrigger value="bast">
-              Handover Notes ({metrics.pendingBasts.length} pending)
+            <TabsTrigger value="handover">
+              Handover Notes ({metrics.pendinghandovers.length} pending)
             </TabsTrigger>
             <TabsTrigger value="stock">
               Stock &amp; Renewals ({stockRenewalCount})
@@ -210,7 +210,7 @@ export function WorkspaceOperationsQueueCard({
             </Table>
           </TabsContent>
 
-          <TabsContent value="bast">
+          <TabsContent value="handover">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -223,15 +223,15 @@ export function WorkspaceOperationsQueueCard({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {bastRows.length > 0 ? (
-                  bastRows.map((row) => (
+                {handoverRows.length > 0 ? (
+                  handoverRows.map((row) => (
                     <TableRow key={row.id}>
                       <TableCell className="font-mono text-[13px] font-medium tabular-nums">
                         <Link
-                          href={tenantHref(`/bast/${row.id}`)}
+                          href={tenantHref(`/HANDOVER/${row.id}`)}
                           className="text-primary hover:underline"
                         >
-                          {row.bastNumber}
+                          {row.handoverNumber}
                         </Link>
                       </TableCell>
                       <TableCell className="text-[13px]">

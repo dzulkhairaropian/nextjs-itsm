@@ -100,7 +100,7 @@ export const MONO_FONT_OPTIONS: MonoFontOption[] = [
     id: "jetbrains-mono",
     label: "JetBrains Mono",
     cssVar: "var(--font-jetbrains-mono)",
-    description: "High-legibility mono for asset tags, S/N, and BAST codes.",
+    description: "High-legibility mono for asset tags, S/N, and handover codes.",
   },
   {
     id: "ibm-plex-mono",

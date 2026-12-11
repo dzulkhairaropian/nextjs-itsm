@@ -90,9 +90,9 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
     },
     {
       show: canReadTickets,
-      title: "Service Desk & BAST",
+      title: "Service Desk & handover",
       metric: `${metrics.openTickets.length} open`,
-      subtitle: `${metrics.pendingBasts.length} pending handovers · ${metrics.slaCompliancePct}% SLA`,
+      subtitle: `${metrics.pendinghandovers.length} pending handovers · ${metrics.slaCompliancePct}% SLA`,
       href: "/dashboard/service-desk",
       icon: LifeBuoyIcon,
       tint: "bg-(--pastel-blush)",
@@ -131,7 +131,7 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
         <KpiMetricCard
           tone="peach"
           label="Pending Handovers"
-          value={metrics.pendingBasts.length}
+          value={metrics.pendinghandovers.length}
           hint="Awaiting employee sign-off"
           icon={<FileCheck2Icon className="size-4 text-(--status-amber-fg)" />}
         />

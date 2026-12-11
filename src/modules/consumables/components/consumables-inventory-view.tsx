@@ -241,7 +241,7 @@ export function ConsumablesInventoryView() {
         header: "Item & Category",
         cell: ({ row }) => {
           const item = row.original;
-          const lastIssue = item.movements.find((m) => m.type === "Issue / BAST");
+          const lastIssue = item.movements.find((m) => m.type === "Issue / handover");
           return (
             <div className="flex max-w-xs flex-col gap-0.5">
               <span className="truncate text-sm font-medium text-foreground">

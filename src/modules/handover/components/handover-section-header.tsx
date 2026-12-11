@@ -3,15 +3,15 @@
 import { ModuleSectionHeader } from "@/components/ds/module-section-header";
 import { useTenantHref } from "@/components/tenant-context";
 
-export type BastSectionId = "ledger" | "new";
+export type handoverSectionId = "ledger" | "new";
 
-export function BastSectionHeader({
+export function handoverSectionHeader({
   activeSection,
   title,
   description,
   actions,
 }: {
-  activeSection: BastSectionId;
+  activeSection: handoverSectionId;
   title: string;
   description: string;
   actions?: React.ReactNode;
@@ -22,7 +22,7 @@ export function BastSectionHeader({
     <ModuleSectionHeader
       dashboardHref={tenantHref("/dashboard")}
       moduleLabel="Handover Notes"
-      moduleHref={tenantHref("/bast")}
+      moduleHref={tenantHref("/handover")}
       navLabel="Handover sections"
       activeTabId={activeSection}
       title={title}
@@ -32,13 +32,13 @@ export function BastSectionHeader({
         {
           id: "ledger",
           label: "Handover Ledger",
-          href: tenantHref("/bast"),
+          href: tenantHref("/handover"),
           icon: "layers",
         },
         {
           id: "new",
           label: "New Handover Note",
-          href: tenantHref("/bast/new"),
+          href: tenantHref("/HANDOVER/new"),
           icon: "file-edit",
         },
       ]}

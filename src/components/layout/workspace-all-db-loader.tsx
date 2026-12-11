@@ -1,7 +1,7 @@
 import "server-only";
 
-import { BastDbHydrator } from "@/modules/bast/components/bast-db-hydrator";
-import { loadWorkspaceBastsForCurrentActor } from "@/modules/bast/queries";
+import { handoverDbHydrator } from "@/modules/HANDOVER/components/handover-db-hydrator";
+import { loadWorkspacehandoversForCurrentActor } from "@/modules/HANDOVER/queries";
 import { ComponentDbHydrator } from "@/modules/components/component-db-hydrator";
 import { loadWorkspaceComponentsForCurrentActor } from "@/modules/components/queries";
 import { ConsumableDbHydrator } from "@/modules/consumables/components/consumable-db-hydrator";
@@ -32,7 +32,7 @@ export async function WorkspaceAllDbLoader({
   const targetCode = companyCode ?? "GRPA";
   const [
     assets,
-    basts,
+    handovers,
     consumables,
     components,
     licenses,
@@ -43,7 +43,7 @@ export async function WorkspaceAllDbLoader({
     kits,
   ] = await Promise.all([
     loadWorkspaceAssetsForCurrentActor(targetCode),
-    loadWorkspaceBastsForCurrentActor(targetCode),
+    loadWorkspacehandoversForCurrentActor(targetCode),
     loadWorkspaceConsumablesForCurrentActor(targetCode),
     loadWorkspaceComponentsForCurrentActor(targetCode),
     loadWorkspaceLicensesForCurrentActor(targetCode),
@@ -57,7 +57,7 @@ export async function WorkspaceAllDbLoader({
   return (
     <>
       <ItamDbHydrator assets={assets} />
-      <BastDbHydrator basts={basts} />
+      <handoverDbHydrator handovers={handovers} />
       <ConsumableDbHydrator items={consumables} />
       <ComponentDbHydrator items={components} />
       <LicenseDbHydrator items={licenses} />

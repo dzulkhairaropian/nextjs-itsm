@@ -13,7 +13,7 @@ import { domainEventBus } from "@/core/event-bus";
 import { assertAllowedEntity, withDbContext } from "@/core/scope";
 import type { DbTransaction } from "@/db";
 import { recordAuditEvent } from "@/modules/audit/audit.service";
-import { custodyTransactions } from "@/modules/bast/schema";
+import { custodyTransactions } from "@/modules/HANDOVER/schema";
 import { consumables } from "@/modules/consumables/schema";
 import { categories, manufacturers } from "@/modules/master/schema";
 import { locations } from "@/modules/org/schema";
@@ -392,7 +392,7 @@ export async function issueConsumableFromUiAction(input: {
         entityId: row.entityId,
         resourceType: "consumable",
         consumableId: row.id,
-        eventType: "Issue / BAST",
+        eventType: "Issue / handover",
         qtyDelta: -qtyOut,
         actorName: ctx.actor.name,
         targetName: input.recipient.trim() || "Employee Handover",

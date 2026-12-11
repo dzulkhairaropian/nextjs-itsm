@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { BastDetailRouteShell } from "@/modules/bast/components/bast-route-shells";
+import { handoverDetailRouteShell } from "@/modules/handover/components/handover-route-shells";
 
 export const metadata: Metadata = {
   title: "Handover Note Detail | ITSM & ITAM Platform",
@@ -10,23 +10,23 @@ export const metadata: Metadata = {
     "Inspect handover line items, digital signature status, and verification QR code.",
 };
 
-async function BastDetailLoader({
+async function handoverDetailLoader({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <BastDetailRouteShell bastId={id} />;
+  return <handoverDetailRouteShell handoverId={id} />;
 }
 
-export default function BastDetailPage({
+export default function handoverDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   return (
     <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
-      <BastDetailLoader params={params} />
+      <handoverDetailLoader params={params} />
     </Suspense>
   );
 }

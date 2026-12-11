@@ -5,7 +5,7 @@ export type KbCategory =
   | "Network & VPN"
   | "Software & Licensing"
   | "Security & Access"
-  | "Handover & BAST";
+  | "Handover & handover";
 
 export type KbAudience = "public_portal" | "internal_it";
 
@@ -32,7 +32,7 @@ export const KB_CATEGORY_TONE: Record<KbCategory, StatusTone> = {
   "Network & VPN": "purple",
   "Software & Licensing": "emerald",
   "Security & Access": "rose",
-  "Handover & BAST": "amber",
+  "Handover & handover": "amber",
 };
 
 export const KB_AUDIENCE_META: Record<
@@ -101,22 +101,22 @@ export const MOCK_KB_ARTICLES: KbArticleRecord[] = [
     isPublished: true,
   },
   {
-    id: "kb-bast-003",
+    id: "kb-handover-003",
     code: "KB-BAS-003",
-    title: "How to Review and Digitally Sign Pending BAST Handovers",
-    category: "Handover & BAST",
+    title: "How to Review and Digitally Sign Pending handover Handovers",
+    category: "Handover & handover",
     audience: "public_portal",
     entityCode: "DB",
     summary:
-      "Instructions for employees receiving new laptops or peripherals to verify serial numbers and sign BAST documents in the Self-Service Portal.",
+      "Instructions for employees receiving new laptops or peripherals to verify serial numbers and sign handover documents in the Self-Service Portal.",
     steps: [
       "Log into the Employee Self-Service Portal (/portal) using your corporate account.",
-      "Locate the 'Pending Digital Signature' banner or card showing your BAST number (e.g. BAST/DB/HO/2612/0001).",
-      "Cross-check the Asset Tag, Serial Number, and bundled consumables (mouse, backpack) physically against the BAST line items.",
+      "Locate the 'Pending Digital Signature' banner or card showing your handover number (e.g. HANDOVER/DB/HO/2612/0001).",
+      "Cross-check the Asset Tag, Serial Number, and bundled consumables (mouse, backpack) physically against the handover line items.",
       "Draw your signature in the signature pad and click Confirm & Sign to finalize custody.",
-      "If any item is missing or damaged, click Reject Handover and state the discrepancy so IT can issue a corrected BAST.",
+      "If any item is missing or damaged, click Reject Handover and state the discrepancy so IT can issue a corrected handover.",
     ],
-    tags: ["bast", "handover", "signature", "portal", "onboarding"],
+    tags: ["handover", "handover", "signature", "portal", "onboarding"],
     helpfulCount: 35,
     views: 267,
     updatedAt: "2026-12-06",
@@ -180,7 +180,7 @@ export const MOCK_KB_ARTICLES: KbArticleRecord[] = [
     summary:
       "Mandatory internal IT technician checklist when processing asset check-ins before marking status back to Ready to Deploy (RTD).",
     steps: [
-      "Process physical Return Check-in in IT Assets and generate Return BAST (BAST/{ENTITY}/RET/...).",
+      "Process physical Return Check-in in IT Assets and generate Return handover (HANDOVER/{ENTITY}/RET/...).",
       "Inspect chassis, hinges, battery wear (<80% requires battery replacement), and keyboard backlight.",
       "Run NIST SP 800-88 NVMe cryptographic wipe via PXE / Intune Autopilot reset image.",
       "Revoke previous user-assigned M365/IDE license seats in Licenses & Seats if reassignable.",

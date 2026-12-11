@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { BastVerifyView } from "@/modules/bast/components/bast-verify-view";
-import { getPublicBastVerificationFromDb } from "@/modules/bast/queries";
+import { handoverVerifyView } from "@/modules/handover/components/handover-verify-view";
+import { getPublichandoverVerificationFromDb } from "@/modules/handover/queries";
 
 export const metadata: Metadata = {
   title: "Verify Handover Note | ITSM & ITAM Platform",
@@ -16,11 +16,11 @@ async function VerifyLoader({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
-  const serverSummary = await getPublicBastVerificationFromDb(token);
-  return <BastVerifyView token={token} serverSummary={serverSummary} />;
+  const serverSummary = await getPublichandoverVerificationFromDb(token);
+  return <handoverVerifyView token={token} serverSummary={serverSummary} />;
 }
 
-export default function VerifyBastPage({
+export default function VerifyhandoverPage({
   params,
 }: {
   params: Promise<{ token: string }>;

@@ -61,10 +61,10 @@ export async function sendPasswordResetEmail(params: {
   }
 }
 
-export async function sendBastNotificationEmail(params: {
+export async function sendhandoverNotificationEmail(params: {
   to: string;
   recipientName: string;
-  bastNumber: string;
+  handoverNumber: string;
   entityName: string;
   verificationUrl: string;
   pdfDownloadUrl: string;
@@ -72,9 +72,9 @@ export async function sendBastNotificationEmail(params: {
   try {
     const info = await sendMail({
       to: params.to,
-      subject: `[${params.bastNumber}] Equipment Handover Note ready for review`,
-      text: `Hello ${params.recipientName},\n\nA new Handover Note (${params.bastNumber}) has been issued for ${params.entityName}.\n\nReview & Sign: ${params.verificationUrl}\nDownload PDF: ${params.pdfDownloadUrl}`,
-      html: `<p>Hello <strong>${params.recipientName}</strong>,</p><p>A new Handover Note (<strong>${params.bastNumber}</strong>) has been issued for ${params.entityName}.</p><p><a href="${params.verificationUrl}">Review & Sign Handover Note</a> · <a href="${params.pdfDownloadUrl}">Download Handover PDF</a></p>`,
+      subject: `[${params.handoverNumber}] Equipment Handover Note ready for review`,
+      text: `Hello ${params.recipientName},\n\nA new Handover Note (${params.handoverNumber}) has been issued for ${params.entityName}.\n\nReview & Sign: ${params.verificationUrl}\nDownload PDF: ${params.pdfDownloadUrl}`,
+      html: `<p>Hello <strong>${params.recipientName}</strong>,</p><p>A new Handover Note (<strong>${params.handoverNumber}</strong>) has been issued for ${params.entityName}.</p><p><a href="${params.verificationUrl}">Review & Sign Handover Note</a> · <a href="${params.pdfDownloadUrl}">Download Handover PDF</a></p>`,
     });
     return { ok: true, messageId: info.messageId };
   } catch (error) {

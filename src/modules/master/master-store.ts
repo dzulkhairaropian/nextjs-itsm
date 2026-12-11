@@ -136,7 +136,7 @@ export function formatNumberingPreview(
     productCode: string;
     deptCode: string;
     catCode: string;
-    bastTypeCode: string;
+    handoverTypeCode: string;
     nextSeq: number;
   },
 ): string {
@@ -151,7 +151,7 @@ export function formatNumberingPreview(
     .replaceAll("{PRODUCT_CODE}", safe(params.productCode))
     .replaceAll("{DEPT_CODE}", safe(params.deptCode))
     .replaceAll("{CAT}", safe(params.catCode))
-    .replaceAll("{BAST_TYPE_CODE}", safe(params.bastTypeCode))
+    .replaceAll("{handover_TYPE_CODE}", safe(params.handoverTypeCode))
     .replaceAll("{YYMMDD}", "261207")
     .replaceAll("{YYMM}", "2612")
     .replace(/\{SEQ:(\d+)\}/g, (_, digits) =>

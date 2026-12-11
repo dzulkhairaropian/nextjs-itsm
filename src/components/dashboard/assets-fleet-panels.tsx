@@ -775,7 +775,7 @@ export function ConsumableCheckoutsTable({
   const rows = consumables
     .flatMap((consumable) =>
       consumable.movements
-        .filter((m) => m.type === "Issue / BAST")
+        .filter((m) => m.type === "Issue / handover")
         .map((movement) => ({ consumable, movement })),
     )
     .sort((a, b) => b.movement.date.localeCompare(a.movement.date))

@@ -284,7 +284,7 @@ CREATE TABLE entities (
     email           VARCHAR(255),
     phone           VARCHAR(50),
     address         TEXT,
-    logo_url        TEXT,                          -- Dipakai pada kop surat BAST PDF & label QR
+    logo_url        TEXT,                          -- Dipakai pada kop surat handover PDF & label QR
     settings        JSONB NOT NULL DEFAULT '{}'::jsonb,
     is_active       BOOLEAN NOT NULL DEFAULT TRUE,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -324,7 +324,7 @@ CREATE TABLE positions (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     entity_id       UUID REFERENCES entities(id) ON DELETE CASCADE,
     is_recursive    BOOLEAN NOT NULL DEFAULT TRUE,
-    name            VARCHAR(120) NOT NULL          -- Jabatan karyawan (untuk profil & penandatangan BAST)
+    name            VARCHAR(120) NOT NULL          -- Jabatan karyawan (untuk profil & penandatangan handover)
 );
 
 CREATE TABLE users (
@@ -484,13 +484,13 @@ CREATE TABLE priorities (
     is_active       BOOLEAN NOT NULL DEFAULT TRUE
 );
 
--- Master aturan auto-numbering & generator kode (Asset Tag, Device Name, BAST)
+-- Master aturan auto-numbering & generator kode (Asset Tag, Device Name, handover)
 CREATE TABLE numbering_rules (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     entity_id       UUID NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
     is_recursive    BOOLEAN NOT NULL DEFAULT TRUE,
-    target_field    VARCHAR(40) NOT NULL,          -- asset_tag | device_name | bast_number | ticket_number
-    pattern         VARCHAR(180) NOT NULL,         -- Mis: '{ENTITY_CODE}/{PRODUCT_CODE}/{YYMMDD}/{SEQ:3}', '{ENTITY_CODE}{PRODUCT_CODE}{DEPT_CODE}-{SEQ:3}', 'BAST/{ENTITY_CODE}/{BAST_TYPE_CODE}/{YYMM}/{SEQ:4}'
+    target_field    VARCHAR(40) NOT NULL,          -- asset_tag | device_name | handover_number | ticket_number
+    pattern         VARCHAR(180) NOT NULL,         -- Mis: '{ENTITY_CODE}/{PRODUCT_CODE}/{YYMMDD}/{SEQ:3}', '{ENTITY_CODE}{PRODUCT_CODE}{DEPT_CODE}-{SEQ:3}', 'HANDOVER/{ENTITY_CODE}/{handover_TYPE_CODE}/{YYMM}/{SEQ:4}'
     reset_scope     VARCHAR(20) NOT NULL DEFAULT 'per_day', -- per_day | per_month | per_year | never
     is_active       BOOLEAN NOT NULL DEFAULT TRUE
 );
@@ -748,13 +748,13 @@ CREATE TABLE checkout_acceptances (
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Berita Acara Serah Terima (BAST) — Mendukung gabungan Tracked Asset, GA Asset & Consumable
-CREATE TABLE bast_documents (
+-- Berita Acara Serah Terima (handover) — Mendukung gabungan Tracked Asset, GA Asset & Consumable
+CREATE TABLE handover_documents (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     entity_id       UUID NOT NULL REFERENCES entities(id) ON DELETE RESTRICT,
-    bast_number     VARCHAR(100) NOT NULL,          -- Contoh: 'BAST/DB/HO/2612/0001' atau 'BAST/DB/RET/2612/0001'
-    doc_type_id     UUID REFERENCES master_categories(id) ON DELETE RESTRICT, -- Lookup tipe BAST (HO, RET, TRF, CON, dll.)
-    doc_type_code   VARCHAR(30) NOT NULL DEFAULT 'HO', -- Kode dinamis tipe BAST dari Master Data
+    handover_number     VARCHAR(100) NOT NULL,          -- Contoh: 'HANDOVER/DB/HO/2612/0001' atau 'HANDOVER/DB/RET/2612/0001'
+    doc_type_id     UUID REFERENCES master_categories(id) ON DELETE RESTRICT, -- Lookup tipe handover (HO, RET, TRF, CON, dll.)
+    doc_type_code   VARCHAR(30) NOT NULL DEFAULT 'HO', -- Kode dinamis tipe handover dari Master Data
     status_id       UUID REFERENCES status_labels(id) ON DELETE RESTRICT,     -- Zero-Enum status via status_labels (behavioral flags)
     ticket_id       UUID,                           -- Opsional ditautkan ke Service Request ticket
     handover_by_id  UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT, -- Pihak Pertama
@@ -770,16 +770,16 @@ CREATE TABLE bast_documents (
     issued_at       TIMESTAMPTZ,
     signed_at       TIMESTAMPTZ,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
-    UNIQUE (entity_id, bast_number)
+    UNIQUE (entity_id, handover_number)
 );
 
-CREATE TABLE bast_items (
+CREATE TABLE handover_items (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    bast_id         UUID NOT NULL REFERENCES bast_documents(id) ON DELETE CASCADE,
+    handover_id         UUID NOT NULL REFERENCES handover_documents(id) ON DELETE CASCADE,
     custody_tx_id   UUID REFERENCES custody_transactions(id) ON DELETE SET NULL,
     item_type       VARCHAR(40) NOT NULL,           -- asset | consumable | accessory | license_seat
     item_id         UUID NOT NULL,
-    snapshot_label  VARCHAR(255) NOT NULL,          -- Snapshot nama / Asset Tag + Device Name saat BAST terbit
+    snapshot_label  VARCHAR(255) NOT NULL,          -- Snapshot nama / Asset Tag + Device Name saat handover terbit
     snapshot_serial VARCHAR(180),
     quantity        INT NOT NULL DEFAULT 1 CHECK (quantity > 0),
     unit            VARCHAR(30) DEFAULT 'unit',
@@ -1261,16 +1261,16 @@ CREATE TABLE webhooks (
 ### 5.2 Arsitektur Modular Monolith, Zero-Enum Discipline & Feature Toggle
 
 Aplikasi dirancang sebagai **Modular Monolith** dengan **aturan Zero-Enum mutlak di 3 lapisan**:
-1. **Database Layer:** Dilarang keras memakai PostgreSQL `CREATE TYPE ... AS ENUM` atau Drizzle `pgEnum()`. Seluruh status, prioritas, tipe tiket, tipe transaksi, tipe maintenance, dan tipe BAST disimpan di **tabel lookup** dengan *behavioral flags* (`is_deployable`, `is_deployed`, `is_paused`, `is_terminal`, `stock_direction`, `icon`, `color_tone`).
+1. **Database Layer:** Dilarang keras memakai PostgreSQL `CREATE TYPE ... AS ENUM` atau Drizzle `pgEnum()`. Seluruh status, prioritas, tipe tiket, tipe transaksi, tipe maintenance, dan tipe handover disimpan di **tabel lookup** dengan *behavioral flags* (`is_deployable`, `is_deployed`, `is_paused`, `is_terminal`, `stock_direction`, `icon`, `color_tone`).
 2. **TypeScript / Domain Layer:** Dilarang memakai `enum Foo {}` di TypeScript (cek otomatis via lint/Biome). State machine dan UI selalu mengevaluasi *behavioral flags*, bukan mencocokkan nama string statis.
-3. **Module Boundary (`src/modules/<nama-modul>/` + `ModuleRegistry`):** Setiap modul adalah *vertical slice* mandiri (`schema.ts`, `validators.ts`, `service.ts`, `queries.ts`, `actions.ts`, `module.ts`, `components/`). Antar-modul hanya berinteraksi melalui `src/core/module-registry.ts` (registrasi sidebar, *BAST Item Provider*, *Search Provider*, *Calendar Provider*, & *Audit Resolver*) dan `src/core/event-bus.ts`.
+3. **Module Boundary (`src/modules/<nama-modul>/` + `ModuleRegistry`):** Setiap modul adalah *vertical slice* mandiri (`schema.ts`, `validators.ts`, `service.ts`, `queries.ts`, `actions.ts`, `module.ts`, `components/`). Antar-modul hanya berinteraksi melalui `src/core/module-registry.ts` (registrasi sidebar, *handover Item Provider*, *Search Provider*, *Calendar Provider*, & *Audit Resolver*) dan `src/core/event-bus.ts`.
 
-**Manfaat Langsung:** Anda bisa membangun dan mengaktifkan modul satu per satu. Modul opsional seperti **General Affairs (`ga-assets`)** atau **`cmdb`** dapat ditunda/dimatikan lewat konfigurasi `enabled_modules` (di `entities.settings` atau `.env`) — menu sidebar, rute, dan provider pencarian/BAST otomatis menyesuaikan tanpa perlu merombak modul inti (`org`, `master`, `itam`, `bast`, `itsm`).
+**Manfaat Langsung:** Anda bisa membangun dan mengaktifkan modul satu per satu. Modul opsional seperti **General Affairs (`ga-assets`)** atau **`cmdb`** dapat ditunda/dimatikan lewat konfigurasi `enabled_modules` (di `entities.settings` atau `.env`) — menu sidebar, rute, dan provider pencarian/handover otomatis menyesuaikan tanpa perlu merombak modul inti (`org`, `master`, `itam`, `handover`, `itsm`).
 
 | Modul | Status | Keterangan |
 | :--- | :---: | :--- |
 | `org`, `iam`, `master`, `numbering` | **Core (Wajib)** | Fondasi Group/PT, RBAC, Master Data Zero-Enum, Auto-Numbering |
-| `itam`, `consumables`, `bast` | **Core (Wajib)** | Aset IT, Stok Habis Pakai, Lisensi, Checkout, & BAST PDF/TTD |
+| `itam`, `consumables`, `handover` | **Core (Wajib)** | Aset IT, Stok Habis Pakai, Lisensi, Checkout, & handover PDF/TTD |
 | `itsm`, `portal` | **Core (Tahap 2)** | Service Desk Tiket, SLA, KB, & Self-Service Portal |
 | `stock-counts`, `renewals`, `projects` | **Opsional** | Aktifkan saat tim IT membutuhkan Stock Opname / Tracking Renewal |
 | `ga-assets` (General Affairs) | **Deferred (Nanti)** | Modul terpisah untuk aset non-IT/kendaraan; tinggal aktifkan saat siap |
@@ -1284,13 +1284,13 @@ nextjs-itsm/
 ├── src/
 │   ├── app/                        # Thin Routing Layer (hanya layout & page yang memanggil module)
 │   │   ├── (auth)/                 # /login, /forgot-password, /reset-password, /sso/callback
-│   │   ├── (portal)/               # Self-service portal end-user: /portal, /portal/assets, /portal/bast, /portal/tickets
-│   │   ├── (dashboard)/            # Console admin/teknisi: /dashboard, /assets/*, /settings/appearance, /bast, /tickets
-│   │   └── api/v1/                 # REST API berversi, PDF BAST streaming, Export XLSX/CSV, Agent ingest
+│   │   ├── (portal)/               # Self-service portal end-user: /portal, /portal/assets, /portal/handover, /portal/tickets
+│   │   ├── (dashboard)/            # Console admin/teknisi: /dashboard, /assets/*, /settings/appearance, /handover, /tickets
+│   │   └── api/v1/                 # REST API berversi, PDF handover streaming, Export XLSX/CSV, Agent ingest
 │   ├── lib/
 │   │   └── branding.ts             # Pastel presets, custom hex color generator, & typography configuration
 │   ├── core/                       # Cross-cutting infrastructure (tidak tergantung modul opsional)
-│   │   ├── module-registry.ts      # Registry modul aktif (feature flags, sidebar nav, BAST item providers, search)
+│   │   ├── module-registry.ts      # Registry modul aktif (feature flags, sidebar nav, handover item providers, search)
 │   │   ├── event-bus.ts            # Typed event bus -> audit_events & notifications
 │   │   ├── scope.ts                # ActorContext & withEntityContext() untuk PostgreSQL RLS
 │   │   ├── auth/                   # Better Auth + CASL ability factory
@@ -1302,10 +1302,10 @@ nextjs-itsm/
 │   └── modules/                    # Setiap modul berdiri sendiri (Vertical Slice)
 │       ├── org/                    # Entities (Group/PT), Locations, Departments, Positions
 │       ├── master/                 # Products, Statuses (behavioral flags), Priorities, Categories, Custom Fields
-│       ├── numbering/              # Generator atomik DB/NB/261207/007, DBNBFAT-001, BAST/...
+│       ├── numbering/              # Generator atomik DB/NB/261207/007, DBNBFAT-001, HANDOVER/...
 │       ├── itam/                   # Assets, Licenses, Accessories, Components, Kits, Transfers, Maintenances
 │       ├── consumables/            # Consumables, unit, low-stock, ledger keluar-masuk
-│       ├── bast/                   # BAST Wizard campuran Asset + Consumable, Signature Pad, PDF & QR
+│       ├── HANDOVER/                   # handover Wizard campuran Asset + Consumable, Signature Pad, PDF & QR
 │       ├── itsm/                   # Tickets, SLA/Calendar, KB, Business Rules
 │       ├── stock-counts/           # [Opsional] Stock Opname
 │       ├── renewals/               # [Opsional] Domain/SSL/Contract Renewals
@@ -1355,8 +1355,8 @@ stateDiagram-v2
 | `POST /api/v1/assets/:id/checkout` | Checkout aset ke `user \| asset \| location` | `FOR UPDATE` + cek `status.is_deployable`, `assigned_id IS NULL`, & tidak ada reservasi bentrok |
 | `POST /api/v1/assets/:id/checkin` | Checkin aset kembali ke `rtd_location_id` | Mengompensasi custody aktif + trigger email opsional |
 | `POST /api/v1/assets/:id/audit` | Catat audit fisik barcode/QR | Memperbarui `last_audit_at` & `next_audit_date` |
-| `GET / POST /api/v1/bast` | List & terbitkan BAST (Asset + Consumable) | Validasi atomik same-entity, stok/status, & auto-generate `bast_number` |
-| `POST /api/v1/bast/:id/sign` | Tanda tangan digital Pihak Kedua & cetak PDF | `FOR UPDATE`, cek `status = 'pending_signature'`, verifikasi `received_by_id === actor.userId` (atau saksi berwenang), rollback idempoten jika ditolak |
+| `GET / POST /api/v1/handover` | List & terbitkan handover (Asset + Consumable) | Validasi atomik same-entity, stok/status, & auto-generate `handover_number` |
+| `POST /api/v1/HANDOVER/:id/sign` | Tanda tangan digital Pihak Kedua & cetak PDF | `FOR UPDATE`, cek `status = 'pending_signature'`, verifikasi `received_by_id === actor.userId` (atau saksi berwenang), rollback idempoten jika ditolak |
 | `GET / POST /api/v1/tickets` | List & buat tiket ITSM (Incident / Request) | Menjalankan `rule.service` + kalkulasi awal SLA |
 | `POST /api/v1/tickets/:id/activities` | Tambah comment, task, atau solution | Mengelola status `is_paused` (pause/resume SLA clock) |
 | `POST /api/v1/inventory/ingest` | Endpoint Discovery Agent (JSON payload hardware/OS) | Auth via Agent Token terikat `entity_id`; batas ukuran payload; matching `system_uuid`/`serial` |
@@ -1370,7 +1370,7 @@ stateDiagram-v2
    - User yang diberi role pada `entity` `grpa` dengan `is_recursive = true` otomatis berhak melihat data semua PT turunannya (`path <@ 'grpa'`).
    - Setiap query berjalan di dalam `withDbContext({ actor, requestedEntityId })`: server memvalidasi `requestedEntityId` terhadap `actor.allowedEntityPaths` sebelum mengeksekusi `SELECT set_config('app.entity_path', $1, true)` secara terparameterisasi.
 2. **Row-Level Security (RLS) Wajib di Seluruh Tabel Tenant-Scoped:**
-   - Aplikasi konek ke PostgreSQL menggunakan role non-superuser (`app_runtime`) agar tidak pernah mem-bypass RLS, dan setiap tabel tenant-scoped (`assets`, `consumables`, `licenses`, `bast_documents`, `custody_transactions`, `tickets`, `orders`, `contracts`, `users`, `audit_events`) mengaktifkan `FORCE ROW LEVEL SECURITY`:
+   - Aplikasi konek ke PostgreSQL menggunakan role non-superuser (`app_runtime`) agar tidak pernah mem-bypass RLS, dan setiap tabel tenant-scoped (`assets`, `consumables`, `licenses`, `handover_documents`, `custody_transactions`, `tickets`, `orders`, `contracts`, `users`, `audit_events`) mengaktifkan `FORCE ROW LEVEL SECURITY`:
    ```sql
    ALTER TABLE assets ENABLE ROW LEVEL SECURITY;
    ALTER TABLE assets FORCE ROW LEVEL SECURITY;
@@ -1386,12 +1386,12 @@ stateDiagram-v2
    );
    ```
 3. **Same-Entity Invariant untuk Relasi Polimorfik:**
-   - Karena `assets.assigned_id`, `bast_items.item_id`, `ticket_items.item_id`, dan `custody_transactions.target_id` tidak memakai FK database, setiap Domain Service wajib memverifikasi seluruh target/item berasal dari `entity_id` yang sama (kecuali master `is_recursive = true` dari leluhur yang sah).
+   - Karena `assets.assigned_id`, `handover_items.item_id`, `ticket_items.item_id`, dan `custody_transactions.target_id` tidak memakai FK database, setiap Domain Service wajib memverifikasi seluruh target/item berasal dari `entity_id` yang sama (kecuali master `is_recursive = true` dari leluhur yang sah).
 4. **Proteksi Data Sensitif & Audit Redaction:**
    - `licenses.product_key_enc`, `webhooks.secret_enc`, dan `custom_fields.is_encrypted` dienkripsi AES-256-GCM sebelum disimpan.
    - `audit.service.ts` menyamarkan (`[REDACTED]`) seluruh field sensitif/terenkripsi **sebelum menulis** `diff_meta`, serta melakukan fail-closed masking saat dibaca jika viewer tidak punya permission `licenses:view_keys`.
 5. **Proteksi XSS, Upload, Export & SSRF:**
-   - **Tanda tangan BAST & Markdown KB:** `<SignaturePad />` hanya menerima JSON stroke atau PNG base64 tervalidasi (dilarang raw SVG); KB Markdown dirender tanpa `rehype-raw`; `entities.logo_url` hanya memakai key S3/MinIO internal (tidak fetch URL eksternal saat render PDF).
+   - **Tanda tangan handover & Markdown KB:** `<SignaturePad />` hanya menerima JSON stroke atau PNG base64 tervalidasi (dilarang raw SVG); KB Markdown dirender tanpa `rehype-raw`; `entities.logo_url` hanya memakai key S3/MinIO internal (tidak fetch URL eksternal saat render PDF).
    - **Export CSV/XLSX:** Prefix `'` untuk sel teks yang diawali `=`, `+`, `-`, `@`, `\t`, `\r` guna mencegah Formula Injection.
    - **SSRF Webhook:** Validasi DNS resolution pinning, tolak semua IP privat/loopback/link-local IPv4 & IPv6 (`127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16`, `0.0.0.0/8`, `::1`, `fc00::/7`, `fe80::/10`), dan nonaktifkan auto-redirect (`redirect: 'manual'`).
    - **S3/MinIO Uploads:** Gunakan object key acak `<entity_id>/<uuid>.<ext>`, validasi magic-bytes + size limit, dan sajikan unduhan dengan `Content-Disposition: attachment` + `X-Content-Type-Options: nosniff`.

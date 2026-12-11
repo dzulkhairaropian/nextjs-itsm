@@ -11,9 +11,9 @@
 | ID | Tingkat | Ringkasan Celah / Kontradiksi Desain | Dokumen Terdampak | Status Perbaikan |
 | :--- | :---: | :--- | :--- | :---: |
 | **SEC-01** | **High** | PostgreSQL RLS hanya pada `assets`, belum `FORCE ROW LEVEL SECURITY`, & `current_setting('app.entity_path', true)::ltree` gagal/tidak fail-closed saat session setting kosong; contoh query memakai `actor.activeEntityId` tanpa verifikasi otorisasi server-side | `FULL_SPECIFICATION.md`, `docs/01`, `docs/02` | **Fixed in Docs** |
-| **SEC-02** | **High** | Endpoint `POST /api/v1/bast/:id/sign` & QR `verification_token` belum mengunci principal (`received_by_id`), state transition guard (`FOR UPDATE` anti double-rollback stok), & minimalisasi PII pada QR publik | `FULL_SPECIFICATION.md`, `PRD.md` | **Fixed in Docs** |
-| **SEC-03** | **High** | Relasi polimorfik tanpa FK (`assets.assigned_id`, `bast_items.item_id`, `ticket_items.item_id`) memungkinkan penyusupan ID lintas-PT (`PT ABC` ↔ `PT DEF`) | `FULL_SPECIFICATION.md` | **Fixed in Docs** |
-| **SEC-04** | **High** | Potensi Stored XSS & SSRF melalui `bast_documents` tanda tangan SVG, `kb_articles.body_markdown` HTML mentah, dan `entities.logo_url` saat render PDF server-side | `FULL_SPECIFICATION.md`, `docs/04` | **Fixed in Docs** |
+| **SEC-02** | **High** | Endpoint `POST /api/v1/HANDOVER/:id/sign` & QR `verification_token` belum mengunci principal (`received_by_id`), state transition guard (`FOR UPDATE` anti double-rollback stok), & minimalisasi PII pada QR publik | `FULL_SPECIFICATION.md`, `PRD.md` | **Fixed in Docs** |
+| **SEC-03** | **High** | Relasi polimorfik tanpa FK (`assets.assigned_id`, `handover_items.item_id`, `ticket_items.item_id`) memungkinkan penyusupan ID lintas-PT (`PT ABC` ↔ `PT DEF`) | `FULL_SPECIFICATION.md` | **Fixed in Docs** |
+| **SEC-04** | **High** | Potensi Stored XSS & SSRF melalui `handover_documents` tanda tangan SVG, `kb_articles.body_markdown` HTML mentah, dan `entities.logo_url` saat render PDF server-side | `FULL_SPECIFICATION.md`, `docs/04` | **Fixed in Docs** |
 | **SEC-05** | **Medium-High** | Kontradiksi skema `webhooks.secret_hash` (tidak bisa dipakai menghitung HMAC-SHA256 keluar), proteksi SSRF belum mencakup RFC1918/IPv6/redirect/DNS-rebinding, dan `api_tokens` belum terikat ke `entity_id` | `FULL_SPECIFICATION.md` | **Fixed in Docs** |
 | **SEC-06** | **Medium** | Kontradiksi skema status (`status.behavior` vs Zero-Enum `status_labels.is_deployable`) & celah race condition double-checkout saat ada `reservations` aktif | `FULL_SPECIFICATION.md`, `PRD.md` | **Fixed in Docs** |
 | **SEC-07** | **Medium** | Kebocoran rahasia ke `audit_events.diff_meta` (custom fields terenkripsi, private ticket notes, token) & risiko CSV/XLSX Formula Injection pada export | `FULL_SPECIFICATION.md`, `docs/03` | **Fixed in Docs** |
@@ -26,7 +26,7 @@
 ### SEC-01 — Isolasi Multi-Tenant (RLS Fail-Closed & Validasi Entity Switcher)
 - **Trust Boundary:** End-user atau Admin PT A (`PT ABC`) ↔ Data milik PT B (`PT DEF`).
 - **Masalah yang Ditemukan:**
-  1. Kebijakan RLS pada contoh DDL hanya diterapkan di `assets`, belum di tabel tenant-scoped lainnya (`bast_documents`, `tickets`, `consumables`, `licenses`, `custody_transactions`, `users`, `orders`, `contracts`, `audit_events`).
+  1. Kebijakan RLS pada contoh DDL hanya diterapkan di `assets`, belum di tabel tenant-scoped lainnya (`handover_documents`, `tickets`, `consumables`, `licenses`, `custody_transactions`, `users`, `orders`, `contracts`, `audit_events`).
   2. `current_setting('app.entity_path', true)::ltree` menghasilkan error atau perilaku tak terduga saat kosong (`''`), dan pemilik tabel (`table owner`) di PostgreSQL melewati RLS kecuali `FORCE ROW LEVEL SECURITY` diaktifkan dan aplikasi memakai non-superuser role.
   3. Di `docs/01-LARAVEL-TO-NEXTJS-GUIDE.md`, `actor.activeEntityId` dipakai langsung ke query tanpa menegaskan validasi terhadap daftar entity yang memang diizinkan oleh `user_role_assignments`.
 - **Kontrol Perbaikan:**
@@ -34,19 +34,19 @@
   - Gunakan ekspresi **fail-closed**: `NULLIF(current_setting('app.entity_path', true), '')::ltree` (mengembalikan `false` jika setting belum di-set).
   - `activeEntityId` dari switcher/cookie wajib divalidasi server-side terhadap `actor.allowedEntityPaths` sebelum memanggil `set_config('app.entity_path', ..., true)` secara terparameterisasi (tanpa string interpolation).
 
-### SEC-02 — Integritas Penandatanganan BAST, Anti-Replay Rollback, & QR Publik
+### SEC-02 — Integritas Penandatanganan handover, Anti-Replay Rollback, & QR Publik
 - **Trust Boundary:** Karyawan / pihak eksternal ↔ Transaksi custody & pengurangan stok `consumables`.
 - **Masalah yang Ditemukan:**
-  1. Tanpa guard transisi status + lock `FOR UPDATE` pada `bast_documents`, dua permintaan paralel (`reject` + `void` atau double `reject`) dapat mengembalikan stok `consumables.qty_available` dua kali lipat.
-  2. Jika `POST /api/v1/bast/:id/sign` tidak memverifikasi `bast.received_by_id === actor.userId` (untuk portal) atau otorisasi saksi/re-auth (untuk tanda tangan di tempat), user lain bisa menandatangani atau menolak BAST milik orang lain.
+  1. Tanpa guard transisi status + lock `FOR UPDATE` pada `handover_documents`, dua permintaan paralel (`reject` + `void` atau double `reject`) dapat mengembalikan stok `consumables.qty_available` dua kali lipat.
+  2. Jika `POST /api/v1/HANDOVER/:id/sign` tidak memverifikasi `handover.received_by_id === actor.userId` (untuk portal) atau otorisasi saksi/re-auth (untuk tanda tangan di tempat), user lain bisa menandatangani atau menolak handover milik orang lain.
   3. `verification_token` pada QR PDF jika diekspos ke publik tidak boleh membuka unduhan PDF penuh atau PII karyawan (email/telepon/alamat).
 - **Kontrol Perbaikan:**
-  - Kunci baris `bast_documents` (`SELECT ... FOR UPDATE`), pastikan `status = 'pending_signature'`, verifikasi principal, baru ubah status & kompensasi stok secara idempoten.
-  - Endpoint `/verify/[token]` bersifat **data-minimized** (hanya menampilkan nomor BAST, nama PT, status `signed/void`, tanggal terbit, dan inisial penerima) serta dilindungi rate-limit.
+  - Kunci baris `handover_documents` (`SELECT ... FOR UPDATE`), pastikan `status = 'pending_signature'`, verifikasi principal, baru ubah status & kompensasi stok secara idempoten.
+  - Endpoint `/verify/[token]` bersifat **data-minimized** (hanya menampilkan nomor handover, nama PT, status `signed/void`, tanggal terbit, dan inisial penerima) serta dilindungi rate-limit.
 
 ### SEC-03 — Same-Entity Invariant pada Referensi Polimorfik
 - **Trust Boundary:** Admin PT A ↔ Resource / User milik PT B.
-- **Masalah yang Ditemukan:** Kolom polimorfik (`assets.assigned_id`, `bast_items.item_id`, `ticket_items.item_id`, `custody_transactions.target_id`) tidak memiliki Foreign Key database. Admin PT A bisa mengirim UUID milik PT B di payload JSON.
+- **Masalah yang Ditemukan:** Kolom polimorfik (`assets.assigned_id`, `handover_items.item_id`, `ticket_items.item_id`, `custody_transactions.target_id`) tidak memiliki Foreign Key database. Admin PT A bisa mengirim UUID milik PT B di payload JSON.
 - **Kontrol Perbaikan:** Setiap service mutasi wajib memvalidasi di dalam transaksi bahwa seluruh `item_id` dan `target_id` memiliki `entity_id` yang sama (atau merupakan master `is_recursive = true` dari leluhur dalam `ltree` path yang sama). Mutasi lintas PT hanya boleh melalui `asset_transfers` dengan otorisasi di **kedua** entity (`from_entity_id` dan `to_entity_id`).
 
 ### SEC-04 — Stored XSS & SSRF pada Signature, Markdown KB, dan Logo PDF
@@ -74,7 +74,7 @@
 ### SEC-06 — Konsistensi Zero-Enum Status Guard & Anti-Double-Booking
 - **Trust Boundary:** Dua Admin bersamaan ↔ Integritas ketersediaan aset.
 - **Masalah yang Ditemukan:** `FULL_SPECIFICATION.md` baris REST API sempat masih menyebut `status.behavior === 'deployable'` padahal DDL sudah memakai `status_labels.is_deployable`, dan checkout belum memeriksa `assigned_id IS NULL` serta `reservations` aktif.
-- **Kontrol Perbaikan:** Selaraskan seluruh referensi ke behavioral flags (`is_deployable = true`), kunci baris aset (`FOR UPDATE`), pastikan `assigned_id IS NULL`, tidak ada `bast_documents` `pending_signature`, dan tidak ada `reservations` bertipe `confirmed` pada periode aktif.
+- **Kontrol Perbaikan:** Selaraskan seluruh referensi ke behavioral flags (`is_deployable = true`), kunci baris aset (`FOR UPDATE`), pastikan `assigned_id IS NULL`, tidak ada `handover_documents` `pending_signature`, dan tidak ada `reservations` bertipe `confirmed` pada periode aktif.
 
 ### SEC-07 — Redaksi `audit_events` & Proteksi Export CSV/XLSX
 - **Trust Boundary:** Aktor input / Pemegang izin rendah ↔ Auditor / Excel pengguna lain.

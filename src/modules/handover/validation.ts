@@ -3,16 +3,16 @@ export interface SignatureStrokePoint {
   y: number;
 }
 
-export type BastSignatureStroke = SignatureStrokePoint[];
+export type handoverSignatureStroke = SignatureStrokePoint[];
 
-export const MAX_BAST_SIGNATURE_PNG_BYTES = 200 * 1024; // 200 KB cap per SEC-04
+export const MAX_handover_SIGNATURE_PNG_BYTES = 200 * 1024; // 200 KB cap per SEC-04
 
 /**
  * SEC-04 signature validation: rejects SVG / malformed payloads and enforces
  * JSON stroke arrays or base64 PNG <= 200 KB.
  */
-export function validateBastSignaturePayload(input: {
-  strokes: BastSignatureStroke[];
+export function validatehandoverSignaturePayload(input: {
+  strokes: handoverSignatureStroke[];
   pngDataUrl?: string | null;
 }): { ok: boolean; error?: string } {
   const hasStrokes =
@@ -41,7 +41,7 @@ export function validateBastSignaturePayload(input: {
     }
     const b64Part = trimmed.slice("data:image/png;base64,".length);
     const approxBytes = Math.ceil((b64Part.length * 3) / 4);
-    if (approxBytes > MAX_BAST_SIGNATURE_PNG_BYTES) {
+    if (approxBytes > MAX_handover_SIGNATURE_PNG_BYTES) {
       return {
         ok: false,
         error: "Signature PNG exceeds the 200 KB maximum payload size.",

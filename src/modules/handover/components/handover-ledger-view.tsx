@@ -83,32 +83,32 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  exportBastsToCsv,
-  exportBastsToXlsx,
-  useBastDocuments,
-  voidBastInStore,
-} from "@/modules/bast/bast-store";
-import { transitionBastFromUiAction } from "@/modules/bast/ui-actions";
+  exporthandoversToCsv,
+  exporthandoversToXlsx,
+  usehandoverDocuments,
+  voidhandoverInStore,
+} from "@/modules/HANDOVER/handover-store";
+import { transitionhandoverFromUiAction } from "@/modules/HANDOVER/ui-actions";
 import {
-  BAST_DOC_TYPE_META,
-  type BastDocTypeCode,
-  type BastDocumentRecord,
-  type BastStatusCode,
-} from "@/modules/bast/mock-bast";
-import { BastStatusBadge, BastTypeBadge } from "./bast-badges";
-import { BastSectionHeader } from "./bast-section-header";
+  handover_DOC_TYPE_META,
+  type handoverDocTypeCode,
+  type handoverDocumentRecord,
+  type handoverStatusCode,
+} from "@/modules/HANDOVER/mock-handover";
+import { handoverStatusBadge, handoverTypeBadge } from "./handover-badges";
+import { handoverSectionHeader } from "./handover-section-header";
 
-type StatusFilter = "all" | BastStatusCode;
+type StatusFilter = "all" | handoverStatusCode;
 
-export function BastLedgerView() {
+export function handoverLedgerView() {
   const router = useRouter();
   const tenant = useTenantScope();
   const tenantHref = useTenantHref();
-  const canIssueBast = useCan(
+  const canIssuehandover = useCan(
     "assets:checkout",
     tenant.companyCode ?? undefined,
   );
-  const docs = useBastDocuments();
+  const docs = usehandoverDocuments();
 
   const [statusParam, setStatusFilter] = useQueryState(
     "status",
@@ -128,7 +128,7 @@ export function BastLedgerView() {
   );
   const [search, setSearch] = useQueryState("q", parseAsString.withDefault(""));
   const [sorting, setSorting] = useState<SortingState>([]);
-  const [voidTarget, setVoidTarget] = useState<BastDocumentRecord | null>(null);
+  const [voidTarget, setVoidTarget] = useState<handoverDocumentRecord | null>(null);
 
   const scopedDocs = useMemo(
     () =>
@@ -166,7 +166,7 @@ export function BastLedgerView() {
       }
       if (!q) return true;
       return (
-        doc.bastNumber.toLowerCase().includes(q) ||
+        doc.handoverNumber.toLowerCase().includes(q) ||
         doc.receivedByName.toLowerCase().includes(q) ||
         doc.receivedByEmpNo.toLowerCase().includes(q) ||
         doc.entityName.toLowerCase().includes(q) ||
@@ -180,10 +180,10 @@ export function BastLedgerView() {
     });
   }, [scopedDocs, search, statusFilter, typeFilter]);
 
-  const columns = useMemo<ColumnDef<BastDocumentRecord>[]>(
+  const columns = useMemo<ColumnDef<handoverDocumentRecord>[]>(
     () => [
       {
-        accessorKey: "bastNumber",
+        accessorKey: "handoverNumber",
         header: ({ column }) => (
           <Button
             variant="ghost"
@@ -201,11 +201,11 @@ export function BastLedgerView() {
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-1.5">
                 <Link
-                  href={tenantHref(`/bast/${doc.id}`)}
+                  href={tenantHref(`/HANDOVER/${doc.id}`)}
                   onClick={(e) => e.stopPropagation()}
                   className="font-mono text-xs font-semibold text-foreground underline-offset-4 hover:underline tabular-nums"
                 >
-                  {doc.bastNumber}
+                  {doc.handoverNumber}
                 </Link>
                 <Badge variant="outline" className="font-mono text-[10px]">
                   {doc.entityCode}
@@ -221,7 +221,7 @@ export function BastLedgerView() {
       {
         id: "docType",
         header: "Type",
-        cell: ({ row }) => <BastTypeBadge docType={row.original.docType} />,
+        cell: ({ row }) => <handoverTypeBadge docType={row.original.docType} />,
       },
       {
         id: "recipient",
@@ -283,7 +283,7 @@ export function BastLedgerView() {
           const doc = row.original;
           return (
             <div className="flex flex-col items-start gap-1">
-              <BastStatusBadge status={doc.status} />
+              <handoverStatusBadge status={doc.status} />
               {doc.signedAt ? (
                 <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
                   Signed {doc.signedAt}
@@ -309,7 +309,7 @@ export function BastLedgerView() {
             >
               {doc.status.isPendingSignature ? (
                 <Button size="xs" variant="outline" asChild>
-                  <Link href={`/portal/bast/${doc.id}`}>
+                  <Link href={`/portal/HANDOVER/${doc.id}`}>
                     <PenToolIcon data-icon="inline-start" />
                     Sign
                   </Link>
@@ -320,26 +320,26 @@ export function BastLedgerView() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={`Actions for ${doc.bastNumber}`}
+                    aria-label={`Actions for ${doc.handoverNumber}`}
                   >
                     <MoreVerticalIcon />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-52">
                   <DropdownMenuLabel className="font-mono text-xs">
-                    {doc.bastNumber}
+                    {doc.handoverNumber}
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuGroup>
                     <DropdownMenuItem asChild>
-                      <Link href={tenantHref(`/bast/${doc.id}`)}>
+                      <Link href={tenantHref(`/HANDOVER/${doc.id}`)}>
                         <EyeIcon />
                         View Document
                       </Link>
                     </DropdownMenuItem>
                     {doc.status.isPendingSignature ? (
                       <DropdownMenuItem asChild>
-                        <Link href={`/portal/bast/${doc.id}`}>
+                        <Link href={`/portal/HANDOVER/${doc.id}`}>
                           <PenToolIcon />
                           Open Signing Portal
                         </Link>
@@ -357,7 +357,7 @@ export function BastLedgerView() {
                     <DropdownMenuItem
                       onSelect={() => {
                         window.open(
-                          `/api/pdf/bast/${encodeURIComponent(doc.id)}?download=1&archive=1`,
+                          `/api/pdf/HANDOVER/${encodeURIComponent(doc.id)}?download=1&archive=1`,
                           "_blank",
                           "noopener,noreferrer",
                         );
@@ -366,7 +366,7 @@ export function BastLedgerView() {
                       <FileCheck2Icon />
                       Download A4 Handover PDF
                     </DropdownMenuItem>
-                    {doc.status.isPendingSignature && canIssueBast ? (
+                    {doc.status.isPendingSignature && canIssuehandover ? (
                       <>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
@@ -386,7 +386,7 @@ export function BastLedgerView() {
         },
       },
     ],
-    [canIssueBast, tenantHref],
+    [canIssuehandover, tenantHref],
   );
 
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -403,8 +403,8 @@ export function BastLedgerView() {
 
   async function confirmVoid() {
     if (!voidTarget) return;
-    const dbRes = await transitionBastFromUiAction({
-      bastIdOrNumber: voidTarget.id,
+    const dbRes = await transitionhandoverFromUiAction({
+      handoverIdOrNumber: voidTarget.id,
       decision: "void",
       reason: "Voided by IT Admin from Handover Ledger.",
     });
@@ -414,7 +414,7 @@ export function BastLedgerView() {
       return;
     }
 
-    const res = voidBastInStore(voidTarget.id, {
+    const res = voidhandoverInStore(voidTarget.id, {
       actorEmail: "admin@group-a.local",
       actorName: "Alex Pratama",
       reason: "Voided by IT Admin from Handover Ledger.",
@@ -425,7 +425,7 @@ export function BastLedgerView() {
       if (dbRes.persisted) {
         router.refresh();
       }
-      toast.success(`Voided ${voidTarget.bastNumber}`, {
+      toast.success(`Voided ${voidTarget.handoverNumber}`, {
         description: "Linked asset custody & consumable stock rolled back safely.",
       });
     }
@@ -434,7 +434,7 @@ export function BastLedgerView() {
 
   return (
     <div className="flex flex-col gap-5">
-      <BastSectionHeader
+      <handoverSectionHeader
         activeSection="ledger"
         title="Handover Notes"
         description="Official digital equipment handover notes bundling multiple IT Assets & Consumables with signature verification and atomic rollback."
@@ -443,17 +443,17 @@ export function BastLedgerView() {
             <ExportMenuButton
               label="Export"
               onExportCsv={() => {
-                exportBastsToCsv(filteredDocs);
+                exporthandoversToCsv(filteredDocs);
                 toast.success(`Exported ${filteredDocs.length} handover note(s) to CSV`);
               }}
               onExportXlsx={async () => {
-                await exportBastsToXlsx(filteredDocs);
+                await exporthandoversToXlsx(filteredDocs);
                 toast.success(`Exported ${filteredDocs.length} handover note(s) to XLSX`);
               }}
             />
-            {canIssueBast ? (
+            {canIssuehandover ? (
               <Button size="sm" asChild>
-                <Link href={tenantHref("/bast/new")}>
+                <Link href={tenantHref("/HANDOVER/new")}>
                   <PlusIcon data-icon="inline-start" />
                   New Handover Note
                 </Link>
@@ -525,10 +525,10 @@ export function BastLedgerView() {
                 <SelectContent>
                   <SelectGroup>
                     <SelectItem value="all">All Types</SelectItem>
-                    {(Object.keys(BAST_DOC_TYPE_META) as BastDocTypeCode[]).map(
+                    {(Object.keys(handover_DOC_TYPE_META) as handoverDocTypeCode[]).map(
                       (code) => (
                         <SelectItem key={code} value={code}>
-                          {BAST_DOC_TYPE_META[code].label}
+                          {handover_DOC_TYPE_META[code].label}
                         </SelectItem>
                       ),
                     )}
@@ -595,7 +595,7 @@ export function BastLedgerView() {
                     key={row.id}
                     className="cursor-pointer hover:bg-muted/40"
                     onClick={() =>
-                      router.push(tenantHref(`/bast/${row.original.id}`))
+                      router.push(tenantHref(`/HANDOVER/${row.original.id}`))
                     }
                   >
                     {row.getVisibleCells().map((cell) => (
@@ -653,7 +653,7 @@ export function BastLedgerView() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Void {voidTarget?.bastNumber} &amp; Rollback Items?
+              Void {voidTarget?.handoverNumber} &amp; Rollback Items?
             </AlertDialogTitle>
             <AlertDialogDescription>
               This marks the pending handover note as Voided and atomically restores any

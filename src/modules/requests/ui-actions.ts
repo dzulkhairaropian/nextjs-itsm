@@ -12,7 +12,7 @@ import {
 } from "@/core/auth/action-context";
 import { assertAllowedEntity, withDbContext } from "@/core/scope";
 import { recordAuditEvent } from "@/modules/audit/audit.service";
-import { bastDocuments, bastItems, custodyTransactions } from "@/modules/bast/schema";
+import { handoverDocuments, handoverItems, custodyTransactions } from "@/modules/HANDOVER/schema";
 import { consumables } from "@/modules/consumables/schema";
 import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";
@@ -118,7 +118,7 @@ export async function reviewRequestFromUiAction(input: {
   reviewNotes?: string;
 }): Promise<
   | { ok: true; persisted: false }
-  | { ok: true; persisted: true; linkedBastNumber?: string | null }
+  | { ok: true; persisted: true; linkedhandoverNumber?: string | null }
   | { ok: false; error: string }
 > {
   try {
@@ -155,7 +155,7 @@ export async function reviewRequestFromUiAction(input: {
         diffMeta: { requestNumber: reqRow.requestNumber },
       });
 
-      return { linkedBastNumber: null };
+      return { linkedhandoverNumber: null };
     });
 
     revalidatePath("/c/[companyCode]/requests", "layout");
@@ -261,7 +261,7 @@ export async function toggleKitActiveFromUiAction(input: {
 /**
  * Bulk checkout a Kit bundle in one transaction:
  * deploys selected RTD assets + deducts selected consumables + generates a
- * unified BAST handover document + creates an onboarding Service Desk ticket.
+ * unified handover handover document + creates an onboarding Service Desk ticket.
  */
 export async function checkoutKitFromUiAction(input: {
   entityCode: string;
@@ -276,7 +276,7 @@ export async function checkoutKitFromUiAction(input: {
   | {
       ok: true;
       persisted: true;
-      bastNumber: string;
+      handoverNumber: string;
       ticketCode: string;
     }
   | { ok: false; error: string }
@@ -318,21 +318,21 @@ export async function checkoutKitFromUiAction(input: {
         .limit(1);
       if (!deployedStatus) throw new Error("No DEPLOYED status configured.");
 
-      const [bastNumber] = await generateNextCodes(tx, "bast_number", {
+      const [handoverNumber] = await generateNextCodes(tx, "handover_number", {
         entityCode: entityRow.code,
-        bastTypeCode: "HO",
+        handoverTypeCode: "HO",
       });
 
       const recipientFullName = [recipient.firstName, recipient.lastName]
         .filter(Boolean)
         .join(" ");
 
-      const [bastDoc] = await tx
-        .insert(bastDocuments)
+      const [handoverDoc] = await tx
+        .insert(handoverDocuments)
         .values({
           entityId: entityRow.id,
-          bastNumber,
-          bastTypeCode: "HO",
+          handoverNumber,
+          handoverTypeCode: "HO",
           statusCode: "PENDING_SIG",
           issuedById: ctx.actor.userId,
           receivedById: recipient.id,
@@ -343,7 +343,7 @@ export async function checkoutKitFromUiAction(input: {
             input.notes?.trim() ||
             `Onboarding Kit Checkout: ${input.kitName} for ${recipientFullName}`,
         })
-        .returning({ id: bastDocuments.id, bastNumber: bastDocuments.bastNumber });
+        .returning({ id: handoverDocuments.id, handoverNumber: handoverDocuments.handoverNumber });
 
       let firstAsset: { id: string; assetTag: string; name: string | null } | null = null;
 
@@ -373,8 +373,8 @@ export async function checkoutKitFromUiAction(input: {
             })
             .where(eq(assets.id, assetRow.id));
 
-          await tx.insert(bastItems).values({
-            bastId: bastDoc.id,
+          await tx.insert(handoverItems).values({
+            handoverId: handoverDoc.id,
             itemType: "asset",
             assetId: assetRow.id,
             itemCode: assetRow.assetTag,
@@ -387,7 +387,7 @@ export async function checkoutKitFromUiAction(input: {
             entityId: entityRow.id,
             resourceType: "asset",
             assetId: assetRow.id,
-            bastId: bastDoc.id,
+            handoverId: handoverDoc.id,
             eventType: "Handover",
             qtyDelta: -1,
             actorName: ctx.actor.name,
@@ -422,8 +422,8 @@ export async function checkoutKitFromUiAction(input: {
             .set({ qtyAvailable: conRow.qtyAvailable - qty })
             .where(eq(consumables.id, conRow.id));
 
-          await tx.insert(bastItems).values({
-            bastId: bastDoc.id,
+          await tx.insert(handoverItems).values({
+            handoverId: handoverDoc.id,
             itemType: "consumable",
             consumableId: conRow.id,
             itemCode: conRow.code,
@@ -436,8 +436,8 @@ export async function checkoutKitFromUiAction(input: {
             entityId: entityRow.id,
             resourceType: "consumable",
             consumableId: conRow.id,
-            bastId: bastDoc.id,
-            eventType: "Issue / BAST",
+            handoverId: handoverDoc.id,
+            eventType: "Issue / handover",
             qtyDelta: -qty,
             actorName: ctx.actor.name,
             targetName: recipientFullName,
@@ -453,16 +453,16 @@ export async function checkoutKitFromUiAction(input: {
         assetId: firstAsset?.id ?? null,
         assetTag: firstAsset?.assetTag ?? input.kitName,
         assetName: firstAsset?.name ?? input.kitName,
-        bastId: bastDoc.id,
+        handoverId: handoverDoc.id,
         actorUserId: ctx.actor.userId,
         actorName: ctx.actor.name,
         targetUserId: recipient.id,
         targetUserName: recipientFullName,
-        notes: `Bulk Kit Handover (${bastDoc.bastNumber})`,
+        notes: `Bulk Kit Handover (${handoverDoc.handoverNumber})`,
       });
 
       return {
-        bastNumber: bastDoc.bastNumber,
+        handoverNumber: handoverDoc.handoverNumber,
         ticketCode: ticket.ticketCode ?? "",
       };
     });

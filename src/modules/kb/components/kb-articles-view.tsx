@@ -238,7 +238,7 @@ export function KbArticlesView() {
           <Input
             value={search}
             onChange={(e) => void setSearch(e.target.value || null)}
-            placeholder="Search KB code, title, tag (e.g. vpn, bitlocker, bast)..."
+            placeholder="Search KB code, title, tag (e.g. vpn, bitlocker, handover)..."
             className="pl-8"
           />
         </div>
@@ -257,7 +257,7 @@ export function KbArticlesView() {
               <SelectItem value="Network & VPN">Network & VPN</SelectItem>
               <SelectItem value="Software & Licensing">Software & Licensing</SelectItem>
               <SelectItem value="Security & Access">Security & Access</SelectItem>
-              <SelectItem value="Handover & BAST">Handover &amp; Custody</SelectItem>
+              <SelectItem value="Handover & handover">Handover &amp; Custody</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>

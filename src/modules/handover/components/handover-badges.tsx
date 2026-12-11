@@ -2,13 +2,13 @@
 
 import { ToneBadge } from "@/components/ds/tone-badge";
 import {
-  BAST_DOC_TYPE_META,
-  type BastDocTypeCode,
-  type BastStatusCode,
-  type BastStatusDef,
-} from "@/modules/bast/mock-bast";
+  handover_DOC_TYPE_META,
+  type handoverDocTypeCode,
+  type handoverStatusCode,
+  type handoverStatusDef,
+} from "@/modules/HANDOVER/mock-handover";
 
-const STATUS_ICON_MAP: Record<BastStatusCode, string> = {
+const STATUS_ICON_MAP: Record<handoverStatusCode, string> = {
   DRAFT: "file-edit",
   PENDING_SIG: "clock",
   SIGNED: "check-circle-2",
@@ -16,14 +16,14 @@ const STATUS_ICON_MAP: Record<BastStatusCode, string> = {
   VOID: "archive",
 };
 
-const DOC_TYPE_ICON_MAP: Record<BastDocTypeCode, string> = {
+const DOC_TYPE_ICON_MAP: Record<handoverDocTypeCode, string> = {
   HO: "user-check",
   LN: "calendar-clock",
   RT: "arrow-left-right",
   TR: "truck",
 };
 
-export function BastStatusBadge({ status }: { status: BastStatusDef }) {
+export function handoverStatusBadge({ status }: { status: handoverStatusDef }) {
   return (
     <ToneBadge
       label={status.label}
@@ -33,8 +33,8 @@ export function BastStatusBadge({ status }: { status: BastStatusDef }) {
   );
 }
 
-export function BastTypeBadge({ docType }: { docType: BastDocTypeCode }) {
-  const meta = BAST_DOC_TYPE_META[docType];
+export function handoverTypeBadge({ docType }: { docType: handoverDocTypeCode }) {
+  const meta = handover_DOC_TYPE_META[docType];
   return (
     <ToneBadge
       label={meta.label}

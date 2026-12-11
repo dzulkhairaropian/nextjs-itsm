@@ -39,8 +39,8 @@ const SWITCHABLE_SUBPATHS = new Set([
   "/licenses",
   "/licenses/expiring",
   "/licenses/new",
-  "/bast",
-  "/bast/new",
+  "/handover",
+  "/HANDOVER/new",
   "/tickets",
   "/tickets/sla",
   "/tickets/new",
@@ -134,7 +134,7 @@ export function buildSwitchScopeHref(
   const firstSegment = subPath.split("/").filter(Boolean)[0];
   if (
     firstSegment &&
-    ["assets", "components", "consumables", "licenses", "bast", "tickets", "kb", "stock-counts", "master"].includes(
+    ["assets", "components", "consumables", "licenses", "handover", "tickets", "kb", "stock-counts", "master"].includes(
       firstSegment,
     )
   ) {

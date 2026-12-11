@@ -24,7 +24,7 @@
 1. **[P0] UX-01 — Kontras Focus Ring & Instant Outline (`hallmark Gate 26a & 15`):**
    - Diimplementasikan di `src/app/globals.css`: `--ring: #6c69ee` (Light) / `#a5a3f8` (Dark) dengan `*:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; transition: none; }`.
 2. **[P0] UX-02 — Tipografi Table Heads Sentence-Case & Mono Fungsional (`hallmark Gate 67 & 64`):**
-   - Seluruh `<th>` dan `<label>` memakai sans sentence-case; `--font-mono` (`tabular-nums`) khusus untuk kode tag, device name, serial number, nomor BAST/TRF, tanggal ISO, dan nominal IDR.
+   - Seluruh `<th>` dan `<label>` memakai sans sentence-case; `--font-mono` (`tabular-nums`) khusus untuk kode tag, device name, serial number, nomor HANDOVER/TRF, tanggal ISO, dan nominal IDR.
 3. **[P1] UX-03 — No Nested Cards & Flush Pastel Card Headers (`hallmark Gate 4`):**
    - Sub-section di dalam `<Card>` memakai band `bg-secondary` / `bg-(--pastel-*)` + `<Separator />`; card preview dengan header pastel memakai `pt-0` agar menempel rapat ke tepi atas kartu, dan `CodeTagBadge` memakai `bg-card` agar kontras di atas header lavender.
 4. **[P1] UX-04 — Overflow & Motion Guards (`hallmark Gate 34, 50`):**
@@ -44,4 +44,4 @@ Selama pengembangan UI interaktif bersama user, diterapkan pembaruan arsitektur 
 3. **Live Appearance & Branding Customization (`/settings/appearance`):**
    - Menambahkan `BrandingProvider` (`src/components/branding-provider.tsx`) dan halaman pengaturan tampilan agar user dapat mengganti nama aplikasi, subtitle, tagline, ikon logo, 5 preset warna pastel + generator hex kustom, corner radius, dan kombinasi font UI/Monospace secara real-time.
 4. **Penyederhanaan Form Asset Intake & Penyeragaman 4 Halaman IT Assets:**
-   - Menghapus field `Assigned User` & `Release Date` pada `/assets/new` (karena penyerahan ke pemegang dilakukan saat **Checkout & BAST**), menambahkan tombol **Randomize S/N (`dummy_sn_...`)**, serta menyatukan layout `/assets`, `/assets/replacements`, `/assets/transactions`, dan `/assets/transfers` via `<ItamSectionHeader />` & `<ItamKpiCard />`.
+   - Menghapus field `Assigned User` & `Release Date` pada `/assets/new` (karena penyerahan ke pemegang dilakukan saat **Checkout & handover**), menambahkan tombol **Randomize S/N (`dummy_sn_...`)**, serta menyatukan layout `/assets`, `/assets/replacements`, `/assets/transactions`, dan `/assets/transfers` via `<ItamSectionHeader />` & `<ItamKpiCard />`.

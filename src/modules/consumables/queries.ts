@@ -7,7 +7,7 @@ import {
   resolveWorkspaceQueryContext,
 } from "@/core/auth/action-context";
 import { withDbContext } from "@/core/scope";
-import { custodyTransactions } from "@/modules/bast/schema";
+import { custodyTransactions } from "@/modules/HANDOVER/schema";
 import {
   type ConsumableCategory,
   type ConsumableMovementRecord,
@@ -50,7 +50,7 @@ function mapUnit(raw: string): ConsumableUnit {
 
 function mapMovementType(raw: string): ConsumableMovementRecord["type"] {
   if (raw === "Restock" || raw === "Adjustment") return raw;
-  return "Issue / BAST";
+  return "Issue / handover";
 }
 
 /**
@@ -99,7 +99,7 @@ export async function loadWorkspaceConsumablesForCurrentActor(
             type: mapMovementType(row.eventType),
             qtyDelta: row.qtyDelta,
             balanceAfter: 0,
-            referenceNo: row.bastId ? "BAST-LINKED" : "-",
+            referenceNo: row.handoverId ? "handover-LINKED" : "-",
             actor: row.actorName,
             recipientOrSource: row.targetName,
             date: row.occurredAt.toISOString().slice(0, 10),

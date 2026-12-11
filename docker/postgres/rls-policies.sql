@@ -73,7 +73,7 @@ BEGIN
     'consumables',
     'components',
     'licenses',
-    'bast_documents',
+    'handover_documents',
     'custody_transactions',
     'calendars',
     'sla_policies',
@@ -130,25 +130,25 @@ BEGIN
 END $$;
 
 -- 5. Child tables inheriting isolation from parent entity_id
-ALTER TABLE bast_items ENABLE ROW LEVEL SECURITY;
-ALTER TABLE bast_items FORCE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS rls_bast_items_parent ON bast_items;
-CREATE POLICY rls_bast_items_parent ON bast_items
+ALTER TABLE handover_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE handover_items FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS rls_handover_items_parent ON handover_items;
+CREATE POLICY rls_handover_items_parent ON handover_items
   USING (
     NULLIF(current_setting('app.entity_path', true), '') IS NOT NULL
     AND EXISTS (
-      SELECT 1 FROM bast_documents bd
+      SELECT 1 FROM handover_documents bd
       JOIN entities e ON e.id = bd.entity_id
-      WHERE bd.id = bast_items.bast_id
+      WHERE bd.id = handover_items.handover_id
         AND e.path <@ NULLIF(current_setting('app.entity_path', true), '')::ltree
     )
   )
   WITH CHECK (
     NULLIF(current_setting('app.entity_path', true), '') IS NOT NULL
     AND EXISTS (
-      SELECT 1 FROM bast_documents bd
+      SELECT 1 FROM handover_documents bd
       JOIN entities e ON e.id = bd.entity_id
-      WHERE bd.id = bast_items.bast_id
+      WHERE bd.id = handover_items.handover_id
         AND e.path <@ NULLIF(current_setting('app.entity_path', true), '')::ltree
     )
   );

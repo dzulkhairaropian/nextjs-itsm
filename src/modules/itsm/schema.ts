@@ -10,7 +10,7 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
-import { bastDocuments } from "@/modules/bast/schema";
+import { handoverDocuments } from "@/modules/HANDOVER/schema";
 import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";
 import { entities } from "@/modules/org/schema";
@@ -87,7 +87,7 @@ export const tickets = pgTable("tickets", {
   assetId: uuid("asset_id").references(() => assets.id, {
     onDelete: "set null",
   }),
-  bastId: uuid("bast_id").references(() => bastDocuments.id, {
+  handoverId: uuid("handover_id").references(() => handoverDocuments.id, {
     onDelete: "set null",
   }),
   slaPolicyId: uuid("sla_policy_id").references(() => slaPolicies.id, {

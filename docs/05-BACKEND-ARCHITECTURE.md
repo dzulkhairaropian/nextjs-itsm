@@ -21,7 +21,7 @@ Karena Anda datang dari **Laravel (`assetika`)** dan ingin belajar ekosistem **N
 1. **Data Fetching Halaman (`GET`):** Langsung di **React Server Components (`page.tsx`)** memanggil **Query Service** (`src/modules/<mod>/queries.ts`) via Drizzle ORM — tanpa perlu bikin API endpoint + `fetch()` + `useEffect`.
 2. **Form & Tombol Aksi UI (`POST`/`PATCH`/`DELETE`):** Pakai **Next.js Server Actions** (`actions.ts`) yang memvalidasi **Zod** lalu memanggil **Domain Service** (`service.ts`). Hasilnya langsung ter-type-check oleh TypeScript sampai ke komponen `shadcn/ui`!
 3. **File Streaming, Webhooks & Integrasi Eksternal:**
-   - `/api/pdf/bast/[id]` → Route Handler streaming PDF (`@react-pdf/renderer`)
+   - `/api/pdf/HANDOVER/[id]` → Route Handler streaming PDF (`@react-pdf/renderer`)
    - `/api/export/*` → Route Handler streaming Excel/CSV (`exceljs`)
    - `/api/v1/*` → Bisa memakai Route Handler Next.js standar (atau dibungkus **Hono** di `/api/v1/[[...route]]/route.ts` jika nanti ingin dokumentasi OpenAPI otomatis untuk mobile app & discovery agent).
 4. **Background Jobs & Cron (`pg-boss`):**
@@ -35,19 +35,19 @@ Karena Anda datang dari **Laravel (`assetika`)** dan ingin belajar ekosistem **N
 Jangan menaruh query database langsung di file JSX atau Server Action, dan **jangan pernah memakai `pgEnum` di DB maupun `enum` di TypeScript**! Gunakan pola *Vertical Slice Module* di `src/modules/<module>/`:
 
 ```text
-src/modules/bast/
+src/modules/HANDOVER/
 ├── module.ts        # Registrasi modul ke ModuleRegistry (nav, feature flag, search, event listeners)
 ├── schema.ts        # Definisi tabel Drizzle (tanpa pgEnum; pakai FK ke statuses / lookup tables)
 ├── validators.ts    # Schema Zod (dipakai bersama Form UI & Server Action)
 ├── service.ts       # Pure Business Logic + db.transaction() + FOR UPDATE (evaluasi behavioral flags!)
 ├── queries.ts       # Read-only queries untuk Server Component / DataTable
 ├── actions.ts       # "use server": auth -> RBAC -> Zod -> panggil service -> revalidatePath
-└── components/      # Komponen shadcn/ui khusus modul ini (BastBuilder, BastTable, SignaturePad)
+└── components/      # Komponen shadcn/ui khusus modul ini (handoverBuilder, handoverTable, SignaturePad)
 ```
 
 **Keuntungan besar pola ini:**
-1. **Bebas Migrasi Enum:** Tambah status, priority, tipe tiket, atau tipe BAST baru cukup lewat Master Data UI tanpa `ALTER TYPE`.
-2. **Plug-and-Play per Modul:** Modul seperti `ga-assets` bisa dibuat nanti di `src/modules/ga-assets/` dan didaftarkan di `module-registry.ts` tanpa menyentuh kode `itam`, `bast`, atau `itsm`.
+1. **Bebas Migrasi Enum:** Tambah status, priority, tipe tiket, atau tipe handover baru cukup lewat Master Data UI tanpa `ALTER TYPE`.
+2. **Plug-and-Play per Modul:** Modul seperti `ga-assets` bisa dibuat nanti di `src/modules/ga-assets/` dan didaftarkan di `module-registry.ts` tanpa menyentuh kode `itam`, `handover`, atau `itsm`.
 3. **Siap Dipisah Kapan Saja:** Jika suatu hari backend dipindah ke server API terpisah (mis. Hono standalone / Fastify), seluruh `service.ts` dan `schema.ts` bisa langsung diangkat.
 
 ---
@@ -56,5 +56,5 @@ src/modules/bast/
 
 - **Validasi Entity Context di Server:** Jangan pernah mempercayai `entityId` dari cookie, query param, atau body form tanpa memverifikasinya terhadap `actor.allowedEntityPaths` sebelum memanggil `withDbContext()`.
 - **Worker `pg-boss`:** Setiap payload job wajib menyertakan `entityId` eksplisit dan membuka `withDbContext()` di dalam transaksi agar tetap tunduk pada PostgreSQL RLS.
-- **Upload & Export Aman & Rapi:** Presigned upload S3/MinIO harus memakai object key acak `<entity_id>/<uuid>.<ext>` + validasi magic-bytes; setiap export `.csv`/`.xlsx` wajib men-escape awal `=`, `+`, `-`, `@`, `\t`, `\r` dengan prefix `'`, memformat kolom kode (`asset_tag`, `device_name`, `bast_number`, `ticket_code`) sebagai tipe **Text (`@`)** agar leading zero tidak terpotong Excel, serta menyertakan kolom pemecah (`entity_code`, `product_code`, `dept_code`) untuk kemudahan pivot/filter. Untuk nama file PDF/QR unduhan, gunakan `toSafeFilename()` (`/` → `-`).
+- **Upload & Export Aman & Rapi:** Presigned upload S3/MinIO harus memakai object key acak `<entity_id>/<uuid>.<ext>` + validasi magic-bytes; setiap export `.csv`/`.xlsx` wajib men-escape awal `=`, `+`, `-`, `@`, `\t`, `\r` dengan prefix `'`, memformat kolom kode (`asset_tag`, `device_name`, `handover_number`, `ticket_code`) sebagai tipe **Text (`@`)** agar leading zero tidak terpotong Excel, serta menyertakan kolom pemecah (`entity_code`, `product_code`, `dept_code`) untuk kemudahan pivot/filter. Untuk nama file PDF/QR unduhan, gunakan `toSafeFilename()` (`/` → `-`).
 - **Outbound Webhook Anti-SSRF:** Simpan rahasia webhook sebagai `secret_enc` (AES-256-GCM), lakukan DNS pinning untuk memblokir seluruh CIDR privat IPv4/IPv6, dan set `redirect: 'manual'`.

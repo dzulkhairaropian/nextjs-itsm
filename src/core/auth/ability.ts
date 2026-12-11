@@ -14,7 +14,7 @@ export type AppSubject =
   | "master"
   | "iam"
   | "portal"
-  | "bast"
+  | "handover"
   | "tickets"
   | "all";
 
@@ -44,7 +44,7 @@ const VALID_SUBJECTS = new Set<AppSubject>([
   "master",
   "iam",
   "portal",
-  "bast",
+  "handover",
   "tickets",
   "all",
 ]);

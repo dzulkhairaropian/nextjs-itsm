@@ -167,7 +167,7 @@ export function submitRequestInStore(input: {
     reviewedByName: null,
     reviewedAt: null,
     reviewNotes: null,
-    linkedBastNumber: null,
+    linkedhandoverNumber: null,
     createdAt: nowStr,
   };
   writeReqSnapshot([created, ...current]);
@@ -180,7 +180,7 @@ export function reviewRequestInStore(
     statusCode: Exclude<RequestStatusCode, "PENDING">;
     reviewedByName: string;
     reviewNotes: string;
-    linkedBastNumber?: string | null;
+    linkedhandoverNumber?: string | null;
   },
 ): void {
   const current = readReqSnapshot();
@@ -194,8 +194,8 @@ export function reviewRequestInStore(
             reviewedByName: input.reviewedByName,
             reviewedAt: nowStr,
             reviewNotes: input.reviewNotes.trim() || null,
-            linkedBastNumber:
-              input.linkedBastNumber ?? req.linkedBastNumber,
+            linkedhandoverNumber:
+              input.linkedhandoverNumber ?? req.linkedhandoverNumber,
           }
         : req,
     ),

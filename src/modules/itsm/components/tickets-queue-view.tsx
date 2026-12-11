@@ -181,7 +181,7 @@ export function TicketsQueueView() {
         t.requesterName.toLowerCase().includes(q) ||
         (t.assigneeName ?? "").toLowerCase().includes(q) ||
         (t.linkedAssetTag ?? "").toLowerCase().includes(q) ||
-        (t.linkedBastNumber ?? "").toLowerCase().includes(q)
+        (t.linkedhandoverNumber ?? "").toLowerCase().includes(q)
       );
     });
   }, [priorityFilter, scopedTickets, search, statusFilter, typeFilter]);
@@ -262,12 +262,12 @@ export function TicketsQueueView() {
               ) : (
                 <span className="text-xs text-muted-foreground">No asset</span>
               )}
-              {t.linkedBastNumber ? (
+              {t.linkedhandoverNumber ? (
                 <Link
-                  href={tenantHref(`/bast/${t.linkedBastId}`)}
+                  href={tenantHref(`/HANDOVER/${t.linkedhandoverId}`)}
                   className="font-mono text-[11px] text-primary hover:underline"
                 >
-                  {t.linkedBastNumber}
+                  {t.linkedhandoverNumber}
                 </Link>
               ) : null}
             </div>
@@ -299,9 +299,9 @@ export function TicketsQueueView() {
               className="flex items-center justify-end gap-1"
               onClick={(e) => e.stopPropagation()}
             >
-              {!t.linkedBastId && !t.status.isClosed ? (
+              {!t.linkedhandoverId && !t.status.isClosed ? (
                 <Button size="xs" variant="outline" asChild>
-                  <Link href={tenantHref(`/bast/new?ticketId=${t.id}`)}>
+                  <Link href={tenantHref(`/HANDOVER/new?ticketId=${t.id}`)}>
                     <FileCheck2Icon data-icon="inline-start" />
                     Handover
                   </Link>
@@ -330,7 +330,7 @@ export function TicketsQueueView() {
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link href={tenantHref(`/bast/new?ticketId=${t.id}`)}>
+                      <Link href={tenantHref(`/HANDOVER/new?ticketId=${t.id}`)}>
                         <FileCheck2Icon />
                         Issue Handover Note
                       </Link>

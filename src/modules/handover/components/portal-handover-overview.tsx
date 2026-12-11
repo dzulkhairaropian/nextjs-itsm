@@ -20,19 +20,19 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { useBastDocuments } from "@/modules/bast/bast-store";
+import { usehandoverDocuments } from "@/modules/HANDOVER/handover-store";
 import { useAssets } from "@/modules/itam/asset-store";
 import type { DemoAccountProfile } from "@/modules/iam/demo-session";
-import { BastStatusBadge } from "./bast-badges";
+import { handoverStatusBadge } from "./handover-badges";
 
-export function PortalBastOverview({
+export function PortalhandoverOverview({
   session,
 }: {
   session: DemoAccountProfile;
 }) {
   const { roleSlug } = useAppAbility();
   const assets = useAssets();
-  const basts = useBastDocuments();
+  const handovers = usehandoverDocuments();
   const isStaffView = session.role === "admin" && roleSlug !== "employee";
 
   const myAssets = useMemo(() => {
@@ -45,18 +45,18 @@ export function PortalBastOverview({
     return matched.slice(0, 5);
   }, [assets, isStaffView, session.email]);
 
-  const relevantBasts = useMemo(() => {
+  const relevanthandovers = useMemo(() => {
     const emailLower = session.email.toLowerCase();
-    return basts.filter(
+    return handovers.filter(
       (doc) =>
         doc.receivedByEmail.toLowerCase() === emailLower || isStaffView,
     );
-  }, [basts, isStaffView, session.email]);
+  }, [handovers, isStaffView, session.email]);
 
-  const pendingBasts = relevantBasts.filter(
+  const pendinghandovers = relevanthandovers.filter(
     (d) => d.status.isPendingSignature,
   );
-  const recentSigned = relevantBasts.filter((d) => d.status.isSigned).slice(0, 3);
+  const recentSigned = relevanthandovers.filter((d) => d.status.isSigned).slice(0, 3);
 
   return (
     <div className="grid gap-5 md:grid-cols-2">
@@ -112,7 +112,7 @@ export function PortalBastOverview({
             <CardTitle>Handover Signatures</CardTitle>
             <Badge variant="outline">
               <PenToolIcon data-icon="inline-start" />
-              {pendingBasts.length} Pending
+              {pendinghandovers.length} Pending
             </Badge>
           </div>
           <CardDescription>
@@ -120,22 +120,22 @@ export function PortalBastOverview({
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          {pendingBasts.length === 0 && recentSigned.length === 0 ? (
+          {pendinghandovers.length === 0 && recentSigned.length === 0 ? (
             <p className="text-xs text-muted-foreground">
               No handover notes queued for {session.name}.
             </p>
           ) : (
             <>
-              {pendingBasts.map((doc) => (
+              {pendinghandovers.map((doc) => (
                 <div
                   key={doc.id}
                   className="flex flex-col gap-2 rounded-xl border border-border bg-(--pastel-lavender)/60 p-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <code className="rounded-md border border-border bg-card px-2 py-0.5 font-mono text-xs font-semibold tabular-nums">
-                      {doc.bastNumber}
+                      {doc.handoverNumber}
                     </code>
-                    <BastStatusBadge status={doc.status} />
+                    <handoverStatusBadge status={doc.status} />
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {doc.items.length} item(s):{" "}
@@ -143,7 +143,7 @@ export function PortalBastOverview({
                   </p>
                   <div className="flex justify-end">
                     <Button size="sm" asChild>
-                      <Link href={`/portal/bast/${doc.id}`}>
+                      <Link href={`/portal/HANDOVER/${doc.id}`}>
                         <PenToolIcon data-icon="inline-start" />
                         Review &amp; Sign
                       </Link>
@@ -161,7 +161,7 @@ export function PortalBastOverview({
                     <FileCheck2Icon className="size-4 shrink-0 text-(--status-emerald-fg)" />
                     <div className="min-w-0">
                       <p className="truncate font-mono text-xs font-semibold tabular-nums">
-                        {doc.bastNumber}
+                        {doc.handoverNumber}
                       </p>
                       <p className="truncate text-[11px] text-muted-foreground">
                         Signed {doc.signedAt} · {doc.items.length} item(s)
@@ -169,7 +169,7 @@ export function PortalBastOverview({
                     </div>
                   </div>
                   <Button size="xs" variant="outline" asChild>
-                    <Link href={`/portal/bast/${doc.id}`}>View</Link>
+                    <Link href={`/portal/HANDOVER/${doc.id}`}>View</Link>
                   </Button>
                 </div>
               ))}

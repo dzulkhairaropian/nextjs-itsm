@@ -32,7 +32,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   adjustConsumableStockInStore,
-  getNextConsumableBastNumber,
+  getNextConsumablehandoverNumber,
   issueConsumableInStore,
   restockConsumableInStore,
   useConsumables,
@@ -227,7 +227,7 @@ function IssueBody({
   onClose: () => void;
 }) {
   const allConsumables = useConsumables();
-  const previewBast = getNextConsumableBastNumber(
+  const previewhandover = getNextConsumablehandoverNumber(
     allConsumables,
     item.entityCode,
   );
@@ -247,7 +247,7 @@ function IssueBody({
       id: item.id,
       quantity: numQty,
       recipient,
-      referenceNo: previewBast,
+      referenceNo: previewhandover,
       notes,
     });
     if (!dbRes.ok) {
@@ -257,7 +257,7 @@ function IssueBody({
     const res = issueConsumableInStore(item.id, {
       quantity: numQty,
       recipient,
-      referenceNo: previewBast,
+      referenceNo: previewhandover,
       notes,
     });
     if (!res.ok) {
@@ -266,7 +266,7 @@ function IssueBody({
     }
     if (dbRes.persisted) router.refresh();
     toast.success(`Issued ${numQty} ${item.unit} of ${item.sku}`, {
-      description: `Recorded under ${previewBast} for ${recipient}.`,
+      description: `Recorded under ${previewhandover} for ${recipient}.`,
     });
     onClose();
   }
@@ -277,7 +277,7 @@ function IssueBody({
         <div className="flex flex-wrap items-center gap-1.5">
           <CodeTagBadge code={item.sku} className="bg-card" />
           <Badge variant="outline" className="bg-card font-mono">
-            {previewBast}
+            {previewhandover}
           </Badge>
         </div>
         <span className="font-mono text-muted-foreground tabular-nums">

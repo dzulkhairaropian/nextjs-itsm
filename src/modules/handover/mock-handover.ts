@@ -1,14 +1,14 @@
 import type { StatusTone } from "@/lib/design-system";
 
-export type BastStatusCode =
+export type handoverStatusCode =
   | "DRAFT"
   | "PENDING_SIG"
   | "SIGNED"
   | "REJECTED"
   | "VOID";
 
-export interface BastStatusDef {
-  code: BastStatusCode;
+export interface handoverStatusDef {
+  code: handoverStatusCode;
   label: string;
   tone: StatusTone;
   isDraft: boolean;
@@ -19,7 +19,7 @@ export interface BastStatusDef {
   isTerminal: boolean;
 }
 
-export const BAST_STATUS_MAP: Record<BastStatusCode, BastStatusDef> = {
+export const handover_STATUS_MAP: Record<handoverStatusCode, handoverStatusDef> = {
   DRAFT: {
     code: "DRAFT",
     label: "Draft",
@@ -77,11 +77,11 @@ export const BAST_STATUS_MAP: Record<BastStatusCode, BastStatusDef> = {
   },
 };
 
-export type BastDocTypeCode = "HO" | "LN" | "RT" | "TR";
+export type handoverDocTypeCode = "HO" | "LN" | "RT" | "TR";
 
-export const BAST_DOC_TYPE_META: Record<
-  BastDocTypeCode,
-  { code: BastDocTypeCode; label: string; tone: StatusTone }
+export const handover_DOC_TYPE_META: Record<
+  handoverDocTypeCode,
+  { code: handoverDocTypeCode; label: string; tone: StatusTone }
 > = {
   HO: { code: "HO", label: "Handover", tone: "purple" },
   LN: { code: "LN", label: "Temporary Loan", tone: "amber" },
@@ -100,7 +100,7 @@ export type SignatureStroke = SignaturePoint[];
  * SEC-04 compliant signature payload: strictly stroke coordinates and/or PNG base64
  * (never SVG).
  */
-export interface BastSignaturePayload {
+export interface handoverSignaturePayload {
   strokes: SignatureStroke[];
   pngDataUrl: string | null;
   signedAt: string;
@@ -108,11 +108,11 @@ export interface BastSignaturePayload {
   signerEmail: string;
 }
 
-export type BastItemKind = "asset" | "consumable";
+export type handoverItemKind = "asset" | "consumable";
 
-export interface BastDocumentItem {
+export interface handoverDocumentItem {
   id: string;
-  itemKind: BastItemKind;
+  itemKind: handoverItemKind;
   sourceId: string;
   primaryCode: string;
   secondaryCode: string | null;
@@ -122,12 +122,12 @@ export interface BastDocumentItem {
   unitLabel: string;
 }
 
-export interface BastDocumentRecord {
+export interface handoverDocumentRecord {
   id: string;
-  bastNumber: string;
+  handoverNumber: string;
   verificationToken: string;
-  docType: BastDocTypeCode;
-  status: BastStatusDef;
+  docType: handoverDocTypeCode;
+  status: handoverStatusDef;
   entityCode: "DB" | "ABC" | "DEF";
   entityName: string;
   departmentCode: string;
@@ -146,9 +146,9 @@ export interface BastDocumentRecord {
   voidedAt: string | null;
   rolledBackAt: string | null;
   rejectionReason: string | null;
-  signature: BastSignaturePayload | null;
+  signature: handoverSignaturePayload | null;
   notes: string;
-  items: BastDocumentItem[];
+  items: handoverDocumentItem[];
 }
 
 export function maskRecipientInitials(fullName: string): string {
@@ -163,13 +163,13 @@ export function maskRecipientInitials(fullName: string): string {
     .join(" ");
 }
 
-export const MOCK_BAST_DOCUMENTS: BastDocumentRecord[] = [
+export const MOCK_handover_DOCUMENTS: handoverDocumentRecord[] = [
   {
-    id: "bast-db-ho-2612-0001",
-    bastNumber: "BAST/DB/HO/2612/0001",
-    verificationToken: "BAST-DB-HO-2612-0001",
+    id: "handover-db-ho-2612-0001",
+    handoverNumber: "HANDOVER/DB/HO/2612/0001",
+    verificationToken: "handover-DB-HO-2612-0001",
     docType: "HO",
-    status: BAST_STATUS_MAP.PENDING_SIG,
+    status: handover_STATUS_MAP.PENDING_SIG,
     entityCode: "DB",
     entityName: "PT Daya Buana",
     departmentCode: "FAT",
@@ -227,11 +227,11 @@ export const MOCK_BAST_DOCUMENTS: BastDocumentRecord[] = [
     ],
   },
   {
-    id: "bast-db-ho-2402-0008",
-    bastNumber: "BAST/DB/HO/2402/0008",
-    verificationToken: "BAST-DB-HO-2402-0008",
+    id: "handover-db-ho-2402-0008",
+    handoverNumber: "HANDOVER/DB/HO/2402/0008",
+    verificationToken: "handover-DB-HO-2402-0008",
     docType: "HO",
-    status: BAST_STATUS_MAP.SIGNED,
+    status: handover_STATUS_MAP.SIGNED,
     entityCode: "DB",
     entityName: "PT Daya Buana",
     departmentCode: "TS",
@@ -282,11 +282,11 @@ export const MOCK_BAST_DOCUMENTS: BastDocumentRecord[] = [
     ],
   },
   {
-    id: "bast-abc-ho-2611-0003",
-    bastNumber: "BAST/ABC/HO/2611/0003",
-    verificationToken: "BAST-ABC-HO-2611-0003",
+    id: "handover-abc-ho-2611-0003",
+    handoverNumber: "HANDOVER/ABC/HO/2611/0003",
+    verificationToken: "handover-ABC-HO-2611-0003",
     docType: "HO",
-    status: BAST_STATUS_MAP.SIGNED,
+    status: handover_STATUS_MAP.SIGNED,
     entityCode: "ABC",
     entityName: "PT ABC",
     departmentCode: "HRD",
@@ -335,11 +335,11 @@ export const MOCK_BAST_DOCUMENTS: BastDocumentRecord[] = [
     ],
   },
   {
-    id: "bast-def-ln-2612-0002",
-    bastNumber: "BAST/DEF/LN/2612/0002",
-    verificationToken: "BAST-DEF-LN-2612-0002",
+    id: "handover-def-ln-2612-0002",
+    handoverNumber: "HANDOVER/DEF/LN/2612/0002",
+    verificationToken: "handover-DEF-LN-2612-0002",
     docType: "LN",
-    status: BAST_STATUS_MAP.REJECTED,
+    status: handover_STATUS_MAP.REJECTED,
     entityCode: "DEF",
     entityName: "PT DEF",
     departmentCode: "OPS",

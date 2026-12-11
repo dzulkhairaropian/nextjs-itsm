@@ -54,7 +54,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { useBastDocuments } from "@/modules/bast/bast-store";
+import { usehandoverDocuments } from "@/modules/HANDOVER/handover-store";
 import type { DemoAccountProfile } from "@/modules/iam/demo-session";
 import { useTickets } from "@/modules/itsm/ticket-store";
 
@@ -90,7 +90,7 @@ export function PortalShell({
     can,
   } = useAppAbility();
 
-  const basts = useBastDocuments();
+  const handovers = usehandoverDocuments();
   const tickets = useTickets();
 
   const isStaffView =
@@ -98,12 +98,12 @@ export function PortalShell({
 
   const pendingHandoversCount = useMemo(() => {
     const emailLower = session.email.toLowerCase();
-    return basts.filter(
+    return handovers.filter(
       (doc) =>
         doc.status.isPendingSignature &&
         (doc.receivedByEmail.toLowerCase() === emailLower || isStaffView),
     ).length;
-  }, [basts, isStaffView, session.email]);
+  }, [handovers, isStaffView, session.email]);
 
   const openTicketsCount = useMemo(() => {
     const emailLower = session.email.toLowerCase();
@@ -138,7 +138,7 @@ export function PortalShell({
       href: "/portal#handovers",
       icon: PenToolIcon,
       badge: pendingHandoversCount > 0 ? pendingHandoversCount : undefined,
-      permissionAny: ["bast:sign_own", "bast:issue", "bast:read"],
+      permissionAny: ["handover:sign_own", "handover:issue", "handover:read"],
     },
     {
       id: "tickets",
@@ -162,7 +162,7 @@ export function PortalShell({
       label: "Admin Dashboard",
       href: tenantHref("/dashboard"),
       icon: LayoutDashboardIcon,
-      permissionAny: ["assets:read", "tickets:manage", "bast:issue"],
+      permissionAny: ["assets:read", "tickets:manage", "handover:issue"],
     },
     {
       id: "admin-assets",
@@ -174,9 +174,9 @@ export function PortalShell({
     {
       id: "admin-handovers",
       label: "Handover Ledger",
-      href: tenantHref("/bast"),
+      href: tenantHref("/handover"),
       icon: FileCheck2Icon,
-      permissionAny: ["bast:issue", "bast:read"],
+      permissionAny: ["handover:issue", "handover:read"],
     },
     {
       id: "admin-tickets",
@@ -263,7 +263,7 @@ export function PortalShell({
                   const Icon = item.icon;
                   const isActive = item.exact
                     ? pathname === "/portal"
-                    : item.id === "handovers" && pathname.startsWith("/portal/bast");
+                    : item.id === "handovers" && pathname.startsWith("/portal/handover");
                   return (
                     <SidebarMenuItem key={item.id}>
                       <SidebarMenuButton

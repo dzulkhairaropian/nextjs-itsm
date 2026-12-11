@@ -39,7 +39,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { useBastDocuments } from "@/modules/bast/bast-store";
+import { usehandoverDocuments } from "@/modules/HANDOVER/handover-store";
 import { useAssets } from "@/modules/itam/asset-store";
 import { getDefaultUsefulLifeMonths } from "@/modules/itam/finance-utils";
 import { formatIdr } from "@/modules/itam/mock-assets";
@@ -176,7 +176,7 @@ export function OperationsCalendarView() {
   const tenant = useTenantScope();
   const tenantHref = useTenantHref();
   const assets = useAssets();
-  const basts = useBastDocuments();
+  const handovers = usehandoverDocuments();
   const licenses = useLicenses();
   const tickets = useTickets();
   const stockCounts = useStockCounts();
@@ -202,14 +202,14 @@ export function OperationsCalendarView() {
   const allEvents = useMemo(() => {
     const items: CalendarEventItem[] = [];
 
-    // Index active Handover BASTs by primary asset code for fallback dates
-    const bastByAssetTag = new Map<string, (typeof basts)[number]>();
-    for (const b of basts) {
+    // Index active Handover handovers by primary asset code for fallback dates
+    const handoverByAssetTag = new Map<string, (typeof handovers)[number]>();
+    for (const b of handovers) {
       if (tenant.companyCode && b.entityCode !== tenant.companyCode) continue;
       if (b.docType === "HO" || b.docType === "LN") {
         for (const item of b.items) {
-          if (item.itemKind === "asset" && !bastByAssetTag.has(item.primaryCode)) {
-            bastByAssetTag.set(item.primaryCode, b);
+          if (item.itemKind === "asset" && !handoverByAssetTag.has(item.primaryCode)) {
+            handoverByAssetTag.set(item.primaryCode, b);
           }
         }
       }
@@ -218,15 +218,15 @@ export function OperationsCalendarView() {
     for (const a of assets) {
       if (tenant.companyCode && a.entityCode !== tenant.companyCode) continue;
 
-      // 1. Checked Out Assets (Handover custody, linked BAST, or deployed fallback)
+      // 1. Checked Out Assets (Handover custody, linked handover, or deployed fallback)
       const handovers = a.custodyHistory.filter(
         (c) => c.eventType === "Handover",
       );
-      const matchedBast = bastByAssetTag.get(a.assetTag);
+      const matchedhandover = handoverByAssetTag.get(a.assetTag);
       const latestHandover = handovers[0];
       const checkoutDateIso =
         normalizeDatePrefix(latestHandover?.date) ??
-        normalizeDatePrefix(matchedBast?.issuedAt) ??
+        normalizeDatePrefix(matchedhandover?.issuedAt) ??
         (a.status.isDeployed
           ? normalizeDatePrefix(a.lastAuditAt) ??
             normalizeDatePrefix(a.purchaseDate)
@@ -236,7 +236,7 @@ export function OperationsCalendarView() {
         const holder =
           latestHandover?.target ??
           a.assignedUser ??
-          matchedBast?.receivedByName ??
+          matchedhandover?.receivedByName ??
           "Assigned Staff";
 
         items.push({
@@ -259,7 +259,7 @@ export function OperationsCalendarView() {
             { label: "Holder", value: holder },
             {
               label: "Handover Note",
-              value: latestHandover?.bastNumber ?? matchedBast?.bastNumber ?? "-",
+              value: latestHandover?.handoverNumber ?? matchedhandover?.handoverNumber ?? "-",
             },
             {
               label: "Expected Return",
@@ -369,13 +369,13 @@ export function OperationsCalendarView() {
       }
     }
 
-    // Include BAST Handovers not already matched above
-    for (const b of basts) {
+    // Include handover Handovers not already matched above
+    for (const b of handovers) {
       if (tenant.companyCode && b.entityCode !== tenant.companyCode) continue;
       if (b.docType !== "HO" && b.docType !== "LN") continue;
       const dateIso = normalizeDatePrefix(b.issuedAt);
       if (!dateIso) continue;
-      const firstAssetCode = b.items[0]?.primaryCode ?? b.bastNumber;
+      const firstAssetCode = b.items[0]?.primaryCode ?? b.handoverNumber;
       const duplicate = items.some(
         (ev) =>
           ev.filterGroup === "checked_out" &&
@@ -384,18 +384,18 @@ export function OperationsCalendarView() {
       );
       if (!duplicate) {
         items.push({
-          id: `bast-ho-${b.id}`,
+          id: `handover-ho-${b.id}`,
           date: dateIso,
           filterGroup: "checked_out",
           categoryLabel: b.docType === "LN" ? "Equipment Loan" : "Checked Out",
           badgeText: b.status.label,
           pillTitle: `Handover: ${firstAssetCode} -> ${b.receivedByName}`,
-          subtitle: b.bastNumber,
+          subtitle: b.handoverNumber,
           variant: "blue",
           entityCode: b.entityCode,
-          href: tenantHref(`/bast/${b.id}`),
+          href: tenantHref(`/HANDOVER/${b.id}`),
           details: [
-            { label: "Handover Note", value: b.bastNumber },
+            { label: "Handover Note", value: b.handoverNumber },
             { label: "Recipient", value: b.receivedByName },
             { label: "Issued At", value: b.issuedAt },
             { label: "Status", value: b.status.label },
@@ -524,7 +524,7 @@ export function OperationsCalendarView() {
     return items.sort((a, b) => a.date.localeCompare(b.date));
   }, [
     assets,
-    basts,
+    handovers,
     customEvents,
     licenses,
     stockCounts,

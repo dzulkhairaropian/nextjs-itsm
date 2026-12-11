@@ -159,7 +159,7 @@ export interface TicketActivityRecord {
    * and public audit summaries.
    */
   isPrivate: boolean;
-  kind: "comment" | "status_change" | "bast_linked";
+  kind: "comment" | "status_change" | "handover_linked";
   body: string;
   createdAt: string;
 }
@@ -185,8 +185,8 @@ export interface ServiceTicketRecord {
   linkedAssetId: string | null;
   linkedAssetTag: string | null;
   linkedAssetName: string | null;
-  linkedBastId: string | null;
-  linkedBastNumber: string | null;
+  linkedhandoverId: string | null;
+  linkedhandoverNumber: string | null;
   createdAtIso: string;
   firstResponseAtIso: string | null;
   resolvedAtIso: string | null;
@@ -323,8 +323,8 @@ export const MOCK_SERVICE_TICKETS: ServiceTicketRecord[] = [
     linkedAssetId: "db-nb-261207-007",
     linkedAssetTag: "DB/NB/261207/007",
     linkedAssetName: "Lenovo ThinkPad L14 Gen 4",
-    linkedBastId: "bast-db-ho-2612-0001",
-    linkedBastNumber: "BAST/DB/HO/2612/0001",
+    linkedhandoverId: "handover-db-ho-2612-0001",
+    linkedhandoverNumber: "HANDOVER/DB/HO/2612/0001",
     createdAtIso: "2026-12-07T02:00:00.000Z",
     firstResponseAtIso: "2026-12-07T02:18:00.000Z",
     resolvedAtIso: null,
@@ -338,8 +338,8 @@ export const MOCK_SERVICE_TICKETS: ServiceTicketRecord[] = [
         authorEmail: "rafi.pratama@pt-db.local",
         authorRole: "Technician",
         isPrivate: false,
-        kind: "bast_linked",
-        body: "Issued unified BAST/DB/HO/2612/0001 (ThinkPad L14 + Wireless Mouse + Backpack). Waiting for employee digital signature.",
+        kind: "handover_linked",
+        body: "Issued unified HANDOVER/DB/HO/2612/0001 (ThinkPad L14 + Wireless Mouse + Backpack). Waiting for employee digital signature.",
         createdAt: "2026-12-07 09:30",
       },
       {
@@ -376,8 +376,8 @@ export const MOCK_SERVICE_TICKETS: ServiceTicketRecord[] = [
     linkedAssetId: "db-nb-240209-008",
     linkedAssetTag: "DB/NB/240209/008",
     linkedAssetName: "Acer Nitro V15",
-    linkedBastId: null,
-    linkedBastNumber: null,
+    linkedhandoverId: null,
+    linkedhandoverNumber: null,
     createdAtIso: "2026-12-07T04:00:00.000Z",
     firstResponseAtIso: "2026-12-07T04:12:00.000Z",
     resolvedAtIso: null,
@@ -419,8 +419,8 @@ export const MOCK_SERVICE_TICKETS: ServiceTicketRecord[] = [
     linkedAssetId: "abc-nb-261102-003",
     linkedAssetTag: "ABC/NB/261102/003",
     linkedAssetName: "Dell Latitude 5440",
-    linkedBastId: null,
-    linkedBastNumber: null,
+    linkedhandoverId: null,
+    linkedhandoverNumber: null,
     createdAtIso: "2026-12-07T18:30:00.000Z",
     firstResponseAtIso: null,
     resolvedAtIso: null,
@@ -462,8 +462,8 @@ export const MOCK_SERVICE_TICKETS: ServiceTicketRecord[] = [
     linkedAssetId: null,
     linkedAssetTag: null,
     linkedAssetName: null,
-    linkedBastId: null,
-    linkedBastNumber: null,
+    linkedhandoverId: null,
+    linkedhandoverNumber: null,
     createdAtIso: "2026-12-05T03:00:00.000Z",
     firstResponseAtIso: "2026-12-05T03:45:00.000Z",
     resolvedAtIso: "2026-12-05T06:20:00.000Z",

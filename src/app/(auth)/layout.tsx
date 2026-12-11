@@ -24,7 +24,7 @@ const PLATFORM_PILLARS = [
     title: "Atomic Numbering & Handover Notes",
     description:
       "Combined handover documents for tracked hardware and consumables with digital signatures and verifiable codes.",
-    codes: ["DB/NB/261207/007", "DBNBFAT-001", "BAST/DB/HO/2612/0001"],
+    codes: ["DB/NB/261207/007", "DBNBFAT-001", "HANDOVER/DB/HO/2612/0001"],
   },
   {
     icon: LifeBuoyIcon,

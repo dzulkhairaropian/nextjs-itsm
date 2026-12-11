@@ -53,10 +53,10 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useTenantHref } from "@/components/tenant-context";
-import { downloadBastDocument } from "@/modules/bast/bast-document-export";
+import { downloadhandoverDocument } from "@/modules/HANDOVER/handover-document-export";
 import {
   checkinAssetInStore,
-  getNextBastNumber,
+  getNexthandoverNumber,
   getTodayIsoDate,
   useAssets,
 } from "@/modules/itam/asset-store";
@@ -125,7 +125,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
   const router = useRouter();
   const tenantHref = useTenantHref();
   const allAssets = useAssets();
-  const previewReturnBast = getNextBastNumber(allAssets, asset.entityCode, "RT");
+  const previewReturnhandover = getNexthandoverNumber(allAssets, asset.entityCode, "RT");
 
   const [returnLocation, setReturnLocation] = useState("IT Storage Room A");
   const [returnDeptPool, setReturnDeptPool] = useState("IT");
@@ -148,8 +148,8 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
 
   const isDeployed = asset.status.isDeployed;
   const previousHolder = asset.assignedUser ?? "Active Holder";
-  const latestHandoverBast =
-    asset.custodyHistory.find((c) => c.eventType === "Handover")?.bastNumber ??
+  const latestHandoverhandover =
+    asset.custodyHistory.find((c) => c.eventType === "Handover")?.handoverNumber ??
     "N/A";
 
   const locationOptions = useMemo(
@@ -211,14 +211,14 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
     const returnDeptName =
       returnDeptPool === "KEEP" ? undefined : deptObj?.name;
 
-    const issuedBast = checkinAssetInStore(asset.id, {
+    const issuedhandover = checkinAssetInStore(asset.id, {
       returnLocation,
       nextStatusCode,
       notes: fullNotes,
       returnDepartmentCode: returnDeptCode,
       returnDepartmentName: returnDeptName,
       checkinDate,
-      bastNumber: previewReturnBast,
+      handoverNumber: previewReturnhandover,
       maintenanceTicket:
         autoLogMaint && nextStatusCode !== "RTD"
           ? {
@@ -234,12 +234,12 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
     }
 
     toast.success(`Checked in ${asset.assetTag}`, {
-      description: `Returned by ${previousHolder} to ${returnLocation} (${issuedBast}).`,
+      description: `Returned by ${previousHolder} to ${returnLocation} (${issuedhandover}).`,
       action: {
         label: "Download Return Note",
         onClick: () =>
-          void downloadBastDocument({
-            bastNumber: issuedBast,
+          void downloadhandoverDocument({
+            handoverNumber: issuedhandover,
             docTypeLabel: "Return / Check-in Handover Note",
             date: checkinDate,
             entityCode: asset.entityCode,
@@ -318,7 +318,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
         </div>
 
         <Badge variant="outline" className="bg-card font-mono">
-          {previewReturnBast}
+          {previewReturnhandover}
         </Badge>
       </section>
 
@@ -596,7 +596,7 @@ export function AssetCheckinView({ asset }: { asset: AssetRecord }) {
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted-foreground">Handover Ref</span>
                 <span className="font-mono font-medium text-foreground tabular-nums">
-                  {latestHandoverBast}
+                  {latestHandoverhandover}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">

@@ -201,16 +201,16 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {ticket.linkedBastId ? (
+            {ticket.linkedhandoverId ? (
               <Button variant="outline" size="sm" asChild>
-                <Link href={tenantHref(`/bast/${ticket.linkedBastId}`)}>
+                <Link href={tenantHref(`/HANDOVER/${ticket.linkedhandoverId}`)}>
                   <FileCheck2Icon data-icon="inline-start" />
-                  View Handover ({ticket.linkedBastNumber})
+                  View Handover ({ticket.linkedhandoverNumber})
                 </Link>
               </Button>
             ) : (
               <Button size="sm" asChild>
-                <Link href={tenantHref(`/bast/new?ticketId=${ticket.id}`)}>
+                <Link href={tenantHref(`/HANDOVER/new?ticketId=${ticket.id}`)}>
                   <FileCheck2Icon data-icon="inline-start" />
                   Issue Handover Note
                 </Link>
@@ -526,13 +526,13 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
               <Separator />
               <div>
                 <span className="text-muted-foreground">Linked Handover</span>
-                {ticket.linkedBastId && ticket.linkedBastNumber ? (
+                {ticket.linkedhandoverId && ticket.linkedhandoverNumber ? (
                   <Link
-                    href={tenantHref(`/bast/${ticket.linkedBastId}`)}
+                    href={tenantHref(`/HANDOVER/${ticket.linkedhandoverId}`)}
                     className="mt-1 flex items-center gap-2 rounded-lg border border-border bg-(--pastel-mint) p-2.5 font-mono text-xs font-semibold text-(--status-emerald-fg) hover:underline"
                   >
                     <FileCheck2Icon className="size-4 shrink-0" />
-                    {ticket.linkedBastNumber}
+                    {ticket.linkedhandoverNumber}
                   </Link>
                 ) : (
                   <Button
@@ -541,7 +541,7 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketRecord }) {
                     className="mt-1.5 w-full"
                     asChild
                   >
-                    <Link href={tenantHref(`/bast/new?ticketId=${ticket.id}`)}>
+                    <Link href={tenantHref(`/HANDOVER/new?ticketId=${ticket.id}`)}>
                       <FileCheck2Icon data-icon="inline-start" />
                       Issue Handover Note
                     </Link>

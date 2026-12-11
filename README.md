@@ -13,10 +13,10 @@ Unified **IT Service Management (ITSM)** and **IT Asset Management (ITAM)** plat
   - **IT Assets (`src/modules/itam/`):**
     - `/assets` — Inventory & Custody Registry (TanStack Table v8, Status Board, Quick Inspect Sheet, QR Labels, Formula-Safe CSV Export)
     - `/assets/replacements` — Replacements Planner (lifecycle threshold tuning, EOL/warranty forecast, CapEx budget, one-click Clone or Retire)
-    - `/assets/transactions` — Asset Transactions Ledger (Handover/BAST, Check-in, Transfer, Audit, Maintenance stream + quick modals)
+    - `/assets/transactions` — Asset Transactions Ledger (Handover/handover, Check-in, Transfer, Audit, Maintenance stream + quick modals)
     - `/assets/transfers` — Asset Transfers & Relocations (inter-location, department, inter-entity workflow with live asset placement updates)
     - `/assets/new` — Single & Bulk Asset Intake with Atomic Code preview, `?clone=` prefill, and `dummy_sn_...` S/N randomizer
-    - `/assets/[id]` & `/assets/[id]/edit` — Full Asset Lifecycle Workspace (Specs, Custody & BAST, Maintenance & TCO, Components, Tickets, Audit Trail) and Edit form
+    - `/assets/[id]` & `/assets/[id]/edit` — Full Asset Lifecycle Workspace (Specs, Custody & handover, Maintenance & TCO, Components, Tickets, Audit Trail) and Edit form
   - **Settings & Branding:**
     - `/settings/appearance` (and `/settings` redirect) — Live workspace customization for App Name, Brand Mark Icon, 5 Pastel Palettes + Custom Hex Generator (Light & Twilight Dark), Corner Radius, and Font Pairing (`Plus Jakarta Sans`, `Inter`, `DM Sans`, `Nunito Sans`, `JetBrains Mono`, `IBM Plex Mono`, `Fira Code`)
 - **Employee Portal (`(portal)`):**

@@ -39,28 +39,28 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  signOrRejectBastInStore,
-  useBastDocuments,
-} from "@/modules/bast/bast-store";
-import { transitionBastFromUiAction } from "@/modules/bast/ui-actions";
-import type { SignatureStroke } from "@/modules/bast/mock-bast";
+  signOrRejecthandoverInStore,
+  usehandoverDocuments,
+} from "@/modules/HANDOVER/handover-store";
+import { transitionhandoverFromUiAction } from "@/modules/HANDOVER/ui-actions";
+import type { SignatureStroke } from "@/modules/HANDOVER/mock-handover";
 import type { DemoAccountProfile } from "@/modules/iam/demo-session";
-import { BastStatusBadge, BastTypeBadge } from "./bast-badges";
+import { handoverStatusBadge, handoverTypeBadge } from "./handover-badges";
 import { SignaturePad, SignaturePreviewCanvas } from "./signature-pad";
 
-export function BastPortalSignView({
-  bastId,
+export function handoverPortalSignView({
+  handoverId,
   session,
 }: {
-  bastId: string;
+  handoverId: string;
   session: DemoAccountProfile;
 }) {
   const router = useRouter();
-  const docs = useBastDocuments();
+  const docs = usehandoverDocuments();
   const doc = docs.find(
     (d) =>
-      d.id === bastId ||
-      d.verificationToken.toLowerCase() === bastId.toLowerCase(),
+      d.id === handoverId ||
+      d.verificationToken.toLowerCase() === handoverId.toLowerCase(),
   );
 
   const [signatureData, setSignatureData] = useState<{
@@ -76,7 +76,7 @@ export function BastPortalSignView({
         <CardHeader>
           <CardTitle>Handover Note Not Found</CardTitle>
           <CardDescription>
-            No handover note matching &ldquo;{bastId}&rdquo; was found.
+            No handover note matching &ldquo;{handoverId}&rdquo; was found.
           </CardDescription>
         </CardHeader>
         <CardFooter>
@@ -98,8 +98,8 @@ export function BastPortalSignView({
 
   async function handleConfirmSign() {
     if (!doc) return;
-    const dbRes = await transitionBastFromUiAction({
-      bastIdOrNumber: doc.id,
+    const dbRes = await transitionhandoverFromUiAction({
+      handoverIdOrNumber: doc.id,
       decision: "signed",
       signature: signatureData,
     });
@@ -108,7 +108,7 @@ export function BastPortalSignView({
       return;
     }
 
-    const res = signOrRejectBastInStore(doc.id, "signed", {
+    const res = signOrRejecthandoverInStore(doc.id, "signed", {
       actorEmail: session.email,
       actorName: session.name,
       isAdminWitness,
@@ -121,7 +121,7 @@ export function BastPortalSignView({
     if (dbRes.persisted) {
       router.refresh();
     }
-    toast.success(`Signed ${doc.bastNumber}`, {
+    toast.success(`Signed ${doc.handoverNumber}`, {
       description: dbRes.persisted
         ? "Digital signature archived to MinIO & locked in PostgreSQL."
         : "Digital handover signature saved and verified.",
@@ -134,8 +134,8 @@ export function BastPortalSignView({
       toast.error("Enter a rejection reason.");
       return;
     }
-    const dbRes = await transitionBastFromUiAction({
-      bastIdOrNumber: doc.id,
+    const dbRes = await transitionhandoverFromUiAction({
+      handoverIdOrNumber: doc.id,
       decision: "rejected",
       reason: rejectReason,
     });
@@ -144,7 +144,7 @@ export function BastPortalSignView({
       return;
     }
 
-    const res = signOrRejectBastInStore(doc.id, "rejected", {
+    const res = signOrRejecthandoverInStore(doc.id, "rejected", {
       actorEmail: session.email,
       actorName: session.name,
       isAdminWitness,
@@ -157,7 +157,7 @@ export function BastPortalSignView({
     if (dbRes.persisted) {
       router.refresh();
     }
-    toast.success(`Rejected ${doc.bastNumber}`, {
+    toast.success(`Rejected ${doc.handoverNumber}`, {
       description: "Assigned items & consumable stock rolled back safely.",
     });
     setRejectOpen(false);
@@ -177,7 +177,7 @@ export function BastPortalSignView({
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" asChild>
             <a
-              href={`/api/pdf/bast/${encodeURIComponent(doc.id)}?download=1`}
+              href={`/api/pdf/HANDOVER/${encodeURIComponent(doc.id)}?download=1`}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -187,7 +187,7 @@ export function BastPortalSignView({
           </Button>
           {isAdminWitness ? (
             <Button variant="outline" size="sm" asChild>
-              <Link href={`/c/${doc.entityCode}/bast/${doc.id}`}>
+              <Link href={`/c/${doc.entityCode}/HANDOVER/${doc.id}`}>
                 View in Admin Console
               </Link>
             </Button>
@@ -204,7 +204,7 @@ export function BastPortalSignView({
               </span>
               <div>
                 <CardTitle className="font-mono text-lg tabular-nums">
-                  {doc.bastNumber}
+                  {doc.handoverNumber}
                 </CardTitle>
                 <CardDescription>
                   {doc.entityName} · Issued {doc.issuedAt} by {doc.issuedByName}
@@ -212,8 +212,8 @@ export function BastPortalSignView({
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <BastTypeBadge docType={doc.docType} />
-              <BastStatusBadge status={doc.status} />
+              <handoverTypeBadge docType={doc.docType} />
+              <handoverStatusBadge status={doc.status} />
             </div>
           </div>
         </CardHeader>
@@ -354,7 +354,7 @@ export function BastPortalSignView({
       <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Reject {doc.bastNumber}?</DialogTitle>
+            <DialogTitle>Reject {doc.handoverNumber}?</DialogTitle>
             <DialogDescription>
               All hardware and consumable items in this handover note will be returned to
               warehouse stock automatically.

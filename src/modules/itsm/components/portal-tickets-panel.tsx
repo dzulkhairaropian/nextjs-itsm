@@ -195,12 +195,12 @@ export function PortalTicketsPanel({
                       <Badge variant="outline" className="text-[10px]">
                         {t.category}
                       </Badge>
-                      {t.linkedBastNumber ? (
+                      {t.linkedhandoverNumber ? (
                         <Link
-                          href={`/portal/bast/${t.linkedBastId}`}
+                          href={`/portal/HANDOVER/${t.linkedhandoverId}`}
                           className="font-mono text-primary hover:underline"
                         >
-                          Handover: {t.linkedBastNumber}
+                          Handover: {t.linkedhandoverNumber}
                         </Link>
                       ) : null}
                     </div>

@@ -101,7 +101,7 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
           { label: "IT Assets", path: "/dashboard/assets", requiredPermission: "assets:read" },
           { label: "Consumables & Parts", path: "/dashboard/inventory", requiredPermission: "consumables:read" },
           { label: "Licenses & Seats", path: "/dashboard/licenses", requiredPermission: "licenses:read" },
-          { label: "Service Desk & BAST", path: "/dashboard/service-desk", requiredPermission: "tickets:read" },
+          { label: "Service Desk & handover", path: "/dashboard/service-desk", requiredPermission: "tickets:read" },
           { label: "Financial & Depreciation", path: "/dashboard/finance", requiredPermission: "assets:read" },
         ],
       },
@@ -177,13 +177,13 @@ const SIDEBAR_GROUPS: Array<{ label: string; items: SidebarNavItem[] }> = [
       },
       {
         label: "Handover Notes",
-        path: "/bast",
-        matchPrefix: "/bast",
+        path: "/handover",
+        matchPrefix: "/handover",
         icon: FileCheck2Icon,
-        requiredPermission: "bast:read",
+        requiredPermission: "handover:read",
         subItems: [
-          { label: "Handover Ledger", path: "/bast" },
-          { label: "New Handover Note", path: "/bast/new", requiredPermission: "bast:write" },
+          { label: "Handover Ledger", path: "/handover" },
+          { label: "New Handover Note", path: "/HANDOVER/new", requiredPermission: "handover:write" },
         ],
       },
       {

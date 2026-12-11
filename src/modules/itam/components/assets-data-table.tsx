@@ -248,7 +248,7 @@ export function AssetsDataTable() {
         (asset.notes?.toLowerCase().includes(q) ?? false) ||
         asset.departmentName.toLowerCase().includes(q) ||
         asset.custodyHistory.some((c) =>
-          (c.bastNumber ?? "").toLowerCase().includes(q),
+          (c.handoverNumber ?? "").toLowerCase().includes(q),
         ) ||
         asset.linkedTickets.some((t) => t.code.toLowerCase().includes(q))
       );
@@ -338,7 +338,7 @@ export function AssetsDataTable() {
         header: "Custody & Handover",
         cell: ({ row }) => {
           const asset = row.original;
-          const latestBast = asset.custodyHistory[0]?.bastNumber ?? null;
+          const latesthandover = asset.custodyHistory[0]?.handoverNumber ?? null;
           const prevHolder = getPreviousAssetHolder(asset);
 
           return (
@@ -355,7 +355,7 @@ export function AssetsDataTable() {
                   {asset.assignedUser ?? asset.locationName}
                 </span>
                 <span className="truncate font-mono text-xs text-muted-foreground tabular-nums">
-                  {latestBast ?? asset.departmentName}
+                  {latesthandover ?? asset.departmentName}
                 </span>
                 {prevHolder ? (
                   <span className="truncate text-[11px] font-medium text-primary">

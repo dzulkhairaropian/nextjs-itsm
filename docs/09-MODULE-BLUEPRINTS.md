@@ -6,7 +6,7 @@ Dokumen ini menjadi *reference implementation guide* saat Anda mulai menulis kod
 
 ## 1. `src/core/module-registry.ts` — Kontrak Plug-and-Play
 
-Setiap modul (mis. `itam`, `consumables`, `bast`, `itsm`, dan nanti `ga-assets`) mendaftarkan definisinya ke registry tanpa membuat modul inti bergantung langsung padanya:
+Setiap modul (mis. `itam`, `consumables`, `handover`, `itsm`, dan nanti `ga-assets`) mendaftarkan definisinya ke registry tanpa membuat modul inti bergantung langsung padanya:
 
 ```ts
 export interface NavItemDef {
@@ -17,21 +17,21 @@ export interface NavItemDef {
   requiredPermission: string;
 }
 
-export interface BastItemProvider {
+export interface handoverItemProvider {
   itemType: string; // 'asset' | 'consumable' | 'accessory' | 'license_seat' | 'ga_asset'
   label: string;
-  searchAvailable: (ctx: DbTx, entityId: string, q: string) => Promise<BastSelectableItem[]>;
+  searchAvailable: (ctx: DbTx, entityId: string, q: string) => Promise<handoverSelectableItem[]>;
   reserveOrDeduct: (ctx: DbTx, itemId: string, qty: number, targetUserId: string) => Promise<void>;
   rollbackOnReject: (ctx: DbTx, itemId: string, qty: number) => Promise<void>;
 }
 
 export interface AppModuleDefinition {
-  id: string; // 'itam' | 'consumables' | 'bast' | 'itsm' | 'ga-assets'
+  id: string; // 'itam' | 'consumables' | 'handover' | 'itsm' | 'ga-assets'
   navItems: NavItemDef[];
-  bastProviders?: BastItemProvider[];
+  handoverProviders?: handoverItemProvider[];
 }
 ```
-- **Manfaat Nyata:** Ketika nanti Anda siap mengerjakan **General Affairs (`ga-assets`)**, cukup buat `src/modules/ga-assets/module.ts` yang mengimplementasikan `BastItemProvider`, lalu tambahkan `ga-assets` ke `ENABLED_MODULES`. Modul `bast` otomatis bisa memilih aset GA tanpa 1 baris pun perubahan di `src/modules/bast/`!
+- **Manfaat Nyata:** Ketika nanti Anda siap mengerjakan **General Affairs (`ga-assets`)**, cukup buat `src/modules/ga-assets/module.ts` yang mengimplementasikan `handoverItemProvider`, lalu tambahkan `ga-assets` ke `ENABLED_MODULES`. Modul `handover` otomatis bisa memilih aset GA tanpa 1 baris pun perubahan di `src/modules/HANDOVER/`!
 
 ---
 
@@ -88,7 +88,7 @@ export function toSafeFilename(code: string): string {
 }
 // Contoh:
 // toSafeFilename('DB/NB/261207/007')     => 'DB-NB-261207-007'
-// toSafeFilename('BAST/DB/HO/2612/0001') => 'BAST-DB-HO-2612-0001'
+// toSafeFilename('HANDOVER/DB/HO/2612/0001') => 'handover-DB-HO-2612-0001'
 ```
 
 ### 3.2 Contoh Alokasi Batch Atomik
@@ -110,18 +110,18 @@ const startSeq = endSeq - count + 1;
 
 ---
 
-## 4. `src/modules/bast/bast.service.ts` — Alur Transaksional & Anti-Replay Rollback
+## 4. `src/modules/HANDOVER/handover.service.ts` — Alur Transaksional & Anti-Replay Rollback
 
-1. **`issueBast(actor, input)`**:
+1. **`issuehandover(actor, input)`**:
    - Validasi `targetEntityId` via `assertAllowedEntity()`.
    - Verifikasi **Same-Entity Invariant**: seluruh `receivedById`, `departmentId`, dan setiap `itemId` di `input.items` berasal dari `targetEntityId` (atau master `is_recursive`).
-   - Generate `bastNumber` (`BAST/{ENTITY_CODE}/{BAST_TYPE_CODE}/{YYMM}/{SEQ:4}`, mis. `BAST/DB/HO/2612/0001`).
-   - Untuk setiap item: delegasikan ke `BastItemProvider` (kunci row `FOR UPDATE`, cek `status.is_deployable && assigned_id === null` untuk asset atau `qty_available >= qty` untuk consumable, lalu update state & catat `custody_transactions`).
-   - Simpan `bast_documents` (`status = pending_signature` atau `signed` jika langsung selesai) + `bast_items` + `audit_events`.
-2. **`signOrRejectBast(actor, bastId, decision, signaturePayload)`**:
-   - Kunci baris `bast_documents` dengan `FOR UPDATE`.
+   - Generate `handoverNumber` (`HANDOVER/{ENTITY_CODE}/{handover_TYPE_CODE}/{YYMM}/{SEQ:4}`, mis. `HANDOVER/DB/HO/2612/0001`).
+   - Untuk setiap item: delegasikan ke `handoverItemProvider` (kunci row `FOR UPDATE`, cek `status.is_deployable && assigned_id === null` untuk asset atau `qty_available >= qty` untuk consumable, lalu update state & catat `custody_transactions`).
+   - Simpan `handover_documents` (`status = pending_signature` atau `signed` jika langsung selesai) + `handover_items` + `audit_events`.
+2. **`signOrRejecthandover(actor, handoverId, decision, signaturePayload)`**:
+   - Kunci baris `handover_documents` dengan `FOR UPDATE`.
    - Cek status saat ini wajib berflag *pending signature* — **tolak jika sudah `signed`, `rejected`, atau `void`** (mencegah *double-rollback* stok consumable!).
-   - Verifikasi otorisasi penandatangan (`bast.receivedById === actor.userId` di portal, atau saksi terotorisasi untuk tanda tangan tatap muka).
+   - Verifikasi otorisasi penandatangan (`handover.receivedById === actor.userId` di portal, atau saksi terotorisasi untuk tanda tangan tatap muka).
    - Validasi `signaturePayload` hanya JSON stroke / base64 PNG (tolak SVG).
    - Jika `decision === 'rejected'`: panggil `provider.rollbackOnReject(...)` untuk mengembalikan status aset & stok `consumables.qty_available` di dalam transaksi yang sama.
 
@@ -143,6 +143,6 @@ Data awal yang langsung dibuat saat menjalankan `npm run db:seed`:
    - `REPAIR` (`In Repair`, `icon: 'wrench'`, `color_tone: 'amber'`, `is_in_repair: true`)
    - `BROKEN` (`Broken`, `icon: 'alert-octagon'`, `color_tone: 'rose'`, `is_broken: true`)
    - `DISPOSED` (`Disposed`, `icon: 'archive'`, `color_tone: 'stone'`, `is_terminal: true`)
-   - Status Tiket (`NEW`, `IN_PROGRESS`, `PENDING` dengan `is_paused: true`, `RESOLVED`, `CLOSED` dengan `is_closed: true`) & Status BAST (`DRAFT`, `PENDING_SIG`, `SIGNED`, `REJECTED`, `VOID`).
+   - Status Tiket (`NEW`, `IN_PROGRESS`, `PENDING` dengan `is_paused: true`, `RESOLVED`, `CLOSED` dengan `is_closed: true`) & Status handover (`DRAFT`, `PENDING_SIG`, `SIGNED`, `REJECTED`, `VOID`).
 5. **Priorities (Icon + Tone + SLA):** `P1_CRIT` (`flame`, `rose`, TTO `15m`, TTR `240m`), `P2_HIGH` (`arrow-up`, `amber`, TTO `30m`, TTR `480m`), `P3_MED` (`minus`, `sky`, TTO `60m`, TTR `1440m`), `P4_LOW` (`arrow-down`, `stone`, TTO `120m`, TTR `2880m`).
-6. **Numbering Rules:** Default pattern untuk `asset_tag`, `device_name`, `bast_number`, `consumable_sku`, `ticket_code`, dan `stock_count_number`.
+6. **Numbering Rules:** Default pattern untuk `asset_tag`, `device_name`, `handover_number`, `consumable_sku`, `ticket_code`, dan `stock_count_number`.

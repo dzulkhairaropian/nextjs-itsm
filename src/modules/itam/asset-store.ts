@@ -158,19 +158,19 @@ export function getNextDeviceSequence(
   return maxSeq + 1;
 }
 
-export function getNextBastNumber(
+export function getNexthandoverNumber(
   assets: AssetRecord[],
   entityCode: string,
   typeCode: "HO" | "RT",
 ): string {
   const yymm = getTodayIsoDate().replaceAll("-", "").slice(2, 6);
-  const prefix = `BAST/${entityCode}/${typeCode}/${yymm}/`;
+  const prefix = `HANDOVER/${entityCode}/${typeCode}/${yymm}/`;
   let maxSeq = 0;
   for (const asset of assets) {
     for (const event of asset.custodyHistory) {
-      if (event.bastNumber && event.bastNumber.startsWith(prefix)) {
+      if (event.handoverNumber && event.handoverNumber.startsWith(prefix)) {
         const seq = Number.parseInt(
-          event.bastNumber.slice(prefix.length),
+          event.handoverNumber.slice(prefix.length),
           10,
         );
         if (Number.isFinite(seq) && seq > maxSeq) {
@@ -267,7 +267,7 @@ export function checkoutAssetInStore(
     departmentCode: string;
     departmentName: string;
     locationName: string;
-    bastNumber: string;
+    handoverNumber: string;
     notes: string;
     nextDeviceName?: string | null;
     supervisorName?: string | null;
@@ -295,7 +295,7 @@ export function checkoutAssetInStore(
     extraMeta.push(`Bundled supplies: ${input.bundledSummary.trim()}`);
   }
   const baseNotes =
-    input.notes.trim() || "Handed over via BAST checkout flow.";
+    input.notes.trim() || "Handed over via handover checkout flow.";
   const combinedNotes = extraMeta.length
     ? `${baseNotes} (${extraMeta.join(" · ")})`
     : baseNotes;
@@ -306,7 +306,7 @@ export function checkoutAssetInStore(
       const custodyEvent: AssetCustodyRecord = {
         id: `CUS-${Date.now()}`,
         eventType: "Handover",
-        bastNumber: input.bastNumber,
+        handoverNumber: input.handoverNumber,
         actor: "Admin Demo",
         target: `${input.assignedUser} (${input.departmentCode})`,
         date: today,
@@ -315,11 +315,11 @@ export function checkoutAssetInStore(
       const auditEvent: AssetAuditRecord = {
         id: `AUD-${Date.now()}`,
         action: isTemporaryLoan
-          ? "Temporary loan & BAST issued"
-          : "Checkout & BAST issued",
+          ? "Temporary loan & handover issued"
+          : "Checkout & handover issued",
         actor: "Admin Demo",
         timestamp,
-        detail: `Assigned to ${input.assignedUser} at ${input.locationName} (${input.bastNumber}).`,
+        detail: `Assigned to ${input.assignedUser} at ${input.locationName} (${input.handoverNumber}).`,
       };
       return {
         ...asset,
@@ -346,7 +346,7 @@ export function checkinAssetInStore(
     returnDepartmentCode?: string;
     returnDepartmentName?: string;
     checkinDate?: string;
-    bastNumber?: string;
+    handoverNumber?: string;
     maintenanceTicket?: {
       type: string;
       vendor: string;
@@ -359,21 +359,21 @@ export function checkinAssetInStore(
   const today = input.checkinDate?.trim() || getTodayIsoDate();
   const timestamp = getFormattedTimestamp();
   const nextStatus = ASSET_STATUS_MAP[input.nextStatusCode];
-  let issuedBast = "";
+  let issuedhandover = "";
 
   writeSnapshot(
     current.map((asset) => {
       if (asset.id !== id) return asset;
       const previousHolder = asset.assignedUser ?? "Previous Holder";
-      const bastNumber =
-        input.bastNumber?.trim() ||
-        getNextBastNumber(current, asset.entityCode, "RT");
-      issuedBast = bastNumber;
+      const handoverNumber =
+        input.handoverNumber?.trim() ||
+        getNexthandoverNumber(current, asset.entityCode, "RT");
+      issuedhandover = handoverNumber;
 
       const custodyEvent: AssetCustodyRecord = {
         id: `CUS-${Date.now()}`,
         eventType: "Return",
-        bastNumber,
+        handoverNumber,
         actor: "Admin Demo",
         target: `${input.returnLocation} (from ${previousHolder})`,
         date: today,
@@ -386,7 +386,7 @@ export function checkinAssetInStore(
         action: "Asset checked in",
         actor: "Admin Demo",
         timestamp,
-        detail: `Returned by ${previousHolder} to ${input.returnLocation} (${bastNumber}); status set to ${nextStatus.label}.`,
+        detail: `Returned by ${previousHolder} to ${input.returnLocation} (${handoverNumber}); status set to ${nextStatus.label}.`,
       };
       const nextMaint = input.maintenanceTicket
         ? [
@@ -417,7 +417,7 @@ export function checkinAssetInStore(
     }),
   );
 
-  return issuedBast;
+  return issuedhandover;
 }
 
 export function addMaintenanceLogInStore(
@@ -473,7 +473,7 @@ export function markAssetAuditedInStore(id: string, notes?: string): void {
       const custodyEvent: AssetCustodyRecord = {
         id: `CUS-${Date.now()}`,
         eventType: "Audit",
-        bastNumber: null,
+        handoverNumber: null,
         actor: "Admin Demo",
         target: asset.locationName,
         date: today,
@@ -511,7 +511,7 @@ export function retireAssetInStore(id: string, reason?: string): void {
             {
               id: `CUS-${Date.now()}`,
               eventType: "Return",
-              bastNumber: null,
+              handoverNumber: null,
               actor: "Admin Demo",
               target: `${asset.locationName} (from ${previousHolder})`,
               date: today,
@@ -735,7 +735,7 @@ function applyAssetTransferMutation(transfer: AssetTransferRecord) {
       const custodyEvent: AssetCustodyRecord = {
         id: `CUS-${Date.now()}`,
         eventType: "Transfer",
-        bastNumber: transfer.transferNumber,
+        handoverNumber: transfer.transferNumber,
         actor: "Admin Demo",
         target: `${transfer.toEntityCode} · ${transfer.toDepartmentCode} · ${transfer.toLocation}`,
         date: today,

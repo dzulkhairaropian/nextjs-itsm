@@ -7,7 +7,7 @@ import {
   resolveWorkspaceQueryContext,
 } from "@/core/auth/action-context";
 import { withDbContext } from "@/core/scope";
-import { bastDocuments } from "@/modules/bast/schema";
+import { handoverDocuments } from "@/modules/HANDOVER/schema";
 import { entities } from "@/modules/org/schema";
 import type {
   AssetKitRecord,
@@ -48,12 +48,12 @@ export async function loadWorkspaceRequestsForCurrentActor(
         .from(assetRequests)
         .orderBy(desc(assetRequests.createdAt));
       const entityRows = await tx.select().from(entities);
-      const bastRows = await tx
-        .select({ id: bastDocuments.id, bastNumber: bastDocuments.bastNumber })
-        .from(bastDocuments);
+      const handoverRows = await tx
+        .select({ id: handoverDocuments.id, handoverNumber: handoverDocuments.handoverNumber })
+        .from(handoverDocuments);
 
       const entityById = new Map(entityRows.map((e) => [e.id, e]));
-      const bastById = new Map(bastRows.map((b) => [b.id, b.bastNumber]));
+      const handoverById = new Map(handoverRows.map((b) => [b.id, b.handoverNumber]));
 
       return rows.map((row) => {
         const entity = entityById.get(row.entityId);
@@ -75,8 +75,8 @@ export async function loadWorkspaceRequestsForCurrentActor(
             ? row.reviewedAt.toISOString().slice(0, 16).replace("T", " ")
             : null,
           reviewNotes: row.reviewNotes,
-          linkedBastNumber: row.linkedBastId
-            ? (bastById.get(row.linkedBastId) ?? null)
+          linkedhandoverNumber: row.linkedhandoverId
+            ? (handoverById.get(row.linkedhandoverId) ?? null)
             : null,
           createdAt: row.createdAt.toISOString().slice(0, 16).replace("T", " "),
         };

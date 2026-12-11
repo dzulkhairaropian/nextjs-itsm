@@ -147,12 +147,12 @@ export function getNextConsumableSku(
   return `${prefix}${String(maxSeq + 1).padStart(3, "0")}`;
 }
 
-export function getNextConsumableBastNumber(
+export function getNextConsumablehandoverNumber(
   items: ConsumableRecord[],
   entityCode: string,
 ): string {
   const yymm = getTodayIsoDate().replaceAll("-", "").slice(2, 6);
-  const prefix = `BAST/${entityCode}/CON/${yymm}/`;
+  const prefix = `HANDOVER/${entityCode}/CON/${yymm}/`;
   let maxSeq = 0;
   for (const item of items) {
     for (const mov of item.movements) {
@@ -268,18 +268,18 @@ export function issueConsumableInStore(
       const nextBalance = Math.max(0, item.qtyAvailable - qtyOut);
       const movement: ConsumableMovementRecord = {
         id: `mov-${Date.now()}`,
-        type: "Issue / BAST",
+        type: "Issue / handover",
         qtyDelta: -qtyOut,
         balanceAfter: nextBalance,
         referenceNo:
           input.referenceNo.trim() ||
-          getNextConsumableBastNumber(current, item.entityCode),
+          getNextConsumablehandoverNumber(current, item.entityCode),
         actor: "Admin Demo",
         recipientOrSource: input.recipient.trim() || "Employee Handover",
         date: today,
         notes:
           input.notes.trim() ||
-          `Issued ${qtyOut} ${item.unit} via consumable BAST.`,
+          `Issued ${qtyOut} ${item.unit} via consumable handover.`,
       };
       return {
         ...item,

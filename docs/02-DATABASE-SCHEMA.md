@@ -17,10 +17,10 @@ Dokumen ini merangkum desain database PostgreSQL dengan **3 prinsip utama** hasi
 ## 1. Peta Modul Tabel (~48 Tabel Inti)
 
 ### A. Organisasi & IAM (`src/db/schema/org.ts` & `iam.ts`)
-- `entities`: Hierarki pohon **Group → Company (PT) → Branch** (`entity_kind`: `'group' | 'company' | 'branch'`, `code` unik mis. `GRPA`, `ABC`, `DEF`, `DB`, `path` `ltree`, `logo_url` untuk kop surat BAST).
+- `entities`: Hierarki pohon **Group → Company (PT) → Branch** (`entity_kind`: `'group' | 'company' | 'branch'`, `code` unik mis. `GRPA`, `ABC`, `DEF`, `DB`, `path` `ltree`, `logo_url` untuk kop surat handover).
 - `locations`: Lokasi hierarkis per PT (`path` `ltree`).
 - `departments`: Departemen per PT dengan kolom `code` wajib (mis. `FAT`, `IT`, `HRD`) untuk generator `Device Name`.
-- `positions`: Jabatan karyawan (dari `assetika`, berguna untuk penandatangan BAST).
+- `positions`: Jabatan karyawan (dari `assetika`, berguna untuk penandatangan handover).
 - `users`, `groups`, `group_users`, `roles`, `user_role_assignments`, `api_tokens`.
 
 ### B. Master Data Dinamis & Zero-Enum Lookups (`src/db/schema/master.ts`)
@@ -35,7 +35,7 @@ Dokumen ini merangkum desain database PostgreSQL dengan **3 prinsip utama** hasi
 - `transaction_types`: Tipe transaksi stok (`stock_direction`: `-1 | 0 | +1`).
 - `custom_fieldsets`, `custom_fields`, `asset_definitions` (ala GLPI 11 untuk tipe CI baru tanpa `ALTER TABLE`).
 - `products` (ala `assetika` + `AssetModel` Snipe-IT): Memiliki `product_code` (mis. `NB`, `PC`, `MON`, `VEH`), `product_scope` (`it_asset | ga_asset | consumable | component`), `is_recursive` (bisa dipakai lintas PT di 1 Group).
-- `numbering_rules` & `numbering_sequences`: Engine template kode (`asset_tag`, `device_name`, `bast_number`, `ticket_number`, `component_tag`).
+- `numbering_rules` & `numbering_sequences`: Engine template kode (`asset_tag`, `device_name`, `handover_number`, `ticket_number`, `component_tag`).
 
 ### C. Resources: ITAM, GA Assets, Pools & Kits (`src/db/schema/itam.ts`)
 - `assets`: Menampung **IT Assets** dan **GA Assets** (atau dipisahkan ekstensi `ga_asset_details` untuk atribut khusus kendaraan seperti `plate_number`, `plate_expiry_date`, `stnk_expiry`, `kir_expiry` ala `GaAssetVehicle` di `assetika`).
@@ -44,9 +44,9 @@ Dokumen ini merangkum desain database PostgreSQL dengan **3 prinsip utama** hasi
 - `accessories`, `components`, `consumables` (dengan `unit`, `qty_available`, `min_amt`).
 - `kits` & `kit_items` (Predefined bundles untuk onboarding).
 
-### D. REA Events: Custody, BAST, Transfer, Audit, Maintenance (`src/db/schema/events.ts`)
+### D. REA Events: Custody, handover, Transfer, Audit, Maintenance (`src/db/schema/events.ts`)
 - `custody_transactions`: Ledger keluar/masuk/pakai seluruh resource (`asset`, `consumable`, `accessory`, `component`, `license_seat`).
-- `bast_documents` & `bast_items`: Dokumen BAST terpadu yang bisa memuat **campuran Asset + Consumable + Accessory + License** sekaligus (`handover | return | transfer | consumable_issue`), tanda tangan Pihak 1 & Pihak 2, foto bukti, `verification_token` QR, dan tautan ke `ticket_id`.
+- `handover_documents` & `handover_items`: Dokumen handover terpadu yang bisa memuat **campuran Asset + Consumable + Accessory + License** sekaligus (`handover | return | transfer | consumable_issue`), tanda tangan Pihak 1 & Pihak 2, foto bukti, `verification_token` QR, dan tautan ke `ticket_id`.
 - `asset_transfers`: Mutasi aset lintas PT / Departemen / Lokasi dengan alur approval (dari `assetika`).
 - `maintenances`: Riwayat servis IT & GA (`maintenance_types`, biaya, garansi, TCO).
 - `stock_counts` & `stock_count_items`: Sesi stock opname fisik Asset & Consumable (dari `assetika`).
@@ -69,7 +69,7 @@ Dokumen ini merangkum desain database PostgreSQL dengan **3 prinsip utama** hasi
 ### 2.1 Atomic Numbering (`numbering_sequences`) — Single & Batch Generate
 ```sql
 -- Single generate (1 item) atau Batch generate ($3 = jumlah unit, misal beli 25 laptop sekaligus)
--- Dipanggil di dalam db.transaction() saat membuat Asset, Device Name, BAST, atau Tiket
+-- Dipanggil di dalam db.transaction() saat membuat Asset, Device Name, handover, atau Tiket
 INSERT INTO numbering_sequences (rule_id, scope_key, last_seq)
 VALUES ($1, $2, $3)
 ON CONFLICT (rule_id, scope_key)
@@ -79,9 +79,9 @@ RETURNING last_seq;
 ```
 - Untuk `DB/NB/261207/007`: `scope_key = 'DB|NB|261207'` → `last_seq = 7` → diformat `007`.
 - Untuk `DBNBFAT-001`: `scope_key = 'DB|NB|FAT'` → `last_seq = 1` → diformat `001`.
-- Untuk `BAST/DB/HO/2612/0001` (atau `RET`/`TRF`/`CON`): `scope_key = 'DB|HO|2612'` → `last_seq = 1` → diformat `0001`.
+- Untuk `HANDOVER/DB/HO/2612/0001` (atau `RET`/`TRF`/`CON`): `scope_key = 'DB|HO|2612'` → `last_seq = 1` → diformat `0001`.
 - Untuk `DB-CON-MOU-001` (Consumable SKU) & `TKT/DB/2612/0001` (Ticket Code): memakai mekanisme atomik yang sama.
-- **Export & File Safety:** Saat ekspor ke PDF/ZIP/QR, gunakan helper `toSafeFilename(code)` (`/` → `-`, mis. `BAST-DB-HO-2612-0001.pdf`); saat ekspor Excel (`exceljs`), seluruh kolom kode ditulis sebagai string text (`numFmt = '@'`) agar leading zero tidak hilang.
+- **Export & File Safety:** Saat ekspor ke PDF/ZIP/QR, gunakan helper `toSafeFilename(code)` (`/` → `-`, mis. `handover-DB-HO-2612-0001.pdf`); saat ekspor Excel (`exceljs`), seluruh kolom kode ditulis sebagai string text (`numFmt = '@'`) agar leading zero tidak hilang.
 
 ### 2.2 Filter Multi-Company (`Group A` → `PT ABC`, `PT DEF`, `PT DB`) + RLS Fail-Closed
 Dengan PostgreSQL `ltree` dan role runtime non-superuser (`app_runtime`) + `FORCE ROW LEVEL SECURITY`:

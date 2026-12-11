@@ -8,7 +8,7 @@
 ## 1. Prinsip Desain & Batasan Wajib (*The Floor*)
 
 1. **Dual Mode (`Operate` vs `Read`):**
-   - **Operate Mode** (`/dashboard`, `/assets`, `/assets/*`, `/settings/*`, `/bast`, `/tickets`): Prioritaskan kejelasan scanability, kepadatan tabel (`13px`–`14px` row), konsistensi kontrol, dan respons cepat (`150–200ms`).
+   - **Operate Mode** (`/dashboard`, `/assets`, `/assets/*`, `/settings/*`, `/handover`, `/tickets`): Prioritaskan kejelasan scanability, kepadatan tabel (`13px`–`14px` row), konsistensi kontrol, dan respons cepat (`150–200ms`).
    - **Read Mode** (`/kb/[slug]`, `/portal/kb/[slug]`): Gunakan lebar baca nyaman `max-w-[65ch]`, body `16px` dengan *line-height* `1.6`, tanpa distraksi tabel padat.
 2. **Pastel Light & Twilight Dark Surfaces + Theme Toggle Wajib:**
    - Canvas default Light Mode menggunakan `#f8f7fc` dengan kartu `#ffffff` dan band tonal pastel (`--pastel-lavender`, `--pastel-mint`, `--pastel-peach`, `--pastel-blush`).
@@ -21,7 +21,7 @@
    - Jika `<CardHeader>` memakai background penuh (`bg-(--pastel-lavender)`), `<Card>` wajib menggunakan `pt-0` agar tidak muncul celah putih di atas header.
 5. **Tipografi Label & Tabel (Anti Tracked-Caps):**
    - Header tabel `<th>`, `<label>`, dan judul grup sidebar **wajib sentence-case tanpa `uppercase` ataupun `tracking-wider`**.
-   - Font monospace (`--font-mono`, `tabular-nums`) **khusus** untuk kode aktual (`DB/NB/261207/007`, `DBNBFAT-001`, `BAST/DB/HO/2612/0001`), serial number, nominal uang, tanggal ISO, dan countdown SLA.
+   - Font monospace (`--font-mono`, `tabular-nums`) **khusus** untuk kode aktual (`DB/NB/261207/007`, `DBNBFAT-001`, `HANDOVER/DB/HO/2612/0001`), serial number, nominal uang, tanggal ISO, dan countdown SLA.
 6. **Wajib Prefix Icon pada Badge Status/Priority:**
    - Setiap badge status/priority wajib menampilkan ikon Lucide di sisi kiri (`data-icon="inline-start"`) — bukan titik dekoratif semata.
 7. **Layout IT Asset Management yang Seragam (`ItamSectionHeader` + `ItamKpiCard`):**

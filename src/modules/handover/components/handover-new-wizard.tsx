@@ -43,34 +43,34 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  getNextBastDocNumber,
-  issueUnifiedBastInStore,
-  useBastDocuments,
-} from "@/modules/bast/bast-store";
-import { issueBastFromUiAction } from "@/modules/bast/ui-actions";
+  getNexthandoverDocNumber,
+  issueUnifiedhandoverInStore,
+  usehandoverDocuments,
+} from "@/modules/HANDOVER/handover-store";
+import { issuehandoverFromUiAction } from "@/modules/HANDOVER/ui-actions";
 import {
-  BAST_DOC_TYPE_META,
-  type BastDocTypeCode,
+  handover_DOC_TYPE_META,
+  type handoverDocTypeCode,
   type SignatureStroke,
-} from "@/modules/bast/mock-bast";
+} from "@/modules/HANDOVER/mock-handover";
 import { useConsumables } from "@/modules/consumables/consumable-store";
 import { useIamDataset } from "@/modules/iam/iam-store";
 import { useAssets } from "@/modules/itam/asset-store";
 import {
-  linkBastToTicketInStore,
+  linkhandoverToTicketInStore,
   useTickets,
 } from "@/modules/itsm/ticket-store";
 import { useMasterDataset } from "@/modules/master/master-store";
-import { BastSectionHeader } from "./bast-section-header";
+import { handoverSectionHeader } from "./handover-section-header";
 import { SignaturePad } from "./signature-pad";
 
-export function BastNewWizard() {
+export function handoverNewWizard() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const ticketIdParam = searchParams.get("ticketId");
   const tenant = useTenantScope();
   const tenantHref = useTenantHref();
-  const docs = useBastDocuments();
+  const docs = usehandoverDocuments();
   const assets = useAssets();
   const consumables = useConsumables();
   const iam = useIamDataset();
@@ -89,7 +89,7 @@ export function BastNewWizard() {
   const [entityCode, setEntityCode] = useState<"DB" | "ABC" | "DEF">(
     defaultEntity,
   );
-  const [docType, setDocType] = useState<BastDocTypeCode>("HO");
+  const [docType, setDocType] = useState<handoverDocTypeCode>("HO");
 
   const entityDepartments = useMemo(() => {
     const matched = master.departments.filter(
@@ -187,8 +187,8 @@ export function BastNewWizard() {
     });
   }, [consumables, docType, entityCode]);
 
-  const previewBastNumber = useMemo(
-    () => getNextBastDocNumber(docs, entityCode, docType),
+  const previewhandoverNumber = useMemo(
+    () => getNexthandoverDocNumber(docs, entityCode, docType),
     [docs, docType, entityCode],
   );
 
@@ -259,7 +259,7 @@ export function BastNewWizard() {
       entityDepartments.find((d) => d.code === departmentCode)?.name ??
       departmentCode;
 
-    const dbRes = await issueBastFromUiAction({
+    const dbRes = await issuehandoverFromUiAction({
       entityCode,
       docType,
       departmentCode,
@@ -283,7 +283,7 @@ export function BastNewWizard() {
       return;
     }
 
-    const result = issueUnifiedBastInStore(
+    const result = issueUnifiedhandoverInStore(
       {
         entityCode,
         entityName,
@@ -314,20 +314,20 @@ export function BastNewWizard() {
     }
 
     if (sourceTicket && result.ok) {
-      linkBastToTicketInStore(
+      linkhandoverToTicketInStore(
         sourceTicket.id,
-        dbRes.persisted ? dbRes.bastId : result.doc.id,
-        dbRes.persisted ? dbRes.bastNumber : result.doc.bastNumber,
+        dbRes.persisted ? dbRes.handoverId : result.doc.id,
+        dbRes.persisted ? dbRes.handoverNumber : result.doc.handoverNumber,
       );
     }
 
     const issuedNumber = dbRes.persisted
-      ? dbRes.bastNumber
+      ? dbRes.handoverNumber
       : result.ok
-        ? result.doc.bastNumber
-        : previewBastNumber;
-    const targetBastId = dbRes.persisted
-      ? dbRes.bastId
+        ? result.doc.handoverNumber
+        : previewhandoverNumber;
+    const targethandoverId = dbRes.persisted
+      ? dbRes.handoverId
       : result.ok
         ? result.doc.id
         : "";
@@ -343,12 +343,12 @@ export function BastNewWizard() {
     if (dbRes.persisted) {
       router.refresh();
     }
-    router.push(tenantHref(`/bast/${targetBastId}`));
+    router.push(tenantHref(`/HANDOVER/${targethandoverId}`));
   }
 
   return (
     <div className="flex flex-col gap-5">
-      <BastSectionHeader
+      <handoverSectionHeader
         activeSection="new"
         title="Handover Note Builder"
         description="Bundle multiple IT Assets and Consumables into one official handover note with Same-Entity verification and atomic stock deduction."
@@ -370,7 +370,7 @@ export function BastNewWizard() {
             <CardContent>
               <FieldGroup className="grid gap-4 sm:grid-cols-2">
                 <Field>
-                  <FieldLabel htmlFor="bast-entity">Company Entity</FieldLabel>
+                  <FieldLabel htmlFor="handover-entity">Company Entity</FieldLabel>
                   <Select
                     value={entityCode}
                     disabled={Boolean(tenant.companyCode)}
@@ -378,7 +378,7 @@ export function BastNewWizard() {
                       handleEntityChange(v as "DB" | "ABC" | "DEF")
                     }
                   >
-                    <SelectTrigger id="bast-entity">
+                    <SelectTrigger id="handover-entity">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -394,15 +394,15 @@ export function BastNewWizard() {
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="bast-type">Handover Document Type</FieldLabel>
+                  <FieldLabel htmlFor="handover-type">Handover Document Type</FieldLabel>
                   <Select
                     value={docType}
                     onValueChange={(v) => {
-                      setDocType(v as BastDocTypeCode);
+                      setDocType(v as handoverDocTypeCode);
                       setSelectedAssetIds([]);
                     }}
                   >
-                    <SelectTrigger id="bast-type">
+                    <SelectTrigger id="handover-type">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -422,7 +422,7 @@ export function BastNewWizard() {
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="bast-recipient">
+                  <FieldLabel htmlFor="handover-recipient">
                     Recipient Employee ({entityCode})
                   </FieldLabel>
                   <Select
@@ -433,7 +433,7 @@ export function BastNewWizard() {
                       if (user) setDepartmentCode(user.departmentCode);
                     }}
                   >
-                    <SelectTrigger id="bast-recipient">
+                    <SelectTrigger id="handover-recipient">
                       <SelectValue placeholder="Select employee" />
                     </SelectTrigger>
                     <SelectContent>
@@ -449,12 +449,12 @@ export function BastNewWizard() {
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="bast-dept">Department</FieldLabel>
+                  <FieldLabel htmlFor="handover-dept">Department</FieldLabel>
                   <Select
                     value={departmentCode}
                     onValueChange={setDepartmentCode}
                   >
-                    <SelectTrigger id="bast-dept">
+                    <SelectTrigger id="handover-dept">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -470,11 +470,11 @@ export function BastNewWizard() {
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="bast-location">
+                  <FieldLabel htmlFor="handover-location">
                     Deployment / Storage Location
                   </FieldLabel>
                   <Select value={locationName} onValueChange={setLocationName}>
-                    <SelectTrigger id="bast-location">
+                    <SelectTrigger id="handover-location">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -490,11 +490,11 @@ export function BastNewWizard() {
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="bast-supervisor">
+                  <FieldLabel htmlFor="handover-supervisor">
                     Knowing Supervisor / Witness
                   </FieldLabel>
                   <Input
-                    id="bast-supervisor"
+                    id="handover-supervisor"
                     value={supervisorName}
                     onChange={(e) => setSupervisorName(e.target.value)}
                     placeholder="Manager or IT Witness name"
@@ -503,11 +503,11 @@ export function BastNewWizard() {
 
                 {docType === "LN" ? (
                   <Field>
-                    <FieldLabel htmlFor="bast-return-date">
+                    <FieldLabel htmlFor="handover-return-date">
                       Expected Return Date
                     </FieldLabel>
                     <Input
-                      id="bast-return-date"
+                      id="handover-return-date"
                       type="date"
                       value={expectedReturnDate}
                       onChange={(e) => setExpectedReturnDate(e.target.value)}
@@ -516,11 +516,11 @@ export function BastNewWizard() {
                 ) : null}
 
                 <Field className="sm:col-span-2">
-                  <FieldLabel htmlFor="bast-notes">
+                  <FieldLabel htmlFor="handover-notes">
                     Handover Remarks / Condition Notes
                   </FieldLabel>
                   <Textarea
-                    id="bast-notes"
+                    id="handover-notes"
                     rows={2}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
@@ -613,7 +613,7 @@ export function BastNewWizard() {
             <CardContent className="flex flex-col gap-4">
               <div className="flex flex-wrap items-end gap-3">
                 <Field className="min-w-[240px] flex-1">
-                  <FieldLabel htmlFor="bast-con-select">
+                  <FieldLabel htmlFor="handover-con-select">
                     Consumable SKU
                   </FieldLabel>
                   <Select
@@ -621,7 +621,7 @@ export function BastNewWizard() {
                     onValueChange={setPendingConsumableId}
                     disabled={eligibleConsumables.length === 0}
                   >
-                    <SelectTrigger id="bast-con-select">
+                    <SelectTrigger id="handover-con-select">
                       <SelectValue placeholder="Choose consumable SKU" />
                     </SelectTrigger>
                     <SelectContent>
@@ -637,9 +637,9 @@ export function BastNewWizard() {
                 </Field>
 
                 <Field className="w-28">
-                  <FieldLabel htmlFor="bast-con-qty">Qty</FieldLabel>
+                  <FieldLabel htmlFor="handover-con-qty">Qty</FieldLabel>
                   <Input
-                    id="bast-con-qty"
+                    id="handover-con-qty"
                     type="number"
                     min={1}
                     max={999}
@@ -752,10 +752,10 @@ export function BastNewWizard() {
                 </Badge>
               </div>
               <CardTitle className="font-mono text-base tabular-nums">
-                {previewBastNumber}
+                {previewhandoverNumber}
               </CardTitle>
               <CardDescription>
-                {BAST_DOC_TYPE_META[docType].label} · {entityName}
+                {handover_DOC_TYPE_META[docType].label} · {entityName}
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 pt-4 text-xs">
@@ -810,7 +810,7 @@ export function BastNewWizard() {
                   : "Issue Handover (Pending Signature)"}
               </Button>
               <Button variant="ghost" className="w-full" asChild>
-                <Link href={tenantHref("/bast")}>
+                <Link href={tenantHref("/handover")}>
                   <FileCheck2Icon data-icon="inline-start" />
                   Cancel to Ledger
                 </Link>

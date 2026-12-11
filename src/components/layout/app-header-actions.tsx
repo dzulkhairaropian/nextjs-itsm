@@ -40,16 +40,16 @@ type DemoNotification = {
   title: string;
   detail: string;
   unread: boolean;
-  icon: "bast" | "ticket" | "stock";
+  icon: "handover" | "ticket" | "stock";
 };
 
 const INITIAL_NOTIFICATIONS: DemoNotification[] = [
   {
-    id: "notif-bast-1",
-    title: "BAST/DB/HO/2612/0001 awaiting signature",
+    id: "notif-handover-1",
+    title: "HANDOVER/DB/HO/2612/0001 awaiting signature",
     detail: "PT Daya Buana handover for 1 laptop and 2 consumables",
     unread: true,
-    icon: "bast",
+    icon: "handover",
   },
   {
     id: "notif-tkt-1",
@@ -77,7 +77,7 @@ function getInitials(name: string): string {
 }
 
 function NotificationIcon({ kind }: { kind: DemoNotification["icon"] }) {
-  if (kind === "bast") return <FileCheck2Icon />;
+  if (kind === "handover") return <FileCheck2Icon />;
   if (kind === "ticket") return <LifeBuoyIcon />;
   return <PackageIcon />;
 }

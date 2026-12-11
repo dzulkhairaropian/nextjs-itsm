@@ -17,7 +17,7 @@ const VALID_CATEGORIES = new Set<KbCategory>([
   "Network & VPN",
   "Software & Licensing",
   "Security & Access",
-  "Handover & BAST",
+  "Handover & handover",
 ]);
 
 function mapCategory(raw: string): KbCategory {

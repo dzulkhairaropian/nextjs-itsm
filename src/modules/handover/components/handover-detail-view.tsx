@@ -61,21 +61,21 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  signOrRejectBastInStore,
-  voidBastInStore,
-} from "@/modules/bast/bast-store";
-import { transitionBastFromUiAction } from "@/modules/bast/ui-actions";
+  signOrRejecthandoverInStore,
+  voidhandoverInStore,
+} from "@/modules/HANDOVER/handover-store";
+import { transitionhandoverFromUiAction } from "@/modules/HANDOVER/ui-actions";
 import {
-  type BastDocumentRecord,
+  type handoverDocumentRecord,
   type SignatureStroke,
-} from "@/modules/bast/mock-bast";
-import { BastStatusBadge, BastTypeBadge } from "./bast-badges";
+} from "@/modules/HANDOVER/mock-handover";
+import { handoverStatusBadge, handoverTypeBadge } from "./handover-badges";
 import { SignaturePad, SignaturePreviewCanvas } from "./signature-pad";
 
-export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
+export function handoverDetailView({ doc }: { doc: handoverDocumentRecord }) {
   const router = useRouter();
   const tenantHref = useTenantHref();
-  const canManageBast = useCan("assets:checkout", doc.entityCode);
+  const canManagehandover = useCan("assets:checkout", doc.entityCode);
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [witnessSignOpen, setWitnessSignOpen] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
@@ -110,15 +110,15 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
 
   function handleDownloadA4() {
     window.open(
-      `/api/pdf/bast/${encodeURIComponent(doc.id)}?download=1&archive=1`,
+      `/api/pdf/HANDOVER/${encodeURIComponent(doc.id)}?download=1&archive=1`,
       "_blank",
       "noopener,noreferrer",
     );
   }
 
   async function handleWitnessSign() {
-    const dbRes = await transitionBastFromUiAction({
-      bastIdOrNumber: doc.id,
+    const dbRes = await transitionhandoverFromUiAction({
+      handoverIdOrNumber: doc.id,
       decision: "signed",
       signature: signatureData,
     });
@@ -127,7 +127,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
       return;
     }
 
-    const res = signOrRejectBastInStore(doc.id, "signed", {
+    const res = signOrRejecthandoverInStore(doc.id, "signed", {
       actorEmail: doc.receivedByEmail,
       actorName: `${doc.receivedByName} (In-Person Witnessed)`,
       isAdminWitness: true,
@@ -140,7 +140,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
     if (dbRes.persisted) {
       router.refresh();
     }
-    toast.success(`Signed ${doc.bastNumber}`, {
+    toast.success(`Signed ${doc.handoverNumber}`, {
       description: dbRes.persisted
         ? "Digital signature archived to MinIO & locked in PostgreSQL."
         : "Digital signature recorded and document locked.",
@@ -153,8 +153,8 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
       toast.error("Please provide a rejection reason.");
       return;
     }
-    const dbRes = await transitionBastFromUiAction({
-      bastIdOrNumber: doc.id,
+    const dbRes = await transitionhandoverFromUiAction({
+      handoverIdOrNumber: doc.id,
       decision: "rejected",
       reason: rejectReason,
     });
@@ -163,7 +163,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
       return;
     }
 
-    const res = signOrRejectBastInStore(doc.id, "rejected", {
+    const res = signOrRejecthandoverInStore(doc.id, "rejected", {
       actorEmail: "admin@group-a.local",
       actorName: "Alex Pratama",
       isAdminWitness: true,
@@ -176,7 +176,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
     if (dbRes.persisted) {
       router.refresh();
     }
-    toast.success(`Rejected ${doc.bastNumber}`, {
+    toast.success(`Rejected ${doc.handoverNumber}`, {
       description: "Assets & consumables rolled back atomically.",
     });
     setRejectOpen(false);
@@ -184,8 +184,8 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
   }
 
   async function handleVoid() {
-    const dbRes = await transitionBastFromUiAction({
-      bastIdOrNumber: doc.id,
+    const dbRes = await transitionhandoverFromUiAction({
+      handoverIdOrNumber: doc.id,
       decision: "void",
       reason: "Voided by IT Admin from Handover Note Detail.",
     });
@@ -194,7 +194,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
       return;
     }
 
-    const res = voidBastInStore(doc.id, {
+    const res = voidhandoverInStore(doc.id, {
       actorEmail: "admin@group-a.local",
       actorName: "Alex Pratama",
       reason: "Voided by IT Admin from Handover Note Detail.",
@@ -206,7 +206,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
     if (dbRes.persisted) {
       router.refresh();
     }
-    toast.success(`Voided ${doc.bastNumber}`, {
+    toast.success(`Voided ${doc.handoverNumber}`, {
       description: "Linked asset custody & consumable stock rolled back.",
     });
   }
@@ -224,20 +224,20 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link href={tenantHref("/bast")}>Handover Notes</Link>
+                <Link href={tenantHref("/handover")}>Handover Notes</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbPage className="font-mono">
-                {doc.bastNumber}
+                {doc.handoverNumber}
               </BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
 
         <Button variant="ghost" size="sm" asChild>
-          <Link href={tenantHref("/bast")}>
+          <Link href={tenantHref("/handover")}>
             <ArrowLeftIcon data-icon="inline-start" />
             Back to Handover Ledger
           </Link>
@@ -253,10 +253,10 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
             <div className="flex min-w-0 flex-col gap-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-mono text-2xl font-semibold tracking-tight text-foreground tabular-nums">
-                  {doc.bastNumber}
+                  {doc.handoverNumber}
                 </h1>
-                <BastStatusBadge status={doc.status} />
-                <BastTypeBadge docType={doc.docType} />
+                <handoverStatusBadge status={doc.status} />
+                <handoverTypeBadge docType={doc.docType} />
               </div>
               <p className="text-sm text-muted-foreground">
                 {doc.entityName} ({doc.entityCode}) · {doc.departmentName} ·{" "}
@@ -273,12 +273,12 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
             {doc.status.isPendingSignature ? (
               <>
                 <Button variant="outline" size="sm" asChild>
-                  <Link href={`/portal/bast/${doc.id}`}>
+                  <Link href={`/portal/HANDOVER/${doc.id}`}>
                     <PenToolIcon data-icon="inline-start" />
                     Employee Sign Portal
                   </Link>
                 </Button>
-                {canManageBast ? (
+                {canManagehandover ? (
                   <Button size="sm" onClick={() => setWitnessSignOpen(true)}>
                     <CheckCircle2Icon data-icon="inline-start" />
                     Sign In-Person
@@ -463,7 +463,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
                     </span>
                     .
                   </p>
-                  {canManageBast ? (
+                  {canManagehandover ? (
                     <div className="flex flex-wrap gap-2">
                       <Button
                         size="sm"
@@ -497,7 +497,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={qrDataUrl}
-                    alt={`QR verify ${doc.bastNumber}`}
+                    alt={`QR verify ${doc.handoverNumber}`}
                     className="size-20 shrink-0 rounded-lg border border-border bg-white"
                   />
                 ) : (
@@ -525,7 +525,7 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
           <DialogHeader>
             <DialogTitle>In-Person Witnessed Signature</DialogTitle>
             <DialogDescription>
-              Capture recipient signature for {doc.bastNumber} ({doc.receivedByName}).
+              Capture recipient signature for {doc.handoverNumber} ({doc.receivedByName}).
             </DialogDescription>
           </DialogHeader>
           <SignaturePad onChange={setSignatureData} />
@@ -544,18 +544,18 @@ export function BastDetailView({ doc }: { doc: BastDocumentRecord }) {
       <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Reject {doc.bastNumber}</DialogTitle>
+            <DialogTitle>Reject {doc.handoverNumber}</DialogTitle>
             <DialogDescription>
               Rejecting rolls back linked asset custody to Ready to Deploy and
               restores consumable stock atomically.
             </DialogDescription>
           </DialogHeader>
           <Field>
-            <FieldLabel htmlFor="bast-reject-reason">
+            <FieldLabel htmlFor="handover-reject-reason">
               Rejection Reason
             </FieldLabel>
             <Textarea
-              id="bast-reject-reason"
+              id="handover-reject-reason"
               rows={3}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}

@@ -53,7 +53,7 @@ import {
 import { useIamDataset } from "@/modules/iam/iam-store";
 import {
   checkoutAssetInStore,
-  getNextBastNumber,
+  getNexthandoverNumber,
   useAssets,
 } from "@/modules/itam/asset-store";
 import type { AssetKitRecord } from "@/modules/requests/mock-requests";
@@ -200,8 +200,8 @@ export function KitsCatalogView() {
       return;
     }
 
-    const fallbackBast = getNextBastNumber(assets, activeEntityCode, "HO");
-    const bastNum = dbRes.persisted ? dbRes.bastNumber : fallbackBast;
+    const fallbackhandover = getNexthandoverNumber(assets, activeEntityCode, "HO");
+    const handoverNum = dbRes.persisted ? dbRes.handoverNumber : fallbackhandover;
 
     if (selectedAsset) {
       checkoutAssetInStore(selectedAsset.id, {
@@ -210,7 +210,7 @@ export function KitsCatalogView() {
         departmentCode: recipient.departmentCode,
         departmentName: recipient.departmentCode,
         locationName: selectedAsset.locationName,
-        bastNumber: bastNum,
+        handoverNumber: handoverNum,
         notes: `${issueKit.name}: ${checkoutNotes}`,
       });
     }
@@ -220,7 +220,7 @@ export function KitsCatalogView() {
         issueConsumableInStore(conItem.id, {
           quantity: cReq.qty,
           recipient: recipient.fullName,
-          referenceNo: bastNum,
+          referenceNo: handoverNum,
           notes: `Issued via kit ${issueKit.code}`,
         });
       }
@@ -228,8 +228,8 @@ export function KitsCatalogView() {
     if (dbRes.persisted) router.refresh();
     toast.success(`Issued ${issueKit.name}`, {
       description: dbRes.persisted
-        ? `BAST ${bastNum} & Service Ticket ${dbRes.ticketCode} created.`
-        : `Handover ${bastNum} prepared for ${recipient.fullName}.`,
+        ? `handover ${handoverNum} & Service Ticket ${dbRes.ticketCode} created.`
+        : `Handover ${handoverNum} prepared for ${recipient.fullName}.`,
     });
     setIssueKit(null);
   }
@@ -239,7 +239,7 @@ export function KitsCatalogView() {
       <OperationsSectionHeader
         activeSection="kits"
         title="Onboarding Kits & Hardware Bundles"
-        description="Predefined multi-item bundles for 1-click onboarding dispatch with atomic BAST & Service Desk ticket creation."
+        description="Predefined multi-item bundles for 1-click onboarding dispatch with atomic handover & Service Desk ticket creation."
         actions={
           canWrite ? (
             <Button size="sm" onClick={() => setCreateOpen(true)}>
@@ -450,7 +450,7 @@ export function KitsCatalogView() {
           <DialogHeader>
             <DialogTitle>1-Click Kit Handover</DialogTitle>
             <DialogDescription>
-              Deploy hardware + issue bundled consumables under one BAST note and auto-ticket.
+              Deploy hardware + issue bundled consumables under one handover note and auto-ticket.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCheckoutKit} className="flex flex-col gap-4">
@@ -520,7 +520,7 @@ export function KitsCatalogView() {
               >
                 Cancel
               </Button>
-              <Button type="submit">Issue Kit &amp; Generate BAST</Button>
+              <Button type="submit">Issue Kit &amp; Generate handover</Button>
             </DialogFooter>
           </form>
         </DialogContent>

@@ -124,7 +124,7 @@ export function DashboardModuleHeader({
     },
     {
       id: "service-desk",
-      label: "Service Desk & BAST",
+      label: "Service Desk & handover",
       href: "/dashboard/service-desk",
       show: canReadTickets,
     },
@@ -516,7 +516,7 @@ export function InventoryModuleDashboard() {
               <TableBody>
                 {metrics.lowStockConsumables.slice(0, 5).map((item) => {
                   const lastIssue = item.movements.find(
-                    (m) => m.type === "Issue / BAST",
+                    (m) => m.type === "Issue / handover",
                   );
                   return (
                     <TableRow key={item.id}>
@@ -776,7 +776,7 @@ export function ServiceDeskModuleDashboard() {
         primaryAction={
           <>
             <Button variant="outline" size="sm" asChild>
-              <Link href={tenantHref("/bast/new")}>
+              <Link href={tenantHref("/HANDOVER/new")}>
                 <FileCheck2Icon data-icon="inline-start" />
                 New Handover Note
               </Link>
@@ -810,8 +810,8 @@ export function ServiceDeskModuleDashboard() {
         <KpiMetricCard
           tone="peach"
           label="Pending Handover Notes"
-          value={metrics.pendingBasts.length}
-          hint={`${metrics.signedBasts.length} signed total`}
+          value={metrics.pendinghandovers.length}
+          hint={`${metrics.signedhandovers.length} signed total`}
           icon={<FileCheck2Icon className="size-4 text-(--status-amber-fg)" />}
         />
         <KpiMetricCard
@@ -894,14 +894,14 @@ export function ServiceDeskModuleDashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
-            {metrics.pendingBasts.slice(0, 3).map((b) => (
+            {metrics.pendinghandovers.slice(0, 3).map((b) => (
               <Link
                 key={b.id}
-                href={tenantHref(`/bast/${b.id}`)}
+                href={tenantHref(`/HANDOVER/${b.id}`)}
                 className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-xs hover:bg-secondary/60"
               >
                 <span className="truncate font-medium text-foreground">
-                  <span className="font-mono text-primary">{b.bastNumber}</span>{" "}
+                  <span className="font-mono text-primary">{b.handoverNumber}</span>{" "}
                   · {b.receivedByName}
                 </span>
                 <Badge variant="outline">{b.status.label}</Badge>

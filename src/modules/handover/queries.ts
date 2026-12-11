@@ -7,16 +7,16 @@ import { type AuthenticatedActor, getCurrentActor } from "@/core/auth/session";
 import { type ActorContext, withDbContext } from "@/core/scope";
 import { isGroupScopeCode } from "@/lib/design-system";
 import {
-  BAST_DOC_TYPE_META,
-  BAST_STATUS_MAP,
-  type BastDocTypeCode,
-  type BastDocumentRecord,
-  type BastSignaturePayload,
-  type BastStatusCode,
-  type BastStatusDef,
+  handover_DOC_TYPE_META,
+  handover_STATUS_MAP,
+  type handoverDocTypeCode,
+  type handoverDocumentRecord,
+  type handoverSignaturePayload,
+  type handoverStatusCode,
+  type handoverStatusDef,
   maskRecipientInitials,
-} from "@/modules/bast/mock-bast";
-import { bastDocuments, bastItems } from "@/modules/bast/schema";
+} from "@/modules/HANDOVER/mock-handover";
+import { handoverDocuments, handoverItems } from "@/modules/HANDOVER/schema";
 import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";
 import { departments, entities } from "@/modules/org/schema";
@@ -27,7 +27,7 @@ function mapDbEntityCode(code: string | null | undefined): "DB" | "ABC" | "DEF" 
   return "DB";
 }
 
-function mapDbDocType(code: string | null | undefined): BastDocTypeCode {
+function mapDbDocType(code: string | null | undefined): handoverDocTypeCode {
   switch (code?.toUpperCase()) {
     case "LN":
       return "LN";
@@ -42,24 +42,24 @@ function mapDbDocType(code: string | null | undefined): BastDocTypeCode {
 }
 
 function mapDbStatus(code: string | null | undefined) {
-  const upper = (code?.toUpperCase() ?? "PENDING_SIG") as BastStatusCode;
-  return BAST_STATUS_MAP[upper] ?? BAST_STATUS_MAP.PENDING_SIG;
+  const upper = (code?.toUpperCase() ?? "PENDING_SIG") as handoverStatusCode;
+  return handover_STATUS_MAP[upper] ?? handover_STATUS_MAP.PENDING_SIG;
 }
 
-export async function listFullBastRecordsFromDb(
+export async function listFullhandoverRecordsFromDb(
   actor: AuthenticatedActor,
   activePath: string,
-): Promise<BastDocumentRecord[]> {
+): Promise<handoverDocumentRecord[]> {
   return withDbContext(actor, activePath, async (tx) => {
     const docQuery = tx
       .select()
-      .from(bastDocuments)
+      .from(handoverDocuments)
       .where(
         actor.roleSlug === "employee"
-          ? eq(bastDocuments.receivedById, actor.userId)
+          ? eq(handoverDocuments.receivedById, actor.userId)
           : undefined,
       )
-      .orderBy(desc(bastDocuments.createdAt));
+      .orderBy(desc(handoverDocuments.createdAt));
 
     const docs = await docQuery;
     if (docs.length === 0) return [];
@@ -78,7 +78,7 @@ export async function listFullBastRecordsFromDb(
     );
 
     const [itemRows, entityRows, deptRows, userRows] = await Promise.all([
-      tx.select().from(bastItems).where(inArray(bastItems.bastId, docIds)),
+      tx.select().from(handoverItems).where(inArray(handoverItems.handoverId, docIds)),
       tx.select().from(entities).where(inArray(entities.id, entityIds)),
       deptIds.length > 0
         ? tx.select().from(departments).where(inArray(departments.id, deptIds))
@@ -112,11 +112,11 @@ export async function listFullBastRecordsFromDb(
     const userById = new Map(userRows.map((u) => [u.id, u]));
     const assetById = new Map(assetRows.map((a) => [a.id, a]));
 
-    const itemsByBastId = new Map<string, typeof itemRows>();
+    const itemsByhandoverId = new Map<string, typeof itemRows>();
     for (const item of itemRows) {
-      const list = itemsByBastId.get(item.bastId) ?? [];
+      const list = itemsByhandoverId.get(item.handoverId) ?? [];
       list.push(item);
-      itemsByBastId.set(item.bastId, list);
+      itemsByhandoverId.set(item.handoverId, list);
     }
 
     return docs.map((doc) => {
@@ -127,8 +127,8 @@ export async function listFullBastRecordsFromDb(
         ? userById.get(doc.receivedById)
         : undefined;
 
-      const rawSig = doc.signaturePayload as Partial<BastSignaturePayload> | null;
-      const signature: BastSignaturePayload | null = rawSig
+      const rawSig = doc.signaturePayload as Partial<handoverSignaturePayload> | null;
+      const signature: handoverSignaturePayload | null = rawSig
         ? {
             strokes: Array.isArray(rawSig.strokes) ? rawSig.strokes : [],
             pngDataUrl:
@@ -148,13 +148,13 @@ export async function listFullBastRecordsFromDb(
           }
         : null;
 
-      const docItems = itemsByBastId.get(doc.id) ?? [];
+      const docItems = itemsByhandoverId.get(doc.id) ?? [];
 
       return {
         id: doc.id,
-        bastNumber: doc.bastNumber,
+        handoverNumber: doc.handoverNumber,
         verificationToken: doc.verificationToken,
-        docType: mapDbDocType(doc.bastTypeCode),
+        docType: mapDbDocType(doc.handoverTypeCode),
         status: mapDbStatus(doc.statusCode),
         entityCode: mapDbEntityCode(entity?.code),
         entityName: entity?.name ?? "PT Daya Buana",
@@ -211,9 +211,9 @@ export async function listFullBastRecordsFromDb(
   });
 }
 
-export async function loadWorkspaceBastsForCurrentActor(
+export async function loadWorkspacehandoversForCurrentActor(
   scopeCode?: string,
-): Promise<BastDocumentRecord[] | null> {
+): Promise<handoverDocumentRecord[] | null> {
   if (!isAuthBackendConfigured()) return null;
   try {
     const actor = await getCurrentActor();
@@ -233,19 +233,19 @@ export async function loadWorkspaceBastsForCurrentActor(
       : actor.allowedPaths[0];
 
     if (!permittedPath) return null;
-    return await listFullBastRecordsFromDb(actor, permittedPath);
+    return await listFullhandoverRecordsFromDb(actor, permittedPath);
   } catch (error) {
     unstable_rethrow(error);
     return null;
   }
 }
 
-export interface PublicBastVerificationSummary {
-  bastNumber: string;
+export interface PublichandoverVerificationSummary {
+  handoverNumber: string;
   entityCode: "DB" | "ABC" | "DEF";
   entityName: string;
   docTypeLabel: string;
-  status: BastStatusDef;
+  status: handoverStatusDef;
   issuedAt: string;
   signedAt: string | null;
   itemCount: number;
@@ -263,9 +263,9 @@ const PUBLIC_VERIFY_CONTEXT: ActorContext = {
   permissions: new Set<string>(),
 };
 
-export async function getPublicBastVerificationFromDb(
+export async function getPublichandoverVerificationFromDb(
   token: string,
-): Promise<PublicBastVerificationSummary | null> {
+): Promise<PublichandoverVerificationSummary | null> {
   if (!isAuthBackendConfigured()) return null;
   const trimmed = decodeURIComponent(token).trim();
   if (!trimmed) return null;
@@ -274,22 +274,22 @@ export async function getPublicBastVerificationFromDb(
     return await withDbContext(PUBLIC_VERIFY_CONTEXT, "grpa", async (tx) => {
       const [doc] = await tx
         .select({
-          id: bastDocuments.id,
-          bastNumber: bastDocuments.bastNumber,
-          bastTypeCode: bastDocuments.bastTypeCode,
-          statusCode: bastDocuments.statusCode,
-          entityId: bastDocuments.entityId,
-          receivedByName: bastDocuments.receivedByName,
-          createdAt: bastDocuments.createdAt,
-          signedAt: bastDocuments.signedAt,
+          id: handoverDocuments.id,
+          handoverNumber: handoverDocuments.handoverNumber,
+          handoverTypeCode: handoverDocuments.handoverTypeCode,
+          statusCode: handoverDocuments.statusCode,
+          entityId: handoverDocuments.entityId,
+          receivedByName: handoverDocuments.receivedByName,
+          createdAt: handoverDocuments.createdAt,
+          signedAt: handoverDocuments.signedAt,
         })
-        .from(bastDocuments)
+        .from(handoverDocuments)
         .where(
           or(
-            ilike(bastDocuments.verificationToken, trimmed),
+            ilike(handoverDocuments.verificationToken, trimmed),
             UUID_REGEX.test(trimmed)
-              ? eq(bastDocuments.id, trimmed)
-              : eq(bastDocuments.bastNumber, trimmed),
+              ? eq(handoverDocuments.id, trimmed)
+              : eq(handoverDocuments.handoverNumber, trimmed),
           ),
         )
         .limit(1);
@@ -304,18 +304,18 @@ export async function getPublicBastVerificationFromDb(
           .limit(1)
           .then((rows) => rows[0]),
         tx
-          .select({ quantity: bastItems.quantity })
-          .from(bastItems)
-          .where(eq(bastItems.bastId, doc.id)),
+          .select({ quantity: handoverItems.quantity })
+          .from(handoverItems)
+          .where(eq(handoverItems.handoverId, doc.id)),
       ]);
 
-      const docType = mapDbDocType(doc.bastTypeCode);
+      const docType = mapDbDocType(doc.handoverTypeCode);
 
       return {
-        bastNumber: doc.bastNumber,
+        handoverNumber: doc.handoverNumber,
         entityCode: mapDbEntityCode(entityRow?.code),
         entityName: entityRow?.name ?? "PT Daya Buana",
-        docTypeLabel: BAST_DOC_TYPE_META[docType].label,
+        docTypeLabel: handover_DOC_TYPE_META[docType].label,
         status: mapDbStatus(doc.statusCode),
         issuedAt: doc.createdAt.toISOString().slice(0, 10),
         signedAt: doc.signedAt ? doc.signedAt.toISOString().slice(0, 10) : null,

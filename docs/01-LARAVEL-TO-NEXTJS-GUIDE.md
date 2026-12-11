@@ -18,7 +18,7 @@ Dokumen ini khusus disiapkan agar transisi Anda dari **Laravel (Blade + Eloquent
 | Form Request Validation | **Zod Schema** (`zod`) | Satu schema Zod bisa dipakai di client (`react-hook-form`) **dan** divalidasi ulang di server. |
 | Spatie Permission / Laravel Policy | **Better Auth** + **CASL (`@casl/ability`)** + `withOrgScope()` | Cek izin di setiap Server Action & RSC query (jangan hanya menyembunyikan tombol di UI). |
 | Laravel Queue (`jobs` table) | **`pg-boss`** | Worker berbasis PostgreSQL untuk SLA checker, email notifikasi, renewal reminder, & backup. |
-| DomPDF / Snappy PDF | **`@react-pdf/renderer`** | Render BAST PDF memakai komponen JSX langsung di server Route Handler `/api/pdf/bast/[id]`. |
+| DomPDF / Snappy PDF | **`@react-pdf/renderer`** | Render handover PDF memakai komponen JSX langsung di server Route Handler `/api/pdf/HANDOVER/[id]`. |
 
 ---
 
@@ -31,7 +31,7 @@ Dokumen ini khusus disiapkan agar transisi Anda dari **Laravel (Blade + Eloquent
   - Tugasnya: cek session login, ambil data awal dari DB, lalu oper `props` ke Client Component.
 - **Client Component (`_components/asset-table.tsx`)**:
   - Wajib tulis `"use client"` di baris paling atas.
-  - Tugasnya: handle interaksi user (klik tombol checkout, isi form BAST, buka dialog, tanda tangan di canvas), lalu memanggil **Server Action**.
+  - Tugasnya: handle interaksi user (klik tombol checkout, isi form handover, buka dialog, tanda tangan di canvas), lalu memanggil **Server Action**.
 
 ### Aturan 2: Jangan Pernah Taruh Secret atau Query DB di File `"use client"`
 Semua akses `db` dan logic sensitif hanya boleh ada di:
@@ -40,11 +40,11 @@ Semua akses `db` dan logic sensitif hanya boleh ada di:
 - `src/app/api/**/route.ts`
 
 ### Aturan 3: Pola 4 Langkah Wajib di Setiap Server Action (`actions.ts`)
-Setiap aksi mutasi (misal `createAsset`, `issueBast`, `checkoutAsset`) harus selalu mengikuti pola ini:
+Setiap aksi mutasi (misal `createAsset`, `issuehandover`, `checkoutAsset`) harus selalu mengikuti pola ini:
 1. **Authenticate:** `const actor = await requireActor();`
-2. **Authorize:** `assertAbility(actor.ability, 'create', 'BastDocument');`
-3. **Validate:** `const input = createBastSchema.parse(rawData);`
-4. **Execute Transactional Service:** `const result = await bastService.issueBast(actor, input);` lalu `revalidatePath('/bast')`.
+2. **Authorize:** `assertAbility(actor.ability, 'create', 'handoverDocument');`
+3. **Validate:** `const input = createhandoverSchema.parse(rawData);`
+4. **Execute Transactional Service:** `const result = await handoverService.issuehandover(actor, input);` lalu `revalidatePath('/handover')`.
 
 ---
 
@@ -58,9 +58,9 @@ DB::transaction(function () use ($request) {
 });
 ```
 
-### Di Next.js + Drizzle (`custody.service.ts` / `bast.service.ts`):
+### Di Next.js + Drizzle (`custody.service.ts` / `handover.service.ts`):
 ```ts
-export async function issueBast(actor: ActorContext, input: IssueBastInput) {
+export async function issuehandover(actor: ActorContext, input: IssuehandoverInput) {
   // 0. Validasi entity switcher / input entityId terhadap daftar entity yang sah untuk actor
   const targetEntityId = assertAllowedEntity(actor, input.entityId);
 
@@ -74,13 +74,13 @@ export async function issueBast(actor: ActorContext, input: IssueBastInput) {
 
     if (!asset) throw new Error('Asset tidak ditemukan di PT ini');
 
-    // 2. Generate nomor BAST atomik tanpa race condition (mis. BAST/DB/HO/2612/0001)
-    const bastNumber = await generateNextCode(tx, targetEntityId, 'bast_number', {
+    // 2. Generate nomor handover atomik tanpa race condition (mis. HANDOVER/DB/HO/2612/0001)
+    const handoverNumber = await generateNextCode(tx, targetEntityId, 'handover_number', {
       ENTITY_CODE: entity.code,
-      BAST_TYPE_CODE: bastTypeCodeMap[input.docType], // HO | RET | TRF | CON
+      handover_TYPE_CODE: handoverTypeCodeMap[input.docType], // HO | RET | TRF | CON
     });
 
-    // 3. Insert BAST + potong stok consumable (FOR UPDATE) + tulis audit_events (redacted)
+    // 3. Insert handover + potong stok consumable (FOR UPDATE) + tulis audit_events (redacted)
     // ...
   });
 }

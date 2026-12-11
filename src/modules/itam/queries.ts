@@ -6,7 +6,7 @@ import { isAuthBackendConfigured } from "@/core/auth/auth";
 import { getCurrentActor } from "@/core/auth/session";
 import { type ActorContext, withDbContext } from "@/core/scope";
 import { isGroupScopeCode } from "@/lib/design-system";
-import { bastDocuments } from "@/modules/bast/schema";
+import { handoverDocuments } from "@/modules/HANDOVER/schema";
 import { users } from "@/modules/iam/schema";
 import type {
   AssetComponentRecord,
@@ -233,8 +233,8 @@ export async function listFullAssetRecordsFromDb(
     const expectedReturnMap = new Map<string, string>();
 
     if (assetIds.length > 0) {
-      const { bastItems, custodyTransactions } = await import(
-        "@/modules/bast/schema"
+      const { handoverItems, custodyTransactions } = await import(
+        "@/modules/HANDOVER/schema"
       );
       const { tickets } = await import("@/modules/itsm/schema");
       const { componentInstallations, components } = await import(
@@ -246,14 +246,14 @@ export async function listFullAssetRecordsFromDb(
           id: custodyTransactions.id,
           assetId: custodyTransactions.assetId,
           eventType: custodyTransactions.eventType,
-          bastNumber: bastDocuments.bastNumber,
+          handoverNumber: handoverDocuments.handoverNumber,
           actorName: custodyTransactions.actorName,
           targetName: custodyTransactions.targetName,
           occurredAt: custodyTransactions.occurredAt,
           notes: custodyTransactions.notes,
         })
         .from(custodyTransactions)
-        .leftJoin(bastDocuments, eq(custodyTransactions.bastId, bastDocuments.id))
+        .leftJoin(handoverDocuments, eq(custodyTransactions.handoverId, handoverDocuments.id))
         .where(inArray(custodyTransactions.assetId, assetIds))
         .orderBy(desc(custodyTransactions.occurredAt));
 
@@ -296,7 +296,7 @@ export async function listFullAssetRecordsFromDb(
         list.push({
           id: c.id,
           eventType: evtType,
-          bastNumber: c.bastNumber ?? null,
+          handoverNumber: c.handoverNumber ?? null,
           actor: c.actorName,
           target: c.targetName,
           date: c.occurredAt.toISOString().slice(0, 16).replace("T", " "),
@@ -368,17 +368,17 @@ export async function listFullAssetRecordsFromDb(
         componentMap.set(ci.assetId, list);
       }
 
-      const bastLoanRows = await tx
+      const handoverLoanRows = await tx
         .select({
-          assetId: bastItems.assetId,
-          expectedReturnDate: bastDocuments.expectedReturnDate,
+          assetId: handoverItems.assetId,
+          expectedReturnDate: handoverDocuments.expectedReturnDate,
         })
-        .from(bastItems)
-        .innerJoin(bastDocuments, eq(bastItems.bastId, bastDocuments.id))
-        .where(inArray(bastItems.assetId, assetIds))
-        .orderBy(desc(bastDocuments.createdAt));
+        .from(handoverItems)
+        .innerJoin(handoverDocuments, eq(handoverItems.handoverId, handoverDocuments.id))
+        .where(inArray(handoverItems.assetId, assetIds))
+        .orderBy(desc(handoverDocuments.createdAt));
 
-      for (const bl of bastLoanRows) {
+      for (const bl of handoverLoanRows) {
         if (bl.assetId && bl.expectedReturnDate && !expectedReturnMap.has(bl.assetId)) {
           expectedReturnMap.set(bl.assetId, bl.expectedReturnDate);
         }

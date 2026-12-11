@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   CalculatorIcon,
@@ -97,7 +97,7 @@ const NUMBERING_BUILDER_TOKENS = [
   "{PRODUCT_CODE}",
   "{DEPT_CODE}",
   "{CAT_CODE}",
-  "{BAST_TYPE}",
+  "{handover_TYPE}",
   "{YY}",
   "{MM}",
   "{DD}",
@@ -117,7 +117,7 @@ export function MasterRulesView() {
   );
   const [simProduct, setSimProduct] = useState("NB");
   const [simDept, setSimDept] = useState("FAT");
-  const [simBastType, setSimBastType] = useState("HO");
+  const [simhandoverType, setSimhandoverType] = useState("HO");
 
   // Add status dialog
   const [statusOpen, setStatusOpen] = useState(false);
@@ -641,8 +641,8 @@ export function MasterRulesView() {
                     Handover Type (HO/RET/TRF)
                   </Label>
                   <Input
-                    value={simBastType}
-                    onChange={(e) => setSimBastType(e.target.value)}
+                    value={simhandoverType}
+                    onChange={(e) => setSimhandoverType(e.target.value)}
                     placeholder="HO"
                   />
                 </div>
@@ -668,7 +668,7 @@ export function MasterRulesView() {
                         productCode: simProduct,
                         deptCode: simDept,
                         catCode: "MOU",
-                        bastTypeCode: simBastType,
+                        handoverTypeCode: simhandoverType,
                         nextSeq: rule.nextSeq,
                       });
                       return (
@@ -972,7 +972,7 @@ export function MasterRulesView() {
                     productCode: simProduct,
                     deptCode: simDept,
                     catCode: "MOU",
-                    bastTypeCode: simBastType,
+                    handoverTypeCode: simhandoverType,
                     nextSeq: 1,
                   })}
                   copyable={false}

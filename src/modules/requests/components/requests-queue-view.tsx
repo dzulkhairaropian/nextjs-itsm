@@ -180,7 +180,7 @@ export function RequestsQueueView() {
       <OperationsSectionHeader
         activeSection="requests"
         title="Asset & Consumable Request Approvals"
-        description="Review employee hardware, peripheral, and onboarding kit requests before BAST dispatch."
+        description="Review employee hardware, peripheral, and onboarding kit requests before handover dispatch."
         actions={
           <Button size="sm" onClick={() => setCreateOpen(true)}>
             <PlusIcon data-icon="inline-start" />
@@ -207,7 +207,7 @@ export function RequestsQueueView() {
         <KpiMetricCard
           label="Approved Queue"
           value={counts.approved}
-          hint="Ready for checkout / BAST"
+          hint="Ready for checkout / handover"
           tone="lavender"
           icon={<CheckCircle2Icon className="size-4" />}
         />
@@ -309,9 +309,9 @@ export function RequestsQueueView() {
                           icon="tag"
                           tone={meta.tone}
                         />
-                        {req.linkedBastNumber ? (
+                        {req.linkedhandoverNumber ? (
                           <span className="mt-1 block font-mono text-[11px] text-muted-foreground">
-                            {req.linkedBastNumber}
+                            {req.linkedhandoverNumber}
                           </span>
                         ) : null}
                       </TableCell>

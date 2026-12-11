@@ -15,8 +15,8 @@ import { KpiMetricCard } from "@/components/ds/module-section-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PortalBastOverview } from "@/modules/bast/components/portal-bast-overview";
-import { useBastDocuments } from "@/modules/bast/bast-store";
+import { PortalhandoverOverview } from "@/modules/HANDOVER/components/portal-handover-overview";
+import { usehandoverDocuments } from "@/modules/HANDOVER/handover-store";
 import type { DemoAccountProfile } from "@/modules/iam/demo-session";
 import { useAssets } from "@/modules/itam/asset-store";
 import { PortalTicketsPanel } from "@/modules/itsm/components/portal-tickets-panel";
@@ -32,7 +32,7 @@ export function PortalDashboardView({
 }) {
   const { roleSlug, roleName } = useAppAbility();
   const assets = useAssets();
-  const basts = useBastDocuments();
+  const handovers = usehandoverDocuments();
   const tickets = useTickets();
   const articles = useKbArticles();
 
@@ -51,12 +51,12 @@ export function PortalDashboardView({
 
   const pendingHandovers = useMemo(
     () =>
-      basts.filter(
+      handovers.filter(
         (doc) =>
           doc.status.isPendingSignature &&
           (doc.receivedByEmail.toLowerCase() === emailLower || isStaffView),
       ),
-    [basts, emailLower, isStaffView],
+    [handovers, emailLower, isStaffView],
   );
 
   const openTicketsCount = useMemo(
@@ -154,7 +154,7 @@ export function PortalDashboardView({
               your digital handover signature.
             </span>
             <Button size="sm" asChild>
-              <Link href={`/portal/bast/${pendingHandovers[0].id}`}>
+              <Link href={`/portal/HANDOVER/${pendingHandovers[0].id}`}>
                 Review &amp; Sign Now
               </Link>
             </Button>
@@ -162,7 +162,7 @@ export function PortalDashboardView({
         </Alert>
       ) : null}
 
-      <PortalBastOverview session={session} />
+      <PortalhandoverOverview session={session} />
 
       <section id="requests" className="scroll-mt-20">
         <PortalRequestsPanel session={session} />

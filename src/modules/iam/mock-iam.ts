@@ -11,7 +11,7 @@ export const RBAC_PERMISSION_CATALOG: PermissionGroup[] = [
     permissions: [
       { key: "assets:read", label: "View inventory & asset specs" },
       { key: "assets:write", label: "Create, edit & retire assets" },
-      { key: "assets:checkout", label: "Checkout & issue BAST" },
+      { key: "assets:checkout", label: "Checkout & issue handover" },
       { key: "assets:checkin", label: "Check-in & return to storage" },
       { key: "assets:transfer", label: "Approve entity/location transfers" },
     ],
@@ -55,7 +55,7 @@ export const RBAC_PERMISSION_CATALOG: PermissionGroup[] = [
     moduleLabel: "Employee Portal",
     permissions: [
       { key: "portal:read", label: "Access self-service portal" },
-      { key: "bast:sign_own", label: "Digitally sign own BAST handovers" },
+      { key: "handover:sign_own", label: "Digitally sign own handover handovers" },
     ],
   },
 ];
@@ -228,9 +228,9 @@ export const INITIAL_IAM_DATASET: IamDataset = {
       slug: "employee",
       name: "Employee (Self-Service)",
       description:
-        "Self-service portal access to view assigned hardware and digitally sign BAST handovers.",
+        "Self-service portal access to view assigned hardware and digitally sign handover handovers.",
       isSystem: true,
-      permissions: ["portal:read", "bast:sign_own"],
+      permissions: ["portal:read", "handover:sign_own"],
     },
   ],
   groups: [

@@ -218,7 +218,7 @@ export function KbArticleForm({
                       <SelectItem value="Security & Access">
                         Security & Access
                       </SelectItem>
-                      <SelectItem value="Handover & BAST">
+                      <SelectItem value="Handover & handover">
                         Handover &amp; Custody
                       </SelectItem>
                     </SelectGroup>

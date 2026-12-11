@@ -28,7 +28,7 @@ export type AssetStatusDef = {
 export type AssetCustodyRecord = {
   id: string;
   eventType: "Handover" | "Return" | "Transfer" | "Audit";
-  bastNumber: string | null;
+  handoverNumber: string | null;
   actor: string;
   target: string;
   date: string;
@@ -264,7 +264,7 @@ export const MOCK_ASSETS: AssetRecord[] = [
       {
         id: "c-1",
         eventType: "Handover",
-        bastNumber: "BAST/DB/HO/2612/0001",
+        handoverNumber: "HANDOVER/DB/HO/2612/0001",
         actor: "Alex Pratama",
         target: "Dina Kusuma",
         date: "2026-12-07 09:30",
@@ -288,7 +288,7 @@ export const MOCK_ASSETS: AssetRecord[] = [
         action: "asset.checked_out",
         actor: "Alex Pratama",
         timestamp: "2026-12-07 09:30",
-        detail: "Assigned to Dina Kusuma via BAST/DB/HO/2612/0001",
+        detail: "Assigned to Dina Kusuma via HANDOVER/DB/HO/2612/0001",
       },
       {
         id: "a-2",
@@ -332,7 +332,7 @@ export const MOCK_ASSETS: AssetRecord[] = [
       {
         id: "c-2",
         eventType: "Handover",
-        bastNumber: "BAST/DB/HO/2612/0002",
+        handoverNumber: "HANDOVER/DB/HO/2612/0002",
         actor: "Alex Pratama",
         target: "Bramasta",
         date: "2026-12-07 00:00",
@@ -384,7 +384,7 @@ export const MOCK_ASSETS: AssetRecord[] = [
       {
         id: "c-3",
         eventType: "Handover",
-        bastNumber: "BAST/DB/HO/2104/0011",
+        handoverNumber: "HANDOVER/DB/HO/2104/0011",
         actor: "IT Admin",
         target: "Sahat",
         date: "2021-04-05 10:00",
@@ -452,7 +452,7 @@ export const MOCK_ASSETS: AssetRecord[] = [
       {
         id: "c-4",
         eventType: "Return",
-        bastNumber: "BAST/DB/RET/2611/0003",
+        handoverNumber: "HANDOVER/DB/RET/2611/0003",
         actor: "Alex Pratama",
         target: "IT Storage Room A (from Budi Santoso)",
         date: "2026-11-30 16:00",
@@ -538,7 +538,7 @@ export const MOCK_ASSETS: AssetRecord[] = [
       {
         id: "c-repair-004",
         eventType: "Return",
-        bastNumber: "BAST/DB/RT/2612/0002",
+        handoverNumber: "HANDOVER/DB/RT/2612/0002",
         actor: "Rafi Pratama",
         target: "Vendor Service Center (from Rina Oktaviani)",
         date: "2026-12-02 10:30",
@@ -599,7 +599,7 @@ export const MOCK_ASSETS: AssetRecord[] = [
       {
         id: "c-broken-033",
         eventType: "Return",
-        bastNumber: "BAST/DB/RT/2609/0011",
+        handoverNumber: "HANDOVER/DB/RT/2609/0011",
         actor: "Rafi Pratama",
         target: "Decommission Vault (from Hendra Wijaya)",
         date: "2026-09-10 15:20",
@@ -794,7 +794,7 @@ export function formatIdr(amount: number): string {
 
 export type PreviousAssetHolderInfo = {
   name: string;
-  bastNumber: string | null;
+  handoverNumber: string | null;
   date: string;
   eventType: AssetCustodyRecord["eventType"];
   notes: string;
@@ -822,7 +822,7 @@ export function getPreviousAssetHolder(
       ) {
         return {
           name: fromName,
-          bastNumber: event.bastNumber,
+          handoverNumber: event.handoverNumber,
           date: event.date,
           eventType: event.eventType,
           notes: event.notes,
@@ -836,7 +836,7 @@ export function getPreviousAssetHolder(
       ) {
         return {
           name: plainTarget,
-          bastNumber: event.bastNumber,
+          handoverNumber: event.handoverNumber,
           date: event.date,
           eventType: event.eventType,
           notes: event.notes,
@@ -853,7 +853,7 @@ export function getPreviousAssetHolder(
       ) {
         return {
           name: candidate,
-          bastNumber: event.bastNumber,
+          handoverNumber: event.handoverNumber,
           date: event.date,
           eventType: event.eventType,
           notes: event.notes,

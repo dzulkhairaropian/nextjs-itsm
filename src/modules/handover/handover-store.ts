@@ -6,16 +6,16 @@ import {
   downloadFormulaSafeCsv,
   downloadFormulaSafeXlsx,
 } from "@/lib/export-tabular";
-import { toSafeBastFilename } from "@/modules/bast/bast-document-export";
+import { toSafehandoverFilename } from "@/modules/HANDOVER/handover-document-export";
 import {
-  BAST_DOC_TYPE_META,
-  BAST_STATUS_MAP,
-  type BastDocTypeCode,
-  type BastDocumentItem,
-  type BastDocumentRecord,
-  type BastSignaturePayload,
+  handover_DOC_TYPE_META,
+  handover_STATUS_MAP,
+  type handoverDocTypeCode,
+  type handoverDocumentItem,
+  type handoverDocumentRecord,
+  type handoverSignaturePayload,
   type SignatureStroke,
-} from "@/modules/bast/mock-bast";
+} from "@/modules/HANDOVER/mock-handover";
 import {
   ASSET_STATUS_MAP,
   type AssetRecord,
@@ -34,13 +34,13 @@ import {
 } from "@/modules/consumables/consumable-store";
 import type { ConsumableRecord } from "@/modules/consumables/mock-consumables";
 
-import { validateBastSignaturePayload } from "@/modules/bast/validation";
+import { validatehandoverSignaturePayload } from "@/modules/HANDOVER/validation";
 
-export const BAST_STORAGE_KEY = "itsm_bast_docs_v2";
+export const handover_STORAGE_KEY = "itsm_handover_docs_v2";
 
 const listeners = new Set<() => void>();
 let cachedRawJson: string | null = null;
-let cachedDocs: BastDocumentRecord[] = [];
+let cachedDocs: handoverDocumentRecord[] = [];
 
 function notifyListeners() {
   for (const listener of listeners) {
@@ -48,12 +48,12 @@ function notifyListeners() {
   }
 }
 
-function readSnapshot(): BastDocumentRecord[] {
+function readSnapshot(): handoverDocumentRecord[] {
   if (typeof window === "undefined") {
     return [];
   }
   try {
-    const raw = window.localStorage.getItem(BAST_STORAGE_KEY);
+    const raw = window.localStorage.getItem(handover_STORAGE_KEY);
     if (raw === cachedRawJson) {
       return cachedDocs;
     }
@@ -62,7 +62,7 @@ function readSnapshot(): BastDocumentRecord[] {
       cachedDocs = [];
       return cachedDocs;
     }
-    const parsed = JSON.parse(raw) as BastDocumentRecord[];
+    const parsed = JSON.parse(raw) as handoverDocumentRecord[];
     if (Array.isArray(parsed)) {
       cachedRawJson = raw;
       cachedDocs = parsed;
@@ -76,12 +76,12 @@ function readSnapshot(): BastDocumentRecord[] {
   return cachedDocs;
 }
 
-function writeSnapshot(next: BastDocumentRecord[]) {
+function writeSnapshot(next: handoverDocumentRecord[]) {
   cachedDocs = next;
   if (typeof window !== "undefined") {
     try {
       const serialized = JSON.stringify(next);
-      window.localStorage.setItem(BAST_STORAGE_KEY, serialized);
+      window.localStorage.setItem(handover_STORAGE_KEY, serialized);
       cachedRawJson = serialized;
     } catch {
       cachedRawJson = null;
@@ -93,7 +93,7 @@ function writeSnapshot(next: BastDocumentRecord[]) {
 function subscribe(listener: () => void) {
   listeners.add(listener);
   const handleStorage = (event: StorageEvent) => {
-    if (event.key === BAST_STORAGE_KEY) {
+    if (event.key === handover_STORAGE_KEY) {
       cachedRawJson = null;
       notifyListeners();
     }
@@ -109,15 +109,15 @@ function subscribe(listener: () => void) {
   };
 }
 
-function getServerSnapshot(): BastDocumentRecord[] {
+function getServerSnapshot(): handoverDocumentRecord[] {
   return [];
 }
 
-export function useBastDocuments(): BastDocumentRecord[] {
+export function usehandoverDocuments(): handoverDocumentRecord[] {
   return useSyncExternalStore(subscribe, readSnapshot, getServerSnapshot);
 }
 
-export function hydrateBastsFromServer(serverDocs: BastDocumentRecord[]) {
+export function hydratehandoversFromServer(serverDocs: handoverDocumentRecord[]) {
   const nextJson = JSON.stringify(serverDocs);
   if (cachedRawJson === nextJson) {
     return;
@@ -125,17 +125,17 @@ export function hydrateBastsFromServer(serverDocs: BastDocumentRecord[]) {
   writeSnapshot(serverDocs);
 }
 
-export function getNextBastDocNumber(
-  docs: BastDocumentRecord[],
+export function getNexthandoverDocNumber(
+  docs: handoverDocumentRecord[],
   entityCode: "DB" | "ABC" | "DEF",
-  docType: BastDocTypeCode,
+  docType: handoverDocTypeCode,
 ): string {
   const yymm = getTodayIsoDate().replaceAll("-", "").slice(2, 6);
-  const prefix = `BAST/${entityCode}/${docType}/${yymm}/`;
+  const prefix = `HANDOVER/${entityCode}/${docType}/${yymm}/`;
   let maxSeq = 0;
   for (const doc of docs) {
-    if (doc.bastNumber.startsWith(prefix)) {
-      const tail = Number.parseInt(doc.bastNumber.slice(prefix.length), 10);
+    if (doc.handoverNumber.startsWith(prefix)) {
+      const tail = Number.parseInt(doc.handoverNumber.slice(prefix.length), 10);
       if (Number.isFinite(tail) && tail > maxSeq) maxSeq = tail;
     }
   }
@@ -150,13 +150,13 @@ export function validateSignaturePayload(input: {
   strokes: SignatureStroke[];
   pngDataUrl?: string | null;
 }): { ok: boolean; error?: string } {
-  return validateBastSignaturePayload(input);
+  return validatehandoverSignaturePayload(input);
 }
 
-export interface IssueBastInput {
+export interface IssuehandoverInput {
   entityCode: "DB" | "ABC" | "DEF";
   entityName: string;
-  docType: BastDocTypeCode;
+  docType: handoverDocTypeCode;
   departmentCode: string;
   departmentName: string;
   locationName: string;
@@ -182,7 +182,7 @@ export function validateSameEntityInvariant(input: {
   receivedByEntityCode: string;
   assets: AssetRecord[];
   consumables: Array<{ record: ConsumableRecord; qty: number }>;
-  docType: BastDocTypeCode;
+  docType: handoverDocTypeCode;
 }): { ok: boolean; error?: string } {
   if (
     input.receivedByEntityCode !== input.entityCode &&
@@ -197,7 +197,7 @@ export function validateSameEntityInvariant(input: {
   if (input.assets.length === 0 && input.consumables.length === 0) {
     return {
       ok: false,
-      error: "Select at least one IT Asset or Consumable item for this BAST.",
+      error: "Select at least one IT Asset or Consumable item for this handover.",
     };
   }
 
@@ -269,11 +269,11 @@ function readConsumablesFromStorage(): ConsumableRecord[] {
   }
 }
 
-export function issueUnifiedBastInStore(
-  input: IssueBastInput,
+export function issueUnifiedhandoverInStore(
+  input: IssuehandoverInput,
   liveAssets: AssetRecord[],
   liveConsumables: ConsumableRecord[],
-): { ok: true; doc: BastDocumentRecord } | { ok: false; error: string } {
+): { ok: true; doc: handoverDocumentRecord } | { ok: false; error: string } {
   const selectedAssets: AssetRecord[] = [];
   for (const sel of input.assetSelections) {
     const found = liveAssets.find((a) => a.id === sel.assetId);
@@ -316,12 +316,12 @@ export function issueUnifiedBastInStore(
   }
 
   const currentDocs = readSnapshot();
-  const bastNumber = getNextBastDocNumber(
+  const handoverNumber = getNexthandoverDocNumber(
     currentDocs,
     input.entityCode,
     input.docType,
   );
-  const verificationToken = toSafeBastFilename(bastNumber);
+  const verificationToken = toSafehandoverFilename(handoverNumber);
   const today = getTodayIsoDate();
   const timestamp = getFormattedTimestamp();
 
@@ -335,19 +335,19 @@ export function issueUnifiedBastInStore(
       checkinAssetInStore(asset.id, {
         returnLocation: input.locationName,
         nextStatusCode: "RTD",
-        notes: input.notes || `Returned via ${bastNumber}`,
+        notes: input.notes || `Returned via ${handoverNumber}`,
         returnDepartmentCode: input.departmentCode,
         returnDepartmentName: input.departmentName,
         checkinDate: today,
-        bastNumber,
+        handoverNumber,
       });
     }
     for (const { record, qty } of selectedConsumables) {
       restockConsumableInStore(record.id, {
         quantity: qty,
-        referenceNo: bastNumber,
+        referenceNo: handoverNumber,
         source: `${input.receivedByName} (${input.departmentCode})`,
-        notes: `Returned via ${bastNumber}`,
+        notes: `Returned via ${handoverNumber}`,
       });
     }
   } else {
@@ -355,8 +355,8 @@ export function issueUnifiedBastInStore(
       const res = issueConsumableInStore(record.id, {
         quantity: qty,
         recipient: `${input.receivedByName} (${input.departmentCode})`,
-        referenceNo: bastNumber,
-        notes: input.notes || `Issued in unified BAST ${bastNumber}`,
+        referenceNo: handoverNumber,
+        notes: input.notes || `Issued in unified handover ${handoverNumber}`,
       });
       if (!res.ok) {
         return { ok: false, error: res.error ?? "Consumable stock deduction failed." };
@@ -370,7 +370,7 @@ export function issueUnifiedBastInStore(
         departmentCode: input.departmentCode,
         departmentName: input.departmentName,
         locationName: input.locationName,
-        bastNumber,
+        handoverNumber,
         notes: input.notes,
         supervisorName: input.supervisorName,
         checkoutDate: today,
@@ -381,7 +381,7 @@ export function issueUnifiedBastInStore(
     }
   }
 
-  const items: BastDocumentItem[] = [
+  const items: handoverDocumentItem[] = [
     ...selectedAssets.map((a, idx) => ({
       id: `bi-a-${Date.now()}-${idx}`,
       itemKind: "asset" as const,
@@ -407,14 +407,14 @@ export function issueUnifiedBastInStore(
   ];
 
   const isImmediateSign = Boolean(input.inPersonSignature);
-  const newDoc: BastDocumentRecord = {
+  const newDoc: handoverDocumentRecord = {
     id: verificationToken.toLowerCase(),
-    bastNumber,
+    handoverNumber,
     verificationToken,
     docType: input.docType,
     status: isImmediateSign
-      ? BAST_STATUS_MAP.SIGNED
-      : BAST_STATUS_MAP.PENDING_SIG,
+      ? handover_STATUS_MAP.SIGNED
+      : handover_STATUS_MAP.PENDING_SIG,
     entityCode: input.entityCode,
     entityName: input.entityName,
     departmentCode: input.departmentCode,
@@ -443,7 +443,7 @@ export function issueUnifiedBastInStore(
           signerEmail: input.receivedByEmail,
         }
       : null,
-    notes: input.notes.trim() || `${BAST_DOC_TYPE_META[input.docType].label} handover document.`,
+    notes: input.notes.trim() || `${handover_DOC_TYPE_META[input.docType].label} handover document.`,
     items,
   };
 
@@ -454,9 +454,9 @@ export function issueUnifiedBastInStore(
 /**
  * Pure state-transition & anti-double-rollback handler (testable in Node & used by store).
  */
-export function transitionBastDecision(
-  docs: BastDocumentRecord[],
-  bastId: string,
+export function transitionhandoverDecision(
+  docs: handoverDocumentRecord[],
+  handoverId: string,
   decision: "signed" | "rejected" | "void",
   payload: {
     actorEmail: string;
@@ -472,23 +472,23 @@ export function transitionBastDecision(
 ):
   | {
       ok: true;
-      nextDocs: BastDocumentRecord[];
-      updatedDoc: BastDocumentRecord;
+      nextDocs: handoverDocumentRecord[];
+      updatedDoc: handoverDocumentRecord;
       shouldRollbackItems: boolean;
     }
   | { ok: false; error: string } {
   const target = docs.find(
-    (d) => d.id === bastId || d.verificationToken === bastId,
+    (d) => d.id === handoverId || d.verificationToken === handoverId,
   );
   if (!target) {
-    return { ok: false, error: "BAST document not found." };
+    return { ok: false, error: "handover document not found." };
   }
 
   // SEC-02 anti-replay & anti-double-rollback guard
   if (!target.status.isPendingSignature && !(decision === "void" && target.status.isDraft)) {
     return {
       ok: false,
-      error: `BAST ${target.bastNumber} is already ${target.status.label} and cannot transition again.`,
+      error: `handover ${target.handoverNumber} is already ${target.status.label} and cannot transition again.`,
     };
   }
 
@@ -497,7 +497,7 @@ export function transitionBastDecision(
   if (decision !== "void" && !isRecipient && !payload.isAdminWitness) {
     return {
       ok: false,
-      error: `Only ${target.receivedByName} (${target.receivedByEmail}) or an authorized IT witness can complete this BAST.`,
+      error: `Only ${target.receivedByName} (${target.receivedByEmail}) or an authorized IT witness can complete this handover.`,
     };
   }
 
@@ -510,7 +510,7 @@ export function transitionBastDecision(
       return { ok: false, error: sigCheck.error ?? "Invalid signature." };
     }
 
-    const signatureRecord: BastSignaturePayload = {
+    const signatureRecord: handoverSignaturePayload = {
       strokes: payload.signature.strokes,
       pngDataUrl: payload.signature.pngDataUrl ?? null,
       signedAt: payload.timestamp,
@@ -518,9 +518,9 @@ export function transitionBastDecision(
       signerEmail: payload.actorEmail,
     };
 
-    const updatedDoc: BastDocumentRecord = {
+    const updatedDoc: handoverDocumentRecord = {
       ...target,
-      status: BAST_STATUS_MAP.SIGNED,
+      status: handover_STATUS_MAP.SIGNED,
       signedAt: payload.timestamp,
       signature: signatureRecord,
     };
@@ -538,8 +538,8 @@ export function transitionBastDecision(
     target.rolledBackAt === null && target.status.isPendingSignature;
 
   const nextStatus =
-    decision === "rejected" ? BAST_STATUS_MAP.REJECTED : BAST_STATUS_MAP.VOID;
-  const updatedDoc: BastDocumentRecord = {
+    decision === "rejected" ? handover_STATUS_MAP.REJECTED : handover_STATUS_MAP.VOID;
+  const updatedDoc: handoverDocumentRecord = {
     ...target,
     status: nextStatus,
     rejectedAt: decision === "rejected" ? payload.timestamp : target.rejectedAt,
@@ -556,7 +556,7 @@ export function transitionBastDecision(
   };
 }
 
-function rollbackItemsInConnectedStores(doc: BastDocumentRecord): void {
+function rollbackItemsInConnectedStores(doc: handoverDocumentRecord): void {
   if (doc.docType === "RT") {
     return;
   }
@@ -570,8 +570,8 @@ function rollbackItemsInConnectedStores(doc: BastDocumentRecord): void {
         checkinAssetInStore(existing.id, {
           returnLocation: doc.locationName,
           nextStatusCode: "RTD",
-          notes: `Rollback from ${doc.status.label} ${doc.bastNumber}`,
-          bastNumber: doc.bastNumber,
+          notes: `Rollback from ${doc.status.label} ${doc.handoverNumber}`,
+          handoverNumber: doc.handoverNumber,
         });
       }
     } else if (item.itemKind === "consumable") {
@@ -579,17 +579,17 @@ function rollbackItemsInConnectedStores(doc: BastDocumentRecord): void {
       if (existing) {
         restockConsumableInStore(existing.id, {
           quantity: item.qty,
-          referenceNo: doc.bastNumber,
+          referenceNo: doc.handoverNumber,
           source: `Rollback (${doc.status.label})`,
-          notes: `Restored ${item.qty} ${existing.unit} after ${doc.bastNumber} was ${doc.status.label.toLowerCase()}.`,
+          notes: `Restored ${item.qty} ${existing.unit} after ${doc.handoverNumber} was ${doc.status.label.toLowerCase()}.`,
         });
       }
     }
   }
 }
 
-export function signOrRejectBastInStore(
-  bastId: string,
+export function signOrRejecthandoverInStore(
+  handoverId: string,
   decision: "signed" | "rejected",
   input: {
     actorEmail: string;
@@ -601,9 +601,9 @@ export function signOrRejectBastInStore(
     };
     reason?: string;
   },
-): { ok: true; doc: BastDocumentRecord } | { ok: false; error: string } {
+): { ok: true; doc: handoverDocumentRecord } | { ok: false; error: string } {
   const currentDocs = readSnapshot();
-  const result = transitionBastDecision(currentDocs, bastId, decision, {
+  const result = transitionhandoverDecision(currentDocs, handoverId, decision, {
     ...input,
     timestamp: getFormattedTimestamp(),
   });
@@ -618,12 +618,12 @@ export function signOrRejectBastInStore(
   return { ok: true, doc: result.updatedDoc };
 }
 
-export function voidBastInStore(
-  bastId: string,
+export function voidhandoverInStore(
+  handoverId: string,
   input: { actorEmail: string; actorName: string; reason: string },
-): { ok: true; doc: BastDocumentRecord } | { ok: false; error: string } {
+): { ok: true; doc: handoverDocumentRecord } | { ok: false; error: string } {
   const currentDocs = readSnapshot();
-  const result = transitionBastDecision(currentDocs, bastId, "void", {
+  const result = transitionhandoverDecision(currentDocs, handoverId, "void", {
     actorEmail: input.actorEmail,
     actorName: input.actorName,
     isAdminWitness: true,
@@ -640,10 +640,10 @@ export function voidBastInStore(
   return { ok: true, doc: result.updatedDoc };
 }
 
-export function resetBastStore(): void {
+export function resethandoverStore(): void {
   if (typeof window !== "undefined") {
     try {
-      window.localStorage.removeItem(BAST_STORAGE_KEY);
+      window.localStorage.removeItem(handover_STORAGE_KEY);
     } catch {
       // Ignore storage errors.
     }
@@ -653,8 +653,8 @@ export function resetBastStore(): void {
   notifyListeners();
 }
 
-export function getPublicBastVerificationSummary(
-  docs: BastDocumentRecord[],
+export function getPublichandoverVerificationSummary(
+  docs: handoverDocumentRecord[],
   token: string,
 ) {
   const normalized = token.trim().toLowerCase();
@@ -666,10 +666,10 @@ export function getPublicBastVerificationSummary(
   if (!doc) return null;
 
   return {
-    bastNumber: doc.bastNumber,
+    handoverNumber: doc.handoverNumber,
     entityCode: doc.entityCode,
     entityName: doc.entityName,
-    docTypeLabel: BAST_DOC_TYPE_META[doc.docType].label,
+    docTypeLabel: handover_DOC_TYPE_META[doc.docType].label,
     status: doc.status,
     issuedAt: doc.issuedAt,
     signedAt: doc.signedAt,
@@ -683,11 +683,11 @@ export function getPublicBastVerificationSummary(
   };
 }
 
-export function exportBastsToCsv(docs: BastDocumentRecord[]): void {
+export function exporthandoversToCsv(docs: handoverDocumentRecord[]): void {
   downloadFormulaSafeCsv(
-    `bast-documents-${getTodayIsoDate()}.csv`,
+    `handover-documents-${getTodayIsoDate()}.csv`,
     [
-      "BAST Number",
+      "handover Number",
       "Type",
       "Status",
       "Entity Code",
@@ -701,8 +701,8 @@ export function exportBastsToCsv(docs: BastDocumentRecord[]): void {
       "Verification Token",
     ],
     docs.map((d) => [
-      d.bastNumber,
-      BAST_DOC_TYPE_META[d.docType].label,
+      d.handoverNumber,
+      handover_DOC_TYPE_META[d.docType].label,
       d.status.label,
       d.entityCode,
       d.entityName,
@@ -717,13 +717,13 @@ export function exportBastsToCsv(docs: BastDocumentRecord[]): void {
   );
 }
 
-export async function exportBastsToXlsx(
-  docs: BastDocumentRecord[],
+export async function exporthandoversToXlsx(
+  docs: handoverDocumentRecord[],
 ): Promise<void> {
-  await downloadFormulaSafeXlsx(`bast-documents-${getTodayIsoDate()}.xlsx`, {
-    sheetName: "BAST Documents",
+  await downloadFormulaSafeXlsx(`handover-documents-${getTodayIsoDate()}.xlsx`, {
+    sheetName: "handover Documents",
     columns: [
-      { header: "BAST Number", isTextCode: true },
+      { header: "handover Number", isTextCode: true },
       { header: "Type" },
       { header: "Status" },
       { header: "Entity Code", isTextCode: true },
@@ -737,8 +737,8 @@ export async function exportBastsToXlsx(
       { header: "Verification Token", isTextCode: true },
     ],
     rows: docs.map((d) => [
-      d.bastNumber,
-      BAST_DOC_TYPE_META[d.docType].label,
+      d.handoverNumber,
+      handover_DOC_TYPE_META[d.docType].label,
       d.status.label,
       d.entityCode,
       d.entityName,

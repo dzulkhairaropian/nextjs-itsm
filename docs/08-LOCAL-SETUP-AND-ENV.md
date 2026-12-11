@@ -1,6 +1,6 @@
 # Local Setup, Environment & PostgreSQL RLS Bootstrap (`Laragon` / `Docker`)
 
-Panduan ini memastikan environment lokal Anda di Windows (`c:\laragon\www\nextjs-itsm`) berjalan mulus dengan **PostgreSQL 16+**, **MinIO (S3 lokal untuk lampiran BAST & logo PT)**, dan **Mailpit (SMTP testing lokal)** sejak hari pertama.
+Panduan ini memastikan environment lokal Anda di Windows (`c:\laragon\www\nextjs-itsm`) berjalan mulus dengan **PostgreSQL 16+**, **MinIO (S3 lokal untuk lampiran handover & logo PT)**, dan **Mailpit (SMTP testing lokal)** sejak hari pertama.
 
 ---
 
@@ -98,7 +98,7 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 APP_TIMEZONE="Asia/Jakarta"
 
 # Feature Toggle Modul (pisahkan koma; ga-assets ditunda dulu)
-ENABLED_MODULES="org,iam,master,numbering,itam,consumables,bast,itsm,portal"
+ENABLED_MODULES="org,iam,master,numbering,itam,consumables,handover,itsm,portal"
 
 # Database
 DATABASE_ADMIN_URL="postgresql://postgres:dev_postgres_password@localhost:5432/nextjs_itsm"

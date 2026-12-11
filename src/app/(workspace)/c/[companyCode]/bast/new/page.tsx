@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { BastNewWizard } from "@/modules/bast/components/bast-new-wizard";
+import { handoverNewWizard } from "@/modules/handover/components/handover-new-wizard";
 
 export const metadata: Metadata = {
   title: "New Handover Note | ITSM & ITAM Platform",
@@ -10,10 +10,10 @@ export const metadata: Metadata = {
     "Issue an official handover note bundling multiple IT Assets and Consumables.",
 };
 
-export default function BastNewPage() {
+export default function handoverNewPage() {
   return (
     <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
-      <BastNewWizard />
+      <handoverNewWizard />
     </Suspense>
   );
 }

@@ -15,13 +15,13 @@ import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";
 import { departments, entities } from "@/modules/org/schema";
 
-export const bastDocuments = pgTable("bast_documents", {
+export const handoverDocuments = pgTable("handover_documents", {
   id: uuid("id").defaultRandom().primaryKey(),
   entityId: uuid("entity_id")
     .notNull()
     .references(() => entities.id, { onDelete: "restrict" }),
-  bastNumber: varchar("bast_number", { length: 80 }).notNull().unique(),
-  bastTypeCode: varchar("bast_type_code", { length: 20 }).notNull(),
+  handoverNumber: varchar("handover_number", { length: 80 }).notNull().unique(),
+  handoverTypeCode: varchar("handover_type_code", { length: 20 }).notNull(),
   statusCode: varchar("status_code", { length: 30 })
     .notNull()
     .default("PENDING_SIG"),
@@ -48,13 +48,13 @@ export const bastDocuments = pgTable("bast_documents", {
     .defaultNow(),
 });
 
-export const bastItems = pgTable(
-  "bast_items",
+export const handoverItems = pgTable(
+  "handover_items",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    bastId: uuid("bast_id")
+    handoverId: uuid("handover_id")
       .notNull()
-      .references(() => bastDocuments.id, { onDelete: "cascade" }),
+      .references(() => handoverDocuments.id, { onDelete: "cascade" }),
     itemType: varchar("item_type", { length: 30 }).notNull(),
     assetId: uuid("asset_id").references(() => assets.id, {
       onDelete: "set null",
@@ -70,7 +70,7 @@ export const bastItems = pgTable(
       "Baik / Normal",
     ),
   },
-  (table) => [check("chk_bast_item_qty", sql`${table.quantity} > 0`)],
+  (table) => [check("chk_handover_item_qty", sql`${table.quantity} > 0`)],
 );
 
 export const custodyTransactions = pgTable("custody_transactions", {
@@ -85,7 +85,7 @@ export const custodyTransactions = pgTable("custody_transactions", {
   consumableId: uuid("consumable_id").references(() => consumables.id, {
     onDelete: "set null",
   }),
-  bastId: uuid("bast_id").references(() => bastDocuments.id, {
+  handoverId: uuid("handover_id").references(() => handoverDocuments.id, {
     onDelete: "set null",
   }),
   eventType: varchar("event_type", { length: 40 }).notNull(),

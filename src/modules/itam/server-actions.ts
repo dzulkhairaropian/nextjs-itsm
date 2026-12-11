@@ -9,7 +9,7 @@ import { requireActor } from "@/core/auth/session";
 import { domainEventBus } from "@/core/event-bus";
 import { assertAllowedEntity, withDbContext } from "@/core/scope";
 import { recordAuditEvent } from "@/modules/audit/audit.service";
-import { bastDocuments, bastItems, custodyTransactions } from "@/modules/bast/schema";
+import { handoverDocuments, handoverItems, custodyTransactions } from "@/modules/HANDOVER/schema";
 import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";
 import { assetDefinitions, assetModels, statusLabels } from "@/modules/master/schema";
@@ -202,21 +202,21 @@ export async function checkoutAssetInDbAction(
       );
     }
 
-    const [bastNumber] = await generateNextCodes(tx, "bast_number", {
+    const [handoverNumber] = await generateNextCodes(tx, "handover_number", {
       entityCode: entityRow.code,
-      bastTypeCode: "HO",
+      handoverTypeCode: "HO",
     });
 
     const recipientName = [recipient.firstName, recipient.lastName]
       .filter(Boolean)
       .join(" ");
 
-    const [bastDoc] = await tx
-      .insert(bastDocuments)
+    const [handoverDoc] = await tx
+      .insert(handoverDocuments)
       .values({
         entityId: entityRow.id,
-        bastNumber,
-        bastTypeCode: "HO",
+        handoverNumber,
+        handoverTypeCode: "HO",
         statusCode: "PENDING_SIG",
         issuedById: actor.userId,
         receivedById: recipient.id,
@@ -225,10 +225,10 @@ export async function checkoutAssetInDbAction(
         verificationToken: randomUUID().slice(0, 16).toUpperCase(),
         notes: parsed.notes ?? "Standard asset handover",
       })
-      .returning({ id: bastDocuments.id, bastNumber: bastDocuments.bastNumber });
+      .returning({ id: handoverDocuments.id, handoverNumber: handoverDocuments.handoverNumber });
 
-    await tx.insert(bastItems).values({
-      bastId: bastDoc.id,
+    await tx.insert(handoverItems).values({
+      handoverId: handoverDoc.id,
       itemType: "asset",
       assetId: assetRow.id,
       itemCode: assetRow.assetTag,
@@ -253,12 +253,12 @@ export async function checkoutAssetInDbAction(
       entityId: entityRow.id,
       resourceType: "asset",
       assetId: assetRow.id,
-      bastId: bastDoc.id,
+      handoverId: handoverDoc.id,
       eventType: "Handover",
       qtyDelta: -1,
       actorName: actor.name,
       targetName: recipientName,
-      notes: parsed.notes ?? "Checked out via BAST",
+      notes: parsed.notes ?? "Checked out via handover",
     });
 
     await recordAuditEvent(tx, {
@@ -269,15 +269,15 @@ export async function checkoutAssetInDbAction(
       itemId: assetRow.id,
       targetType: "user",
       targetId: recipient.id,
-      diffMeta: { bastNumber: bastDoc.bastNumber },
+      diffMeta: { handoverNumber: handoverDoc.handoverNumber },
     });
 
     return {
       assetId: assetRow.id,
       assetTag: assetRow.assetTag,
       entityId: entityRow.id,
-      bastId: bastDoc.id,
-      bastNumber: bastDoc.bastNumber,
+      handoverId: handoverDoc.id,
+      handoverNumber: handoverDoc.handoverNumber,
       recipientUserId: recipient.id,
     };
   });
@@ -287,11 +287,11 @@ export async function checkoutAssetInDbAction(
     assetId: result.assetId,
     assetTag: result.assetTag,
     recipientUserId: result.recipientUserId,
-    bastId: result.bastId,
+    handoverId: result.handoverId,
   });
 
   revalidatePath("/c/[companyCode]/assets", "layout");
-  revalidatePath("/c/[companyCode]/bast", "layout");
+  revalidatePath("/c/[companyCode]/handover", "layout");
   return { ok: true, ...result };
 }
 

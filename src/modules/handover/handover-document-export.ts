@@ -3,7 +3,7 @@
 import QRCode from "qrcode";
 import { toast } from "sonner";
 
-export type BastLineItem = {
+export type handoverLineItem = {
   itemCode: string;
   secondaryCode?: string | null;
   itemName: string;
@@ -11,8 +11,8 @@ export type BastLineItem = {
   qtyLabel?: string;
 };
 
-export type BastExportPayload = {
-  bastNumber: string;
+export type handoverExportPayload = {
+  handoverNumber: string;
   docTypeLabel: string;
   date: string;
   entityCode: string;
@@ -25,15 +25,15 @@ export type BastExportPayload = {
   itemName: string;
   serialOrUnit: string;
   qtyLabel?: string;
-  extraItems?: BastLineItem[];
+  extraItems?: handoverLineItem[];
   notes: string;
   verificationToken?: string | null;
   signedAt?: string | null;
   signaturePngDataUrl?: string | null;
 };
 
-export function toSafeBastFilename(bastNumber: string): string {
-  return bastNumber
+export function toSafehandoverFilename(handoverNumber: string): string {
+  return handoverNumber
     .trim()
     .replaceAll("/", "-")
     .replace(/[^A-Za-z0-9._-]/g, "-");
@@ -49,12 +49,12 @@ function escapeHtml(raw: string | null | undefined): string {
     .replaceAll("'", "&#39;");
 }
 
-function buildBastA4Html(
-  payload: BastExportPayload,
+function buildhandoverA4Html(
+  payload: handoverExportPayload,
   qrDataUrl: string,
   verifyUrl: string,
 ): string {
-  const safeBast = escapeHtml(payload.bastNumber);
+  const safehandover = escapeHtml(payload.handoverNumber);
   const safeType = escapeHtml(payload.docTypeLabel);
   const safeDate = escapeHtml(payload.date);
   const safeEntity = escapeHtml(
@@ -75,7 +75,7 @@ function buildBastA4Html(
       : null;
   const safeVerifyUrl = escapeHtml(verifyUrl);
 
-  const allItems: BastLineItem[] = [
+  const allItems: handoverLineItem[] = [
     {
       itemCode: payload.itemCode,
       secondaryCode: payload.secondaryCode,
@@ -104,7 +104,7 @@ function buildBastA4Html(
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>${safeBast}</title>
+  <title>${safehandover}</title>
   <style>
     @page { size: A4; margin: 18mm; }
     * { box-sizing: border-box; }
@@ -279,7 +279,7 @@ function buildBastA4Html(
 
     <div class="title-block">
       <h1>Equipment Handover Note</h1>
-      <div class="mono" style="font-size: 13px; font-weight: 700; color: #5e5ce6;">${safeBast}</div>
+      <div class="mono" style="font-size: 13px; font-weight: 700; color: #5e5ce6;">${safehandover}</div>
     </div>
 
     <div class="meta-grid">
@@ -381,12 +381,12 @@ function triggerHiddenPrint(html: string) {
   }, 150);
 }
 
-export async function downloadBastDocument(
-  payload: BastExportPayload,
+export async function downloadhandoverDocument(
+  payload: handoverExportPayload,
 ): Promise<void> {
   if (typeof window === "undefined") return;
-  const safeName = toSafeBastFilename(
-    payload.verificationToken?.trim() || payload.bastNumber,
+  const safeName = toSafehandoverFilename(
+    payload.verificationToken?.trim() || payload.handoverNumber,
   );
   const verifyUrl = `${window.location.origin}/verify/${safeName}`;
 
@@ -401,7 +401,7 @@ export async function downloadBastDocument(
     qrDataUrl = "";
   }
 
-  const html = buildBastA4Html(payload, qrDataUrl, verifyUrl);
+  const html = buildhandoverA4Html(payload, qrDataUrl, verifyUrl);
   const blob = new Blob([html], { type: "text/html;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -412,7 +412,7 @@ export async function downloadBastDocument(
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 
-  toast.success(`Downloaded ${payload.bastNumber}`, {
+  toast.success(`Downloaded ${payload.handoverNumber}`, {
     description: `Saved printable A4 Handover Note (${safeName}.html).`,
     action: {
       label: "Print / Save PDF",

@@ -20,21 +20,21 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import {
-  getPublicBastVerificationSummary,
-  useBastDocuments,
-} from "@/modules/bast/bast-store";
-import type { PublicBastVerificationSummary } from "@/modules/bast/queries";
-import { BastStatusBadge } from "./bast-badges";
+  getPublichandoverVerificationSummary,
+  usehandoverDocuments,
+} from "@/modules/HANDOVER/handover-store";
+import type { PublichandoverVerificationSummary } from "@/modules/HANDOVER/queries";
+import { handoverStatusBadge } from "./handover-badges";
 
-export function BastVerifyView({
+export function handoverVerifyView({
   token,
   serverSummary = null,
 }: {
   token: string;
-  serverSummary?: PublicBastVerificationSummary | null;
+  serverSummary?: PublichandoverVerificationSummary | null;
 }) {
-  const docs = useBastDocuments();
-  const summary = serverSummary ?? getPublicBastVerificationSummary(docs, token);
+  const docs = usehandoverDocuments();
+  const summary = serverSummary ?? getPublichandoverVerificationSummary(docs, token);
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col justify-center px-4 py-10">
@@ -45,10 +45,10 @@ export function BastVerifyView({
               <ShieldCheckIcon className="size-3.5 text-primary" />
               Handover Verification
             </Badge>
-            {summary ? <BastStatusBadge status={summary.status} /> : null}
+            {summary ? <handoverStatusBadge status={summary.status} /> : null}
           </div>
           <CardTitle className="mt-2 font-mono text-lg tabular-nums">
-            {summary ? summary.bastNumber : token}
+            {summary ? summary.handoverNumber : token}
           </CardTitle>
           <CardDescription>
             Data-minimized document authenticity check (SEC-02 compliant: no

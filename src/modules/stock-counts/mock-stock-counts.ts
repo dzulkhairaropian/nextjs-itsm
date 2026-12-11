@@ -166,7 +166,7 @@ export const MOCK_STOCK_COUNTS: StockCountSessionRecord[] = [
         countedQty: 5,
         scannedAt: "2026-12-07 09:25",
         verifiedBy: "Rafi Pratama",
-        notes: "1 unit missing BAST movement record; verify with HR onboarding.",
+        notes: "1 unit missing handover movement record; verify with HR onboarding.",
       },
     ],
   },

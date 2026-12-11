@@ -10,7 +10,7 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
-import { bastDocuments } from "@/modules/bast/schema";
+import { handoverDocuments } from "@/modules/HANDOVER/schema";
 import { consumables } from "@/modules/consumables/schema";
 import { users } from "@/modules/iam/schema";
 import { assetModels } from "@/modules/master/schema";
@@ -54,7 +54,7 @@ export const assetRequests = pgTable(
     reviewedByName: varchar("reviewed_by_name", { length: 150 }),
     reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
     reviewNotes: text("review_notes"),
-    linkedBastId: uuid("linked_bast_id").references(() => bastDocuments.id, {
+    linkedhandoverId: uuid("linked_handover_id").references(() => handoverDocuments.id, {
       onDelete: "set null",
     }),
     createdAt: timestamp("created_at", { withTimezone: true })

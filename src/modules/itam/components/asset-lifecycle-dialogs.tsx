@@ -42,7 +42,7 @@ import {
   addMaintenanceLogInStore,
   checkinAssetInStore,
   checkoutAssetInStore,
-  getNextBastNumber,
+  getNexthandoverNumber,
   getTodayIsoDate,
   useAssets,
 } from "@/modules/itam/asset-store";
@@ -109,7 +109,7 @@ function CheckoutFormBody({
   onClose: () => void;
 }) {
   const allAssets = useAssets();
-  const previewBast = getNextBastNumber(allAssets, asset.entityCode, "HO");
+  const previewhandover = getNexthandoverNumber(allAssets, asset.entityCode, "HO");
 
   const [holderName, setHolderName] = useState(
     DEMO_DIRECTORY_USERS[0].name,
@@ -160,7 +160,7 @@ function CheckoutFormBody({
       return;
     }
 
-    const bastNumber = dbRes.persisted ? dbRes.bastNumber : previewBast;
+    const handoverNumber = dbRes.persisted ? dbRes.handoverNumber : previewhandover;
     checkoutAssetInStore(asset.id, {
       assignedUser: holderName.trim(),
       assignedEmail:
@@ -169,13 +169,13 @@ function CheckoutFormBody({
       departmentCode: deptCode,
       departmentName: DEPT_MAP[deptCode] ?? deptCode,
       locationName,
-      bastNumber,
+      handoverNumber,
       notes,
     });
     if (dbRes.persisted) router.refresh();
 
     toast.success(`Checked out ${asset.assetTag}`, {
-      description: `Assigned to ${holderName.trim()} with ${bastNumber}.`,
+      description: `Assigned to ${holderName.trim()} with ${handoverNumber}.`,
     });
     onClose();
   }
@@ -186,7 +186,7 @@ function CheckoutFormBody({
         <div className="flex flex-wrap items-center gap-1.5">
           <CodeTagBadge code={asset.assetTag} className="bg-card" />
           <Badge variant="outline" className="bg-card font-mono">
-            {previewBast}
+            {previewhandover}
           </Badge>
         </div>
         <span className="text-xs text-muted-foreground">
@@ -300,7 +300,7 @@ function CheckoutFormBody({
         />
         <span className="leading-relaxed text-muted-foreground">
           Require recipient digital handover &amp; IT acceptable-use acknowledgement
-          (<strong className="text-foreground">{previewBast}</strong>).
+          (<strong className="text-foreground">{previewhandover}</strong>).
         </span>
       </label>
 

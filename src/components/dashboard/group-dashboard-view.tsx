@@ -188,7 +188,7 @@ export function GroupDashboardView({ userEmail }: { userEmail: string }) {
                 <div>
                   <p className="text-muted-foreground">Handovers</p>
                   <p className="font-mono font-semibold tabular-nums">
-                    {row.pendingBasts} pend
+                    {row.pendinghandovers} pend
                   </p>
                 </div>
                 <div>

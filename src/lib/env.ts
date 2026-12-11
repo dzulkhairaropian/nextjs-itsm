@@ -9,7 +9,7 @@ const serverEnvSchema = z.object({
   ENABLE_DEMO_LOGIN: z.string().optional(),
   ENABLED_MODULES: z
     .string()
-    .default("org,iam,master,numbering,itam,consumables,components,licenses,bast,itsm,portal"),
+    .default("org,iam,master,numbering,itam,consumables,components,licenses,handover,itsm,portal"),
   DATABASE_URL: z.string().optional(),
   DATABASE_ADMIN_URL: z.string().optional(),
   BETTER_AUTH_SECRET: z.string().optional(),
