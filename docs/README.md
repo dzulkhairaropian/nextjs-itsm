@@ -23,6 +23,7 @@ Platform terpadu **IT Service Management (ITSM)** dan **IT Asset Management (ITA
 | **10** | **[08-LOCAL-SETUP-AND-ENV.md](./08-LOCAL-SETUP-AND-ENV.md)** | Panduan **Local Dev Setup** (`docker-compose.yml` Postgres 16 + MinIO + Mailpit, `.env.example`, role `app_runtime` RLS, & scripts `package.json`). |
 | **11** | **[09-MODULE-BLUEPRINTS.md](./09-MODULE-BLUEPRINTS.md)** | Blueprint kode inti siap tulis: `ModuleRegistry`, `withDbContext()`, `numbering.service.ts` (batch + `toSafeFilename`), `bast.service.ts`, & baseline `seed.ts`. |
 | **12** | **[10-UIUX-STANDARDIZATION.md](./10-UIUX-STANDARDIZATION.md)** | Standarisasi **Ukuran, Spasi, Layout & UI/UX** untuk seluruh halaman view (container, header, KPI strip, tabel, badge, & Asset Calendar grid). |
+| **13** | **[11-DASHBOARD-CONTENT-SYNC.md](./11-DASHBOARD-CONTENT-SYNC.md)** | **Dashboard Content Sync** Assetika → Next.js: inventaris & pemetaan rute, aturan umum konten, parity matrix, dan checklist. Spesifikasi per-dashboard di **[dashboards/](./dashboards/README.md)** (IT Assets, Finance, GA, Tickets, E-commerce). |
 
 ---
 

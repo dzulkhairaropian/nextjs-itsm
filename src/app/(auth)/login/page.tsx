@@ -24,8 +24,8 @@ export default function LoginPage() {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="text-xl font-semibold tracking-tight">
+      <CardHeader className="text-center">
+        <CardTitle className="text-2xl font-semibold tracking-tight">
           Sign in to your account
         </CardTitle>
         <CardDescription>

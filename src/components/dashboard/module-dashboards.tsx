@@ -4,19 +4,20 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   AlertTriangleIcon,
+  ArrowLeftRightIcon,
   ArrowRightIcon,
   BookOpenIcon,
   ClipboardCheckIcon,
+  ClockIcon,
   CpuIcon,
   FileCheck2Icon,
   KeyRoundIcon,
-  LaptopIcon,
   LayersIcon,
   LifeBuoyIcon,
   PackageIcon,
   PlusIcon,
   ShieldCheckIcon,
-  WrenchIcon,
+  TagIcon,
 } from "lucide-react";
 
 import { useCan } from "@/components/ability-context";
@@ -53,10 +54,19 @@ import { getTenantEntity } from "@/lib/design-system";
 import { buildSwitchScopeHref } from "@/lib/tenant-routes";
 import { getComponentRemainingQty } from "@/modules/components/mock-components";
 import { AssetStatusBadge } from "@/modules/itam/components/asset-badges";
-import { formatIdr, getAssetAgeYears } from "@/modules/itam/mock-assets";
+import { getAssetAgeYears } from "@/modules/itam/mock-assets";
 import { LicenseExpirationBadge } from "@/modules/licenses/license-badges";
 import { getAllocatedSeatsCount } from "@/modules/licenses/mock-licenses";
-import { AssetHealthOverviewCard } from "./fleet-charts";
+import {
+  AssetFleetHeroCard,
+  AssetStatusDonutCard,
+  ComponentAllocationDonutCard,
+  ConsumableCheckoutsTable,
+  DepartmentDonutCard,
+  InstalledComponentsTable,
+  LifecycleAgeBarCard,
+  TopVendorsBarCard,
+} from "./assets-fleet-panels";
 import {
   type DashboardScopeCode,
   useLiveDashboardMetrics,
@@ -204,15 +214,6 @@ export function AssetsModuleDashboard() {
     scope === "GRPA" ? "All Group A Entities" : getTenantEntity(scope).name;
   const metrics = useLiveDashboardMetrics(scope);
 
-  const assetHealthSummary = {
-    deployed: metrics.deployedAssets,
-    ready: metrics.readyAssets,
-    service: metrics.repairAssets,
-    attention: metrics.brokenOrRetiredAssets,
-    allocationPercent: metrics.utilizationPct,
-    departmentBreakdown: metrics.departmentBreakdown,
-  };
-
   return (
     <div className="flex flex-col gap-5">
       <DashboardModuleHeader
@@ -234,35 +235,82 @@ export function AssetsModuleDashboard() {
         }
       />
 
+      <div className="grid gap-5 lg:grid-cols-12">
+        <AssetFleetHeroCard
+          className="lg:col-span-8"
+          totalAssets={metrics.assets.length}
+          totalBookValueIdr={metrics.totalBookValueIdr}
+          deployed={metrics.deployedAssets}
+          ready={metrics.readyAssets}
+          service={metrics.repairAssets}
+          attention={metrics.brokenOrRetiredAssets}
+          deploymentRate={metrics.utilizationPct}
+        />
+        <div className="flex flex-col gap-3.5 lg:col-span-4">
+          <KpiMetricCard
+            tone="mint"
+            label="Ready to Deploy"
+            value={metrics.readyAssets}
+            hint="Available for immediate allocation"
+            icon={<LayersIcon className="size-4 text-(--status-emerald-fg)" />}
+          />
+          <KpiMetricCard
+            tone={metrics.overdueLoanAssets.length > 0 ? "blush" : "lavender"}
+            label="Active Loans"
+            value={metrics.activeLoanAssets.length}
+            hint={
+              metrics.overdueLoanAssets.length > 0
+                ? `${metrics.overdueLoanAssets.length} overdue loan(s)`
+                : "All loans on schedule"
+            }
+            icon={<ArrowLeftRightIcon className="size-4 text-primary" />}
+          />
+        </div>
+      </div>
+
       <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
-          label="Total Cataloged Assets"
-          value={metrics.assets.length}
-          hint={`CapEx ${formatIdr(metrics.totalCapexIdr)}`}
-          icon={<LaptopIcon className="size-4 text-primary" />}
+          label="Hardware Components"
+          value={metrics.components.length}
+          hint={`${metrics.installedComponentUnits} installed • ${metrics.readyComponentUnits} in stock`}
+          icon={<CpuIcon className="size-4 text-primary" />}
         />
         <KpiMetricCard
-          tone="mint"
-          label="Deployed & In Use"
-          value={metrics.deployedAssets}
-          hint={`${metrics.utilizationPct}% fleet utilization`}
-          icon={<ShieldCheckIcon className="size-4 text-(--status-emerald-fg)" />}
+          tone={metrics.lowStockConsumables.length > 0 ? "blush" : "mint"}
+          label="Consumables Stock"
+          value={metrics.totalConsumableUnits}
+          hint={`${metrics.lowStockConsumables.length} low stock item(s)`}
+          icon={<PackageIcon className="size-4 text-(--status-emerald-fg)" />}
         />
         <KpiMetricCard
           tone="peach"
-          label="Ready to Deploy"
-          value={metrics.readyAssets}
-          hint="Available in IT storage"
-          icon={<LayersIcon className="size-4 text-(--status-amber-fg)" />}
+          label="Aging Hardware (4+ Yrs)"
+          value={metrics.agingAssets.length}
+          hint="Reached replacement lifecycle"
+          icon={<ClockIcon className="size-4 text-(--status-amber-fg)" />}
         />
         <KpiMetricCard
-          tone="blush"
-          label="Repair & Refresh Watch"
-          value={metrics.repairAssets + metrics.agingAssets.length}
-          hint={`${metrics.repairAssets} in repair · ${metrics.agingAssets.length} age 4y+`}
-          icon={<WrenchIcon className="size-4 text-(--status-rose-fg)" />}
+          tone="mint"
+          label="Ready for Sale"
+          value={metrics.readyForSaleAssets.length}
+          hint="Approved for liquidation & sale"
+          icon={<TagIcon className="size-4 text-(--status-emerald-fg)" />}
         />
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-3">
+        <AssetStatusDonutCard assets={metrics.assets} />
+        <DepartmentDonutCard departmentBreakdown={metrics.departmentBreakdown} />
+        <ComponentAllocationDonutCard
+          readyUnits={metrics.readyComponentUnits}
+          installedUnits={metrics.installedComponentUnits}
+        />
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <LifecycleAgeBarCard ageBuckets={metrics.ageBuckets} />
+        <TopVendorsBarCard vendorBreakdown={metrics.vendorBreakdown} />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-12">
@@ -327,35 +375,7 @@ export function AssetsModuleDashboard() {
           </CardContent>
         </Card>
 
-        <AssetHealthOverviewCard summary={assetHealthSummary} />
-      </div>
-
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Assets by Category</CardTitle>
-            <CardDescription>
-              Hardware breakdown across catalog categories
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-2.5 sm:grid-cols-2">
-            {metrics.categoryBreakdown.map((cat) => (
-              <div
-                key={cat.category}
-                className="flex items-center justify-between rounded-xl border border-border bg-background px-3.5 py-2.5 text-xs"
-              >
-                <span className="font-medium text-foreground">
-                  {cat.category}
-                </span>
-                <Badge variant="secondary" className="font-mono tabular-nums">
-                  {cat.units}
-                </Badge>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        <Card>
+        <Card className="min-w-0 lg:col-span-5">
           <CardHeader>
             <CardTitle>Refresh &amp; Replacement Candidates</CardTitle>
             <CardDescription>
@@ -391,6 +411,11 @@ export function AssetsModuleDashboard() {
             )}
           </CardContent>
         </Card>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <InstalledComponentsTable components={metrics.components} />
+        <ConsumableCheckoutsTable consumables={metrics.consumables} />
       </div>
     </div>
   );

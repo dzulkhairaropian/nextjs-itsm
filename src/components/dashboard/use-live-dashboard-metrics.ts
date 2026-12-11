@@ -8,6 +8,7 @@ import { getComponentRemainingQty } from "@/modules/components/mock-components";
 import { useComponents } from "@/modules/components/component-store";
 import { useConsumables } from "@/modules/consumables/consumable-store";
 import { useAssets } from "@/modules/itam/asset-store";
+import { computeAssetDepreciation } from "@/modules/itam/finance-utils";
 import {
   getAssetAgeYears,
   getPreviousAssetHolder,
@@ -80,6 +81,62 @@ export function useLiveDashboardMetrics(scopeCode: DashboardScopeCode) {
     const warrantyExpiringAssets = assets.filter(
       (a) => getWarrantyState(a.warrantyUntil) !== "Active",
     );
+
+    const todayIso = new Date(referenceNowMs).toISOString().slice(0, 10);
+    const activeLoanAssets = assets.filter(
+      (a) =>
+        Boolean(a.expectedReturnDate) &&
+        Boolean(a.assignedUser) &&
+        !a.status.isTerminal,
+    );
+    const overdueLoanAssets = activeLoanAssets.filter(
+      (a) => (a.expectedReturnDate ?? "") < todayIso,
+    );
+    const readyForSaleAssets = assets.filter(
+      (a) => a.status.code === "FOR_SALE",
+    );
+
+    let installedComponentUnits = 0;
+    let readyComponentUnits = 0;
+    for (const component of components) {
+      const installed = component.installations.reduce(
+        (sum, inst) => sum + inst.quantity,
+        0,
+      );
+      installedComponentUnits += installed;
+      readyComponentUnits += Math.max(0, component.qtyTotal - installed);
+    }
+
+    const totalBookValueIdr = assets.reduce((sum, a) => {
+      if (a.status.code === "DISPOSED") return sum;
+      return (
+        sum +
+        computeAssetDepreciation(a, {
+          referenceDate: new Date(referenceNowMs),
+        }).bookValueIdr
+      );
+    }, 0);
+
+    const ageBuckets = [
+      { bracket: "< 1 Year", units: 0 },
+      { bracket: "1-2 Years", units: 0 },
+      { bracket: "2-3 Years", units: 0 },
+      { bracket: "3-4 Years", units: 0 },
+      { bracket: "4+ Years", units: 0 },
+    ];
+    for (const a of assets) {
+      const age = getAssetAgeYears(a.purchaseDate);
+      const idx = age < 1 ? 0 : age < 2 ? 1 : age < 3 ? 2 : age < 4 ? 3 : 4;
+      ageBuckets[idx].units += 1;
+    }
+
+    const vendorCounts = new Map<string, number>();
+    for (const a of assets) {
+      vendorCounts.set(a.brand, (vendorCounts.get(a.brand) ?? 0) + 1);
+    }
+    const vendorBreakdown = Array.from(vendorCounts.entries())
+      .map(([vendor, units]) => ({ vendor, units }))
+      .sort((a, b) => b.units - a.units);
 
     const deptCounts = new Map<string, number>();
     const categoryCounts = new Map<string, number>();
@@ -261,6 +318,14 @@ export function useLiveDashboardMetrics(scopeCode: DashboardScopeCode) {
       totalCapexIdr,
       agingAssets,
       warrantyExpiringAssets,
+      activeLoanAssets,
+      overdueLoanAssets,
+      readyForSaleAssets,
+      installedComponentUnits,
+      readyComponentUnits,
+      totalBookValueIdr,
+      ageBuckets,
+      vendorBreakdown,
       departmentBreakdown,
       categoryBreakdown,
       lowStockConsumables,

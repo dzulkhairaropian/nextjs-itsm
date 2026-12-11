@@ -14,6 +14,7 @@ import {
   UserIcon,
 } from "lucide-react";
 
+import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -83,11 +84,12 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
               ? "default"
               : "destructive"
           }
+          className="animate-in fade-in slide-in-from-top-2"
         >
           {activeBanner.status === "backend_unconfigured" ? (
-            <InfoIcon />
+            <InfoIcon className="h-4 w-4" />
           ) : (
-            <AlertCircleIcon />
+            <AlertCircleIcon className="h-4 w-4" />
           )}
           <AlertTitle>
             {activeBanner.status === "backend_unconfigured"
@@ -100,32 +102,36 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
 
       <FieldGroup>
         <Field data-invalid={Boolean(emailErrors?.length) || undefined}>
-          <FieldLabel htmlFor="login-email">Corporate email</FieldLabel>
+          <FieldLabel htmlFor="login-email" className="text-sm font-medium">
+            Corporate email
+          </FieldLabel>
           <Input
             id="login-email"
             name="email"
             type="email"
             autoComplete="email"
             placeholder="name@company.com"
-            className="h-11"
+            className="h-11 transition-all duration-200"
             aria-invalid={Boolean(emailErrors?.length) || undefined}
             aria-describedby={emailErrors?.length ? "login-email-err" : undefined}
             disabled={isBusy}
             required
           />
           {emailErrors?.length ? (
-            <FieldError id="login-email-err">
+            <FieldError id="login-email-err" className="animate-in fade-in slide-in-from-top-1">
               {emailErrors[0]}
             </FieldError>
           ) : null}
         </Field>
 
         <Field data-invalid={Boolean(passwordErrors?.length) || undefined}>
-          <div className="flex items-center justify-between gap-2">
-            <FieldLabel htmlFor="login-password">Password</FieldLabel>
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <FieldLabel htmlFor="login-password" className="text-sm font-medium">
+              Password
+            </FieldLabel>
             <Link
               href="/forgot-password"
-              className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline transition-colors"
             >
               Forgot password?
             </Link>
@@ -143,6 +149,7 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
               }
               disabled={isBusy}
               required
+              className="transition-all duration-200"
             />
             <InputGroupAddon align="inline-end">
               <InputGroupButton
@@ -151,84 +158,95 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 aria-pressed={showPassword}
                 disabled={isBusy}
+                className="text-muted-foreground hover:text-foreground transition-colors"
               >
-                {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                {showPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
               </InputGroupButton>
             </InputGroupAddon>
           </InputGroup>
           {passwordErrors?.length ? (
-            <FieldError id="login-password-err">
+            <FieldError id="login-password-err" className="animate-in fade-in slide-in-from-top-1">
               {passwordErrors[0]}
             </FieldError>
           ) : null}
         </Field>
 
-        <Field orientation="horizontal">
+        <Field orientation="horizontal" className="gap-2">
           <Checkbox
             id="login-remember"
             name="rememberMe"
             disabled={isBusy}
+            className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
           />
-          <FieldLabel htmlFor="login-remember" className="font-normal">
+          <FieldLabel htmlFor="login-remember" className="font-normal text-sm text-muted-foreground">
             Keep me signed in on this device
           </FieldLabel>
         </Field>
 
         <Button
           type="submit"
-          className="h-11 w-full"
+          className="h-11 w-full bg-primary hover:bg-primary/90 active:bg-primary text-primary-foreground shadow-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           disabled={isBusy}
         >
           {isPending ? (
             <>
-              <Spinner data-icon="inline-start" />
+              <Spinner data-icon="inline-start" className="h-4 w-4" />
               Signing in...
             </>
           ) : (
             <>
-              <LogInIcon data-icon="inline-start" />
+              <LogInIcon data-icon="inline-start" className="h-4 w-4" />
               Sign in to Workspace
             </>
           )}
         </Button>
 
-        <FieldSeparator>or continue with</FieldSeparator>
+        <FieldSeparator className="relative mb-4">
+          <span className="relative bg-background px-2 text-xs text-muted-foreground">
+            or continue with
+          </span>
+        </FieldSeparator>
 
         <Button
           type="button"
           variant="outline"
-          className="h-11 w-full"
+          className="h-11 w-full gap-2 border-border hover:bg-accent hover:border-accent-foreground/10 transition-all duration-200 disabled:opacity-50"
           asChild
+          aria-disabled={isBusy}
         >
           <Link
             href="/sso/callback?provider=enterprise"
-            aria-disabled={isBusy || undefined}
+            className="flex items-center justify-center gap-2 w-full"
           >
-            <Building2Icon data-icon="inline-start" />
-            Sign in with Corporate SSO
+            <Building2Icon className="h-4 w-4" />
+            <span>Sign in with Corporate SSO</span>
           </Link>
         </Button>
 
         {demoEnabled ? (
           <>
-            <FieldSeparator>or quick demo login</FieldSeparator>
+            <FieldSeparator className="relative mb-4">
+              <span className="relative bg-background px-2 text-xs text-muted-foreground">
+                or quick demo login
+              </span>
+            </FieldSeparator>
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Button
                 type="button"
                 variant="secondary"
-                className="h-11 w-full"
+                className="h-11 w-full gap-2 hover:bg-secondary/80 transition-all duration-200 disabled:opacity-50"
                 disabled={isBusy}
                 onClick={() => handleDemoLogin("admin")}
               >
                 {isDemoPending && pendingDemoRole === "admin" ? (
                   <>
-                    <Spinner data-icon="inline-start" />
+                    <Spinner data-icon="inline-start" className="h-4 w-4" />
                     Entering Admin...
                   </>
                 ) : (
                   <>
-                    <ShieldCheckIcon data-icon="inline-start" />
+                    <ShieldCheckIcon data-icon="inline-start" className="h-4 w-4" />
                     Demo Admin
                   </>
                 )}
@@ -236,24 +254,24 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 w-full"
+                className="h-11 w-full gap-2 border-border hover:bg-accent hover:border-accent-foreground/10 transition-all duration-200 disabled:opacity-50"
                 disabled={isBusy}
                 onClick={() => handleDemoLogin("user")}
               >
                 {isDemoPending && pendingDemoRole === "user" ? (
                   <>
-                    <Spinner data-icon="inline-start" />
+                    <Spinner data-icon="inline-start" className="h-4 w-4" />
                     Entering User...
                   </>
                 ) : (
                   <>
-                    <UserIcon data-icon="inline-start" />
+                    <UserIcon data-icon="inline-start" className="h-4 w-4" />
                     Demo User
                   </>
                 )}
               </Button>
             </div>
-            <FieldDescription className="text-xs">
+            <FieldDescription className="text-xs text-center text-muted-foreground mt-2">
               Demo Admin opens the Group IT Console. Demo User opens the PT Daya
               Buana Employee Portal.
             </FieldDescription>
