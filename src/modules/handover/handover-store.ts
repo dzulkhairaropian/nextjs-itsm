@@ -109,8 +109,10 @@ function subscribe(listener: () => void) {
   };
 }
 
+const EMPTY_SERVER_SNAPSHOT: handoverDocumentRecord[] = [];
+
 function getServerSnapshot(): handoverDocumentRecord[] {
-  return [];
+  return EMPTY_SERVER_SNAPSHOT;
 }
 
 export function usehandoverDocuments(): handoverDocumentRecord[] {

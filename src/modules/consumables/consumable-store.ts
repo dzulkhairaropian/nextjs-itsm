@@ -84,8 +84,10 @@ function subscribe(callback: () => void): () => void {
   };
 }
 
+const EMPTY_SERVER_SNAPSHOT: ConsumableRecord[] = [];
+
 function getServerSnapshot(): ConsumableRecord[] {
-  return [];
+  return EMPTY_SERVER_SNAPSHOT;
 }
 
 export function useConsumables(): ConsumableRecord[] {

@@ -95,8 +95,10 @@ function subscribe(listener: () => void) {
   };
 }
 
+const EMPTY_SERVER_SNAPSHOT: ServiceTicketRecord[] = [];
+
 function getServerSnapshot(): ServiceTicketRecord[] {
-  return [];
+  return EMPTY_SERVER_SNAPSHOT;
 }
 
 export function useTickets(): ServiceTicketRecord[] {

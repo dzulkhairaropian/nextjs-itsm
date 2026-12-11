@@ -71,8 +71,10 @@ function getSnapshot(): StockCountSessionRecord[] {
   return cachedCounts;
 }
 
+const EMPTY_SERVER_SNAPSHOT: StockCountSessionRecord[] = [];
+
 function getServerSnapshot(): StockCountSessionRecord[] {
-  return [];
+  return EMPTY_SERVER_SNAPSHOT;
 }
 
 export function useStockCounts(): StockCountSessionRecord[] {

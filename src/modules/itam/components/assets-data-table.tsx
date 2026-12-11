@@ -47,7 +47,6 @@ import { toast } from "sonner";
 import { useCan } from "@/components/ability-context";
 import { deleteAssetFromUiAction } from "@/modules/itam/ui-actions";
 import { ExportMenuButton } from "@/components/ds/export-menu-button";
-import { KpiMetricCard } from "@/components/ds/module-section-header";
 import { useTenantHref, useTenantScope } from "@/components/tenant-context";
 import {
   AlertDialog,
@@ -213,6 +212,11 @@ export function AssetsDataTable() {
       ATTENTION: attention,
     };
   }, [entityScopedAssets]);
+
+  const warrantyCounts = useMemo(() => ({
+    expiring: entityScopedAssets.filter((asset) => getWarrantyState(asset.warrantyUntil) === "Expiring Soon").length,
+    expired: entityScopedAssets.filter((asset) => getWarrantyState(asset.warrantyUntil) === "Expired").length,
+  }), [entityScopedAssets]);
 
   const activeFilterCount =
     (entityFilter !== "all" ? 1 : 0) +
@@ -538,11 +542,11 @@ export function AssetsDataTable() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <ItamSectionHeader
         activeSection="inventory"
-        title="Asset & Custody Registry"
-        description="Track hardware lifecycle, active equipment handovers, and linked service tickets across Group A."
+        title="IT Asset Inventory"
+        description="Search, filter, and manage hardware records, holders, warranty, and service status."
         actions={
           <>
             <ExportMenuButton
@@ -579,36 +583,30 @@ export function AssetsDataTable() {
         }
       />
 
-      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiMetricCard
-          tone="lavender"
-          label="Total Tracked Fleet"
-          value={counts.all}
-          hint="Active + archived hardware units"
-          icon={<LaptopIcon className="size-4 text-primary" />}
-        />
-        <KpiMetricCard
-          tone="mint"
-          label="Ready to Deploy"
-          value={counts.RTD}
-          hint="Available for handover checkout"
-          icon={<CheckCircle2Icon className="size-4 text-(--status-emerald-fg)" />}
-        />
-        <KpiMetricCard
-          tone="peach"
-          label="Deployed Custody"
-          value={counts.DEPLOYED}
-          hint="Assigned to holders & departments"
-          icon={<UserCheckIcon className="size-4 text-(--status-amber-fg)" />}
-        />
-        <KpiMetricCard
-          tone="blush"
-          label="Repair & Attention"
-          value={counts.REPAIR + counts.ATTENTION}
-          hint={`${counts.REPAIR} in repair · ${counts.ATTENTION} broken/retired`}
-          icon={<WrenchIcon className="size-4 text-(--status-rose-fg)" />}
-        />
-      </div>
+      {counts.all === 0 ? (
+        <Card className="border-dashed">
+          <CardContent className="flex flex-col items-center gap-4 px-6 py-14 text-center">
+            <div className="flex size-14 items-center justify-center rounded-2xl bg-(--pastel-lavender)"><LaptopIcon className="size-7 text-primary" /></div>
+            <div className="max-w-md space-y-1">
+              <h2 className="text-lg font-semibold">No assets in this inventory</h2>
+              <p className="text-sm text-muted-foreground">Register a device to start tracking its status, holder, warranty, and handover history.</p>
+            </div>
+            {canWriteAssets ? <Button asChild><Link href={tenantHref("/assets/new")}><PlusIcon data-icon="inline-start" />Register asset</Link></Button> : null}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {counts.all > 0 ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-xs">
+          <span className="font-medium text-foreground">Inventory details</span>
+          <span className="text-muted-foreground">{counts.all} assets · {new Set(entityScopedAssets.map((asset) => asset.category)).size} categories</span>
+          <span className="mx-1 hidden h-4 w-px bg-border sm:block" />
+          <span className="font-medium text-muted-foreground">Warranty</span>
+          <Button size="sm" variant={warrantyFilter === "Expiring Soon" ? "secondary" : "outline"} onClick={() => setWarrantyFilter(warrantyFilter === "Expiring Soon" ? "all" : "Expiring Soon")}>{warrantyCounts.expiring} expiring soon</Button>
+          <Button size="sm" variant={warrantyFilter === "Expired" ? "secondary" : "outline"} onClick={() => setWarrantyFilter(warrantyFilter === "Expired" ? "all" : "Expired")}>{warrantyCounts.expired} expired</Button>
+          <span className="ml-auto text-muted-foreground">{filteredData.length} matching records</span>
+        </div>
+      ) : null}
 
       {selectedCount > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-(--pastel-lavender) px-4 py-2.5">
@@ -662,7 +660,7 @@ export function AssetsDataTable() {
         </div>
       ) : null}
 
-      <Card className="min-w-0">
+      <Card className={counts.all === 0 ? "hidden" : "min-w-0"}>
         <CardHeader className="flex flex-col items-stretch gap-4 border-b border-border pb-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Tabs

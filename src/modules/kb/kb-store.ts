@@ -70,8 +70,10 @@ function getSnapshot(): KbArticleRecord[] {
   return cachedArticles;
 }
 
+const EMPTY_SERVER_SNAPSHOT: KbArticleRecord[] = [];
+
 function getServerSnapshot(): KbArticleRecord[] {
-  return [];
+  return EMPTY_SERVER_SNAPSHOT;
 }
 
 export function useKbArticles(): KbArticleRecord[] {

@@ -86,8 +86,10 @@ function subscribe(callback: () => void): () => void {
   };
 }
 
+const EMPTY_SERVER_SNAPSHOT: ComponentRecord[] = [];
+
 function getServerSnapshot(): ComponentRecord[] {
-  return [];
+  return EMPTY_SERVER_SNAPSHOT;
 }
 
 export function useComponents(): ComponentRecord[] {

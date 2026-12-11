@@ -235,6 +235,22 @@ export function AssetsModuleDashboard() {
         }
       />
 
+      <section className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-card via-card to-(--pastel-lavender) p-6 shadow-sm sm:p-8">
+        <div className="pointer-events-none absolute -right-12 -top-16 size-64 rounded-full bg-primary/10 blur-3xl" />
+        <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+          <div className="max-w-2xl space-y-3">
+            <Badge variant="secondary" className="rounded-full px-3 py-1">FLEET CONTROL</Badge>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Every device, one clear view.</h2>
+            <p className="text-sm leading-6 text-muted-foreground">Track deployment, available stock, and hardware that needs action across {entityName}.</p>
+          </div>
+          <div className="grid grid-cols-3 gap-2 rounded-2xl border border-border/70 bg-background/80 p-3 text-center backdrop-blur-sm">
+            <div className="px-2"><p className="text-2xl font-semibold tabular-nums">{metrics.deployedAssets}</p><p className="text-xs text-muted-foreground">Deployed</p></div>
+            <div className="border-x border-border px-2"><p className="text-2xl font-semibold tabular-nums">{metrics.readyAssets}</p><p className="text-xs text-muted-foreground">Ready</p></div>
+            <div className="px-2"><p className="text-2xl font-semibold tabular-nums">{metrics.repairAssets}</p><p className="text-xs text-muted-foreground">In service</p></div>
+          </div>
+        </div>
+      </section>
+
       <div className="grid gap-5 lg:grid-cols-12">
         <AssetFleetHeroCard
           className="lg:col-span-8"

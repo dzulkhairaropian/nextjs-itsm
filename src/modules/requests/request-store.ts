@@ -13,6 +13,8 @@ import type { KitItemTemplate } from "@/modules/requests/schema";
 const REQUESTS_KEY = "itsm_asset_requests_v2";
 const KITS_KEY = "itsm_asset_kits_v2";
 
+const EMPTY_REQUESTS: AssetRequestRecord[] = [];
+const EMPTY_KITS: AssetKitRecord[] = [];
 const reqListeners = new Set<() => void>();
 const kitListeners = new Set<() => void>();
 
@@ -109,7 +111,7 @@ export function useAssetRequests(): AssetRequestRecord[] {
       return () => reqListeners.delete(cb);
     },
     readReqSnapshot,
-    () => [],
+    () => EMPTY_REQUESTS,
   );
 }
 
@@ -120,7 +122,7 @@ export function useAssetKits(): AssetKitRecord[] {
       return () => kitListeners.delete(cb);
     },
     readKitSnapshot,
-    () => [],
+    () => EMPTY_KITS,
   );
 }
 
