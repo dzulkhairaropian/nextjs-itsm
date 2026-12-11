@@ -123,11 +123,17 @@ type CoreStatusFilter = "all" | "RTD" | "DEPLOYED" | "REPAIR" | "ATTENTION";
 type ViewMode = "table" | "board";
 
 const TOGGLEABLE_COLUMNS: Array<{ id: string; label: string }> = [
-  { id: "productName", label: "Model & Serial" },
-  { id: "assignedUser", label: "Custody & Handover" },
+  { id: "assignedUser", label: "Assigned To" },
+  { id: "location", label: "Location" },
+  { id: "purchaseCost", label: "Purchase Cost" },
   { id: "service", label: "Service & Warranty" },
-  { id: "status", label: "Status" },
 ];
+
+const idrFormatter = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  maximumFractionDigits: 0,
+});
 
 function getHolderInitial(name: string): string {
   return name.trim()[0]?.toUpperCase() ?? "U";
@@ -322,7 +328,7 @@ export function AssetsDataTable() {
       },
       {
         accessorKey: "productName",
-        header: "Model & Serial",
+        header: "Model / Serial",
         cell: ({ row }) => {
           const asset = row.original;
           return (
@@ -338,8 +344,15 @@ export function AssetsDataTable() {
         },
       },
       {
+        accessorKey: "category",
+        header: "Category",
+        cell: ({ row }) => (
+          <span className="text-[13px] text-foreground">{row.original.category}</span>
+        ),
+      },
+      {
         accessorKey: "assignedUser",
-        header: "Custody & Handover",
+        header: "Checked Out To",
         cell: ({ row }) => {
           const asset = row.original;
           const latesthandover = asset.custodyHistory[0]?.handoverNumber ?? null;
@@ -356,28 +369,40 @@ export function AssetsDataTable() {
               </Avatar>
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="truncate text-[13px] font-medium text-foreground">
-                  {asset.assignedUser ?? asset.locationName}
+                  {asset.assignedUser ?? "Available"}
                 </span>
                 <span className="truncate font-mono text-xs text-muted-foreground tabular-nums">
-                  {latesthandover ?? asset.departmentName}
+                  {asset.assignedUser ? latesthandover ?? asset.departmentName : asset.departmentName}
                 </span>
                 {prevHolder ? (
-                  <span className="truncate text-[11px] font-medium text-primary">
-                    Prev: {prevHolder.name}
-                  </span>
-                ) : null}
-                {asset.notes ? (
-                  <span
-                    title={asset.notes}
-                    className="truncate text-[11px] text-muted-foreground"
-                  >
-                    Note: {asset.notes}
+                  <span className="truncate text-[11px] text-muted-foreground">
+                    Previous: {prevHolder.name}
                   </span>
                 ) : null}
               </div>
             </div>
           );
         },
+      },
+      {
+        accessorKey: "locationName",
+        id: "location",
+        header: "Location",
+        cell: ({ row }) => (
+          <span className="text-[13px] text-foreground">
+            {row.original.locationName}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "purchaseCostIdr",
+        id: "purchaseCost",
+        header: "Purchase Cost",
+        cell: ({ row }) => (
+          <span className="whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">
+            {idrFormatter.format(row.original.purchaseCostIdr)}
+          </span>
+        ),
       },
       {
         id: "service",
@@ -403,6 +428,35 @@ export function AssetsDataTable() {
         accessorFn: (row) => row.status.label,
         header: "Status",
         cell: ({ row }) => <AssetStatusBadge status={row.original.status} />,
+      },
+      {
+        id: "custodyAction",
+        header: "Check-in / Checkout",
+        enableSorting: false,
+        cell: ({ row }) => {
+          const asset = row.original;
+          if (asset.status.isDeployed) {
+            return (
+              <Button size="xs" variant="outline" asChild>
+                <Link href={tenantHref(`/assets/${asset.id}/checkin`)}>
+                  <LogInIcon data-icon="inline-start" />
+                  Check-in
+                </Link>
+              </Button>
+            );
+          }
+          if (asset.status.isDeployable) {
+            return (
+              <Button size="xs" variant="outline" asChild>
+                <Link href={tenantHref(`/assets/${asset.id}/checkout`)}>
+                  <LogOutIcon data-icon="inline-start" />
+                  Checkout
+                </Link>
+              </Button>
+            );
+          }
+          return <span className="text-xs text-muted-foreground">Unavailable</span>;
+        },
       },
       {
         id: "actions",

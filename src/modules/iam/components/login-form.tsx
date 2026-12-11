@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   AlertCircleIcon,
-  Building2Icon,
   EyeIcon,
   EyeOffIcon,
   InfoIcon,
@@ -74,7 +73,7 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-5" noValidate>
+    <form action={formAction} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="redirectTo" value={redirectTo} />
 
       {activeBanner ? (
@@ -102,7 +101,7 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
 
       <FieldGroup>
         <Field data-invalid={Boolean(emailErrors?.length) || undefined}>
-          <FieldLabel htmlFor="login-email" className="text-sm font-medium">
+          <FieldLabel htmlFor="login-email" className="text-sm font-semibold">
             Corporate email
           </FieldLabel>
           <Input
@@ -111,7 +110,7 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
             type="email"
             autoComplete="email"
             placeholder="name@company.com"
-            className="h-10 rounded-md transition-all duration-200"
+            className="h-11 rounded-md bg-background px-3.5 transition-all duration-200"
             aria-invalid={Boolean(emailErrors?.length) || undefined}
             aria-describedby={emailErrors?.length ? "login-email-err" : undefined}
             disabled={isBusy}
@@ -126,7 +125,7 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
 
         <Field data-invalid={Boolean(passwordErrors?.length) || undefined}>
           <div className="flex items-center justify-between gap-2 mb-1.5">
-            <FieldLabel htmlFor="login-password" className="text-sm font-medium">
+            <FieldLabel htmlFor="login-password" className="text-sm font-semibold">
               Password
             </FieldLabel>
             <Link
@@ -136,7 +135,7 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
               Forgot password?
             </Link>
           </div>
-          <InputGroup className="h-10 rounded-md">
+          <InputGroup className="h-11 rounded-md bg-background">
             <InputGroupInput
               id="login-password"
               name="password"
@@ -218,7 +217,12 @@ export function LoginForm({ demoEnabled = false }: { demoEnabled?: boolean }) {
             href="/sso/callback?provider=enterprise"
             className="flex items-center justify-center gap-2 w-full"
           >
-            <Building2Icon className="h-4 w-4" />
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 shrink-0">
+              <path fill="#F25022" d="M1 1h10v10H1z" />
+              <path fill="#7FBA00" d="M13 1h10v10H13z" />
+              <path fill="#00A4EF" d="M1 13h10v10H1z" />
+              <path fill="#FFB900" d="M13 13h10v10H13z" />
+            </svg>
             <span>Sign in with Corporate SSO</span>
           </Link>
         </Button>

@@ -93,6 +93,9 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
   const ageYears = getAssetAgeYears(asset.purchaseDate);
   const prevHolder = getPreviousAssetHolder(asset);
   const warrantyState = getWarrantyState(asset.warrantyUntil);
+  const lastCheckout = asset.custodyHistory.find(
+    (event) => event.eventType === "Handover",
+  );
   const warrantyElapsedPct = getWarrantyProgress(
     asset.purchaseDate,
     asset.warrantyUntil,
@@ -202,7 +205,10 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
                 {asset.category} owned by {asset.entityName} (
                 {asset.departmentName})
               </p>
-              <div className="pt-1"><CodeChip code={asset.assetTag} /></div>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <CodeChip code={asset.assetTag} />
+                <CodeChip code={asset.deviceName} />
+              </div>
             </div>
           </div>
 
@@ -243,29 +249,41 @@ export function AssetDetailView({ asset }: { asset: AssetRecord }) {
           </div>
         </div>
 
-        <div className="grid gap-0 px-6 py-2 sm:grid-cols-2 lg:grid-cols-4 sm:px-8">
+        <div className="grid gap-x-5 gap-y-0 border-t border-border px-6 py-2 sm:grid-cols-2 lg:grid-cols-3 sm:px-8">
           <div className="flex flex-col gap-1 py-4 lg:pr-4">
-            <span className="text-xs text-muted-foreground">Current holder</span>
-            <span className="truncate text-sm font-medium text-foreground">{asset.assignedUser ?? "Unassigned"}</span>
-          </div>
-
-          <div className="flex flex-col gap-1 py-4 lg:border-l lg:border-border lg:px-4">
-            <span className="text-xs text-muted-foreground">
-              Device Name (Hostname)
-            </span>
-            <div>
-              <CodeChip code={asset.deviceName} />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1 py-4 lg:border-l lg:border-border lg:px-4">
-            <span className="text-xs text-muted-foreground">Serial Number</span>
-            <span className="font-mono text-sm font-medium text-foreground tabular-nums">
+            <span className="text-xs text-muted-foreground">Serial number</span>
+            <span className="truncate font-mono text-sm font-medium text-foreground tabular-nums">
               {asset.serialNumber}
             </span>
           </div>
 
-          <div className="flex flex-col gap-1 py-4 lg:border-l lg:border-border lg:pl-4">
+          <div className="flex flex-col gap-1 py-4 lg:border-l lg:border-border lg:px-4">
+            <span className="text-xs text-muted-foreground">Last checkout</span>
+            <span className="font-mono text-sm font-medium text-foreground tabular-nums">
+              {lastCheckout?.date ?? "No checkout recorded"}
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-1 py-4 lg:border-l lg:border-border lg:px-4">
+            <span className="text-xs text-muted-foreground">Expected check-in</span>
+            <span className="font-mono text-sm font-medium text-foreground tabular-nums">
+              {asset.expectedReturnDate ?? "No due date"}
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-1 py-4 lg:border-t lg:border-border lg:pr-4">
+            <span className="text-xs text-muted-foreground">Default location</span>
+            <span className="truncate text-sm font-medium text-foreground">{asset.locationName}</span>
+          </div>
+
+          <div className="flex flex-col gap-1 py-4 lg:border-l lg:border-t lg:border-border lg:px-4">
+            <span className="text-xs text-muted-foreground">Purchase cost</span>
+            <span className="font-mono text-sm font-medium text-foreground tabular-nums">
+              {formatIdr(asset.purchaseCostIdr)}
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-1 py-4 lg:border-l lg:border-t lg:border-border lg:pl-4">
             <span className="text-xs text-muted-foreground">
               Total Cost of Ownership
             </span>

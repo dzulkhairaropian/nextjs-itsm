@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { ShieldCheckIcon } from "lucide-react";
 
 import {
   Card,
@@ -24,23 +25,25 @@ export default function LoginPage() {
 
   return (
     <Card>
-      <CardHeader className="text-center">
-        <CardTitle className="text-2xl font-semibold tracking-tight">
-          Sign in to your account
+      <CardHeader className="gap-2 px-6 pb-2 pt-7 text-left sm:px-8 sm:pt-8">
+        <span className="text-xs font-semibold uppercase tracking-[.16em] text-primary">
+          Secure workspace access
+        </span>
+        <CardTitle className="text-2xl font-semibold tracking-tight sm:text-[28px]">
+          Welcome back
         </CardTitle>
-        <CardDescription>
-          Use your corporate email to access the IT console or employee portal
-          for your assigned entities.
+        <CardDescription className="max-w-sm leading-relaxed">
+          Sign in with your company account to continue to IT operations and employee services.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-6 pt-5 sm:px-8">
         <Suspense fallback={<AuthFormSkeleton />}>
           <LoginForm demoEnabled={demoEnabled} />
         </Suspense>
       </CardContent>
-      <CardFooter className="text-xs text-muted-foreground">
-        All sign-in events and permission changes are recorded in the system
-        audit log.
+      <CardFooter className="mx-6 mt-2 flex items-start gap-2 border-t border-border bg-transparent px-0 pt-4 text-xs leading-relaxed text-muted-foreground sm:mx-8">
+        <ShieldCheckIcon className="mt-0.5 size-4 shrink-0 text-primary" />
+        <span>Sign-in activity is protected and recorded in the system audit log.</span>
       </CardFooter>
     </Card>
   );

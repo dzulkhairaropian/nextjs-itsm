@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import QRCode from "qrcode";
 import {
   ArrowLeftIcon,
+  ChevronDownIcon,
   EyeIcon,
   EyeOffIcon,
   LaptopIcon,
@@ -1081,7 +1082,16 @@ export function AssetCreateForm({
             </CardContent>
           </Card>
 
-          <Card>
+          <details className="group rounded-lg border border-border bg-card">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="text-sm font-semibold text-foreground">Optional Information</span>
+                <span className="text-xs text-muted-foreground">Hardware specifications, software keys, included accessories, and notes</span>
+              </span>
+              <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="border-t border-border p-1">
+          <Card className="border-0 shadow-none">
             <CardHeader>
               <CardTitle>Technical Specs & Software</CardTitle>
               <CardDescription>
@@ -1241,8 +1251,19 @@ export function AssetCreateForm({
               </FieldGroup>
             </CardContent>
           </Card>
+            </div>
+          </details>
 
-          <Card>
+          <details className="group rounded-lg border border-border bg-card">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="text-sm font-semibold text-foreground">Order Related Information</span>
+                <span className="text-xs text-muted-foreground">Vendor, purchase date, unit cost, depreciation, and warranty</span>
+              </span>
+              <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="border-t border-border p-1">
+          <Card className="border-0 shadow-none">
             <CardHeader>
               <CardTitle>Procurement & Value</CardTitle>
               <CardDescription>
@@ -1343,6 +1364,8 @@ export function AssetCreateForm({
               </FieldGroup>
             </CardContent>
           </Card>
+            </div>
+          </details>
         </div>
 
         <AssetCreatePreviewSidebar

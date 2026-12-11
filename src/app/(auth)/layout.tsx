@@ -48,7 +48,7 @@ export default function AuthLayout({
         <AuthBrandDesktopHeader />
         </div>
 
-        <div className="relative flex max-w-xl flex-col gap-9">
+        <div className="relative my-auto flex max-w-xl flex-col gap-9 py-12">
           <div className="flex flex-col gap-3">
             <span className="w-fit rounded-md border border-border/80 bg-card/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[.18em] text-muted-foreground">IT operations platform</span>
             <h1 className="text-3xl font-semibold tracking-tight text-foreground xl:text-[40px] xl:leading-[1.12]">
@@ -98,9 +98,9 @@ export default function AuthLayout({
           </div>
         </div>
 
-        <div className="relative flex items-center justify-between gap-4 border-t border-border/80 pt-6 text-xs text-muted-foreground">
+        <div className="relative mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-border/80 pt-6 text-xs text-muted-foreground">
           <span>Admin Console and Employee Portal</span>
-          <span>OIDC / SAML 2.0 Ready</span>
+          <span className="sm:ml-auto">OIDC / SAML 2.0 Ready</span>
         </div>
       </aside>
 
