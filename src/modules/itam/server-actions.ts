@@ -9,7 +9,7 @@ import { requireActor } from "@/core/auth/session";
 import { domainEventBus } from "@/core/event-bus";
 import { assertAllowedEntity, withDbContext } from "@/core/scope";
 import { recordAuditEvent } from "@/modules/audit/audit.service";
-import { handoverDocuments, handoverItems, custodyTransactions } from "@/modules/HANDOVER/schema";
+import { handoverDocuments, handoverItems, custodyTransactions } from "@/modules/handover/schema";
 import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";
 import { assetDefinitions, assetModels, statusLabels } from "@/modules/master/schema";

@@ -60,7 +60,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   downloadhandoverDocument,
-} from "@/modules/HANDOVER/handover-document-export";
+} from "@/modules/handover/handover-document-export";
 import { ExportMenuButton } from "@/components/ds/export-menu-button";
 import {
   downloadFormulaSafeCsv,

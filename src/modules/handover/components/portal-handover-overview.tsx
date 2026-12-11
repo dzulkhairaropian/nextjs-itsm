@@ -20,7 +20,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { usehandoverDocuments } from "@/modules/HANDOVER/handover-store";
+import { usehandoverDocuments } from "@/modules/handover/handover-store";
 import { useAssets } from "@/modules/itam/asset-store";
 import type { DemoAccountProfile } from "@/modules/iam/demo-session";
 import { handoverStatusBadge } from "./handover-badges";

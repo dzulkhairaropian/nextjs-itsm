@@ -6,7 +6,7 @@ import {
   type handoverDocTypeCode,
   type handoverStatusCode,
   type handoverStatusDef,
-} from "@/modules/HANDOVER/mock-handover";
+} from "@/modules/handover/mock-handover";
 
 const STATUS_ICON_MAP: Record<handoverStatusCode, string> = {
   DRAFT: "file-edit",

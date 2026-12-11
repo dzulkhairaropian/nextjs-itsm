@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { hydratehandoversFromServer } from "@/modules/HANDOVER/handover-store";
-import type { handoverDocumentRecord } from "@/modules/HANDOVER/mock-handover";
+import { hydratehandoversFromServer } from "@/modules/handover/handover-store";
+import type { handoverDocumentRecord } from "@/modules/handover/mock-handover";
 
-export function handoverDbHydrator({
+export function HandoverDbHydrator({
   handovers,
 }: {
   handovers: handoverDocumentRecord[] | null;

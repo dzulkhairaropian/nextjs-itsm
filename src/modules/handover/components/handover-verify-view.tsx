@@ -22,8 +22,8 @@ import { Separator } from "@/components/ui/separator";
 import {
   getPublichandoverVerificationSummary,
   usehandoverDocuments,
-} from "@/modules/HANDOVER/handover-store";
-import type { PublichandoverVerificationSummary } from "@/modules/HANDOVER/queries";
+} from "@/modules/handover/handover-store";
+import type { PublichandoverVerificationSummary } from "@/modules/handover/queries";
 import { handoverStatusBadge } from "./handover-badges";
 
 export function handoverVerifyView({

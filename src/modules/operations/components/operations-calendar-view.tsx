@@ -39,7 +39,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { usehandoverDocuments } from "@/modules/HANDOVER/handover-store";
+import { usehandoverDocuments } from "@/modules/handover/handover-store";
 import { useAssets } from "@/modules/itam/asset-store";
 import { getDefaultUsefulLifeMonths } from "@/modules/itam/finance-utils";
 import { formatIdr } from "@/modules/itam/mock-assets";

@@ -10,7 +10,7 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
-import { handoverDocuments } from "@/modules/HANDOVER/schema";
+import { handoverDocuments } from "@/modules/handover/schema";
 import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";
 import { entities } from "@/modules/org/schema";

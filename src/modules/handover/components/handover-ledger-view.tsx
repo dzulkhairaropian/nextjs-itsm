@@ -87,14 +87,14 @@ import {
   exporthandoversToXlsx,
   usehandoverDocuments,
   voidhandoverInStore,
-} from "@/modules/HANDOVER/handover-store";
-import { transitionhandoverFromUiAction } from "@/modules/HANDOVER/ui-actions";
+} from "@/modules/handover/handover-store";
+import { transitionhandoverFromUiAction } from "@/modules/handover/ui-actions";
 import {
   handover_DOC_TYPE_META,
   type handoverDocTypeCode,
   type handoverDocumentRecord,
   type handoverStatusCode,
-} from "@/modules/HANDOVER/mock-handover";
+} from "@/modules/handover/mock-handover";
 import { handoverStatusBadge, handoverTypeBadge } from "./handover-badges";
 import { handoverSectionHeader } from "./handover-section-header";
 

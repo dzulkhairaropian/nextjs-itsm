@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { EraserIcon, PenToolIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import type { SignatureStroke } from "@/modules/HANDOVER/mock-handover";
+import type { SignatureStroke } from "@/modules/handover/mock-handover";
 
 const CANVAS_WIDTH = 480;
 const CANVAS_HEIGHT = 160;

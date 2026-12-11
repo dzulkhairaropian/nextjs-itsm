@@ -7,7 +7,7 @@ import {
   resolveWorkspaceQueryContext,
 } from "@/core/auth/action-context";
 import { withDbContext } from "@/core/scope";
-import { handoverDocuments } from "@/modules/HANDOVER/schema";
+import { handoverDocuments } from "@/modules/handover/schema";
 import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";
 import {

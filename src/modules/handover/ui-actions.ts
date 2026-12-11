@@ -10,8 +10,8 @@ import { isGroupScopeCode } from "@/lib/design-system";
 import {
   issuehandoverInDb,
   signOrRejecthandoverInDb,
-} from "@/modules/HANDOVER/handover.service";
-import { handoverDocuments } from "@/modules/HANDOVER/schema";
+} from "@/modules/handover/handover.service";
+import { handoverDocuments } from "@/modules/handover/schema";
 import { consumables } from "@/modules/consumables/schema";
 import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";

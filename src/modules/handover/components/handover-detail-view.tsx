@@ -63,12 +63,12 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   signOrRejecthandoverInStore,
   voidhandoverInStore,
-} from "@/modules/HANDOVER/handover-store";
-import { transitionhandoverFromUiAction } from "@/modules/HANDOVER/ui-actions";
+} from "@/modules/handover/handover-store";
+import { transitionhandoverFromUiAction } from "@/modules/handover/ui-actions";
 import {
   type handoverDocumentRecord,
   type SignatureStroke,
-} from "@/modules/HANDOVER/mock-handover";
+} from "@/modules/handover/mock-handover";
 import { handoverStatusBadge, handoverTypeBadge } from "./handover-badges";
 import { SignaturePad, SignaturePreviewCanvas } from "./signature-pad";
 

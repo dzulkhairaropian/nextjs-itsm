@@ -2,7 +2,7 @@
 
 import { EmptyResourceState } from "@/components/ds/empty-resource-state";
 import { useTenantHref } from "@/components/tenant-context";
-import { usehandoverDocuments } from "@/modules/HANDOVER/handover-store";
+import { usehandoverDocuments } from "@/modules/handover/handover-store";
 import { handoverDetailView } from "./handover-detail-view";
 
 export function handoverDetailRouteShell({ handoverId }: { handoverId: string }) {

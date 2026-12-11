@@ -15,8 +15,8 @@ import {
   type handoverStatusCode,
   type handoverStatusDef,
   maskRecipientInitials,
-} from "@/modules/HANDOVER/mock-handover";
-import { handoverDocuments, handoverItems } from "@/modules/HANDOVER/schema";
+} from "@/modules/handover/mock-handover";
+import { handoverDocuments, handoverItems } from "@/modules/handover/schema";
 import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";
 import { departments, entities } from "@/modules/org/schema";

@@ -45,7 +45,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { downloadhandoverDocument } from "@/modules/HANDOVER/handover-document-export";
+import { downloadhandoverDocument } from "@/modules/handover/handover-document-export";
 import type { ConsumableRecord } from "@/modules/consumables/mock-consumables";
 import { getSuggestedReorderQty } from "@/modules/consumables/mock-consumables";
 import { CodeChip } from "@/components/ds/code-chip";

@@ -6,7 +6,7 @@ import { isAuthBackendConfigured } from "@/core/auth/auth";
 import { getCurrentActor } from "@/core/auth/session";
 import { type ActorContext, withDbContext } from "@/core/scope";
 import { isGroupScopeCode } from "@/lib/design-system";
-import { handoverDocuments } from "@/modules/HANDOVER/schema";
+import { handoverDocuments } from "@/modules/handover/schema";
 import { users } from "@/modules/iam/schema";
 import type {
   AssetComponentRecord,
@@ -234,7 +234,7 @@ export async function listFullAssetRecordsFromDb(
 
     if (assetIds.length > 0) {
       const { handoverItems, custodyTransactions } = await import(
-        "@/modules/HANDOVER/schema"
+        "@/modules/handover/schema"
       );
       const { tickets } = await import("@/modules/itsm/schema");
       const { componentInstallations, components } = await import(

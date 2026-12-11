@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { handoverDbHydrator } from "@/modules/handover/components/handover-db-hydrator";
+import { HandoverDbHydrator } from "@/modules/handover/components/handover-db-hydrator";
 import { loadWorkspacehandoversForCurrentActor } from "@/modules/handover/queries";
 import { ItamDbHydrator } from "@/modules/itam/components/itam-db-hydrator";
 import { loadWorkspaceAssetsForCurrentActor } from "@/modules/itam/queries";
@@ -24,7 +24,7 @@ async function TicketsDbLoader({
     <>
       <TicketDbHydrator tickets={tickets} />
       <ItamDbHydrator assets={assets} />
-      <handoverDbHydrator handovers={handovers} />
+      <HandoverDbHydrator handovers={handovers} />
       {children}
     </>
   );

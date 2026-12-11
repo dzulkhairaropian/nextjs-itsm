@@ -53,7 +53,7 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useTenantHref } from "@/components/tenant-context";
-import { downloadhandoverDocument } from "@/modules/HANDOVER/handover-document-export";
+import { downloadhandoverDocument } from "@/modules/handover/handover-document-export";
 import {
   checkinAssetInStore,
   getNexthandoverNumber,

@@ -55,7 +55,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { downloadhandoverDocument } from "@/modules/HANDOVER/handover-document-export";
+import { downloadhandoverDocument } from "@/modules/handover/handover-document-export";
 import { useConsumables } from "@/modules/consumables/consumable-store";
 import type {
   ConsumableMovementType,

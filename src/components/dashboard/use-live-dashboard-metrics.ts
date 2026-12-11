@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { useTenantScope } from "@/components/tenant-context";
-import { usehandoverDocuments } from "@/modules/HANDOVER/handover-store";
+import { usehandoverDocuments } from "@/modules/handover/handover-store";
 import { getComponentRemainingQty } from "@/modules/components/mock-components";
 import { useComponents } from "@/modules/components/component-store";
 import { useConsumables } from "@/modules/consumables/consumable-store";

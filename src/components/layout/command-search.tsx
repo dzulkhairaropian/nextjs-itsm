@@ -16,7 +16,7 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
-import { usehandoverDocuments } from "@/modules/HANDOVER/handover-store";
+import { usehandoverDocuments } from "@/modules/handover/handover-store";
 import { useComponents } from "@/modules/components/component-store";
 import { useConsumables } from "@/modules/consumables/consumable-store";
 import { useAssets } from "@/modules/itam/asset-store";

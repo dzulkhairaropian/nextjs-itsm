@@ -41,9 +41,9 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   signOrRejecthandoverInStore,
   usehandoverDocuments,
-} from "@/modules/HANDOVER/handover-store";
-import { transitionhandoverFromUiAction } from "@/modules/HANDOVER/ui-actions";
-import type { SignatureStroke } from "@/modules/HANDOVER/mock-handover";
+} from "@/modules/handover/handover-store";
+import { transitionhandoverFromUiAction } from "@/modules/handover/ui-actions";
+import type { SignatureStroke } from "@/modules/handover/mock-handover";
 import type { DemoAccountProfile } from "@/modules/iam/demo-session";
 import { handoverStatusBadge, handoverTypeBadge } from "./handover-badges";
 import { SignaturePad, SignaturePreviewCanvas } from "./signature-pad";

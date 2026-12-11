@@ -54,7 +54,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { usehandoverDocuments } from "@/modules/HANDOVER/handover-store";
+import { usehandoverDocuments } from "@/modules/handover/handover-store";
 import type { DemoAccountProfile } from "@/modules/iam/demo-session";
 import { useTickets } from "@/modules/itsm/ticket-store";
 

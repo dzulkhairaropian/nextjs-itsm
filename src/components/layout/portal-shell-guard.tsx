@@ -6,8 +6,8 @@ import { PortalShell } from "@/components/layout/portal-shell";
 import { TenantProvider } from "@/components/tenant-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { actorToSessionProfile, getCurrentActor } from "@/core/auth/session";
-import { handoverDbHydrator } from "@/modules/HANDOVER/components/handover-db-hydrator";
-import { loadWorkspacehandoversForCurrentActor } from "@/modules/HANDOVER/queries";
+import { HandoverDbHydrator } from "@/modules/handover/components/handover-db-hydrator";
+import { loadWorkspacehandoversForCurrentActor } from "@/modules/handover/queries";
 import { ItamDbHydrator } from "@/modules/itam/components/itam-db-hydrator";
 import { loadWorkspaceAssetsForCurrentActor } from "@/modules/itam/queries";
 import { loadTenantScopeDataForCurrentActor } from "@/modules/org/queries";
@@ -71,7 +71,7 @@ async function AuthenticatedPortalInner({
         actorRoleName={actor.roleLabel}
         authSource={actor.authSource}
       >
-        <handoverDbHydrator handovers={dbhandovers} />
+        <HandoverDbHydrator handovers={dbhandovers} />
         <ItamDbHydrator assets={dbAssets} />
         <PortalShell session={session} authSource={actor.authSource}>
           {children}

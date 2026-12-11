@@ -7,7 +7,7 @@ import {
   resolveWorkspaceQueryContext,
 } from "@/core/auth/action-context";
 import { withDbContext } from "@/core/scope";
-import { custodyTransactions } from "@/modules/HANDOVER/schema";
+import { custodyTransactions } from "@/modules/handover/schema";
 import {
   type ConsumableCategory,
   type ConsumableMovementRecord,

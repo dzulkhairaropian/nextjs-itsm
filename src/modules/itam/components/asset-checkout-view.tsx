@@ -57,7 +57,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   type handoverLineItem,
   downloadhandoverDocument,
-} from "@/modules/HANDOVER/handover-document-export";
+} from "@/modules/handover/handover-document-export";
 import {
   issueConsumableInStore,
   useConsumables,

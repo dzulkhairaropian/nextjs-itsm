@@ -13,7 +13,7 @@ import { domainEventBus } from "@/core/event-bus";
 import { assertAllowedEntity, withDbContext } from "@/core/scope";
 import type { DbTransaction } from "@/db";
 import { recordAuditEvent } from "@/modules/audit/audit.service";
-import { custodyTransactions } from "@/modules/HANDOVER/schema";
+import { custodyTransactions } from "@/modules/handover/schema";
 import { consumables } from "@/modules/consumables/schema";
 import { categories, manufacturers } from "@/modules/master/schema";
 import { locations } from "@/modules/org/schema";

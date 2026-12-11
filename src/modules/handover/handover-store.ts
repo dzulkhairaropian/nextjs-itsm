@@ -6,7 +6,7 @@ import {
   downloadFormulaSafeCsv,
   downloadFormulaSafeXlsx,
 } from "@/lib/export-tabular";
-import { toSafehandoverFilename } from "@/modules/HANDOVER/handover-document-export";
+import { toSafehandoverFilename } from "@/modules/handover/handover-document-export";
 import {
   handover_DOC_TYPE_META,
   handover_STATUS_MAP,
@@ -15,7 +15,7 @@ import {
   type handoverDocumentRecord,
   type handoverSignaturePayload,
   type SignatureStroke,
-} from "@/modules/HANDOVER/mock-handover";
+} from "@/modules/handover/mock-handover";
 import {
   ASSET_STATUS_MAP,
   type AssetRecord,
@@ -34,7 +34,7 @@ import {
 } from "@/modules/consumables/consumable-store";
 import type { ConsumableRecord } from "@/modules/consumables/mock-consumables";
 
-import { validatehandoverSignaturePayload } from "@/modules/HANDOVER/validation";
+import { validatehandoverSignaturePayload } from "@/modules/handover/validation";
 
 export const handover_STORAGE_KEY = "itsm_handover_docs_v2";
 

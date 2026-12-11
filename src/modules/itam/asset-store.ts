@@ -19,6 +19,7 @@ import {
 export const ITAM_STORAGE_KEY = "itsm_itam_assets_v2";
 
 const listeners = new Set<() => void>();
+const EMPTY_ASSETS: AssetRecord[] = [];
 let cachedRawJson: string | null = null;
 let cachedAssets: AssetRecord[] = [];
 
@@ -87,7 +88,7 @@ function subscribe(callback: () => void): () => void {
 }
 
 function getServerSnapshot(): AssetRecord[] {
-  return [];
+  return EMPTY_ASSETS;
 }
 
 export function useAssets(): AssetRecord[] {

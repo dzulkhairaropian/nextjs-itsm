@@ -1,7 +1,7 @@
 import "server-only";
 
-import { handoverDbHydrator } from "@/modules/HANDOVER/components/handover-db-hydrator";
-import { loadWorkspacehandoversForCurrentActor } from "@/modules/HANDOVER/queries";
+import { HandoverDbHydrator } from "@/modules/handover/components/handover-db-hydrator";
+import { loadWorkspacehandoversForCurrentActor } from "@/modules/handover/queries";
 import { ComponentDbHydrator } from "@/modules/components/component-db-hydrator";
 import { loadWorkspaceComponentsForCurrentActor } from "@/modules/components/queries";
 import { ConsumableDbHydrator } from "@/modules/consumables/components/consumable-db-hydrator";
@@ -57,7 +57,7 @@ export async function WorkspaceAllDbLoader({
   return (
     <>
       <ItamDbHydrator assets={assets} />
-      <handoverDbHydrator handovers={handovers} />
+      <HandoverDbHydrator handovers={handovers} />
       <ConsumableDbHydrator items={consumables} />
       <ComponentDbHydrator items={components} />
       <LicenseDbHydrator items={licenses} />

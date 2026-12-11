@@ -12,7 +12,7 @@ import {
 } from "@/core/auth/action-context";
 import { assertAllowedEntity, withDbContext } from "@/core/scope";
 import { recordAuditEvent } from "@/modules/audit/audit.service";
-import { handoverDocuments, handoverItems, custodyTransactions } from "@/modules/HANDOVER/schema";
+import { handoverDocuments, handoverItems, custodyTransactions } from "@/modules/handover/schema";
 import { consumables } from "@/modules/consumables/schema";
 import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";

@@ -15,11 +15,11 @@ import {
   handoverDocuments,
   handoverItems,
   custodyTransactions,
-} from "@/modules/HANDOVER/schema";
+} from "@/modules/handover/schema";
 import {
   type handoverSignatureStroke,
   validatehandoverSignaturePayload,
-} from "@/modules/HANDOVER/validation";
+} from "@/modules/handover/validation";
 import { consumables } from "@/modules/consumables/schema";
 import { users } from "@/modules/iam/schema";
 import { assets } from "@/modules/itam/schema";

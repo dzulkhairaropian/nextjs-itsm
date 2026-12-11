@@ -46,13 +46,13 @@ import {
   getNexthandoverDocNumber,
   issueUnifiedhandoverInStore,
   usehandoverDocuments,
-} from "@/modules/HANDOVER/handover-store";
-import { issuehandoverFromUiAction } from "@/modules/HANDOVER/ui-actions";
+} from "@/modules/handover/handover-store";
+import { issuehandoverFromUiAction } from "@/modules/handover/ui-actions";
 import {
   handover_DOC_TYPE_META,
   type handoverDocTypeCode,
   type SignatureStroke,
-} from "@/modules/HANDOVER/mock-handover";
+} from "@/modules/handover/mock-handover";
 import { useConsumables } from "@/modules/consumables/consumable-store";
 import { useIamDataset } from "@/modules/iam/iam-store";
 import { useAssets } from "@/modules/itam/asset-store";

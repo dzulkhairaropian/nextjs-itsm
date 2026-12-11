@@ -10,7 +10,7 @@ export * from "@/modules/itam/schema";
 export * from "@/modules/consumables/schema";
 export * from "@/modules/components/schema";
 export * from "@/modules/licenses/schema";
-export * from "@/modules/HANDOVER/schema";
+export * from "@/modules/handover/schema";
 export * from "@/modules/itsm/schema";
 export * from "@/modules/kb/schema";
 export * from "@/modules/stock-counts/schema";

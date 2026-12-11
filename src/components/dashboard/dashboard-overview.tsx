@@ -100,7 +100,7 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
   ].filter((c) => c.show);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">`r`n      <section className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-card via-card to-(--pastel-lavender) p-6 shadow-sm sm:p-8">`r`n        <div className="pointer-events-none absolute -right-12 -top-20 size-64 rounded-full bg-primary/5 blur-3xl" />`r`n        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">`r`n          <div className="max-w-2xl space-y-3">`r`n            <Badge variant="secondary" className="rounded-full px-3 py-1">IT OPERATIONS</Badge>`r`n            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Your IT, at a glance.</h2>`r`n            <p className="text-sm leading-6 text-muted-foreground">A live view of equipment, service health, and work that needs attention across {entityName}.</p>`r`n          </div>`r`n          <div className="flex flex-wrap gap-2">`r`n            <Button variant="outline" asChild><Link href={tenantHref("/assets")}>View inventory <ArrowRightIcon data-icon="inline-end" /></Link></Button>`r`n            <Button asChild><Link href={tenantHref("/assets/new")}><PlusIcon data-icon="inline-start" /> Add equipment</Link></Button>`r`n          </div>`r`n        </div>`r`n      </section>
       <DashboardModuleHeader
         title="Executive Operations Overview"
         description={`${entityName} consolidated snapshot for ${userEmail}`}
@@ -120,7 +120,7 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
         }
       />
 
-      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
           label="Cataloged Assets"
@@ -153,7 +153,7 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
       </div>
 
       {moduleCards.length > 0 ? (
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {moduleCards.map((card) => {
             const Icon = card.icon;
             return (
