@@ -104,20 +104,7 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="relative overflow-hidden rounded-lg border border-border bg-gradient-to-br from-card via-card to-(--pastel-lavender) p-6 shadow-sm sm:p-8">
-        <div className="pointer-events-none absolute -right-12 -top-20 size-64 rounded-full bg-primary/5 blur-3xl" />
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl space-y-3">
-            <Badge variant="secondary" className="rounded-md px-3 py-1">IT OPERATIONS</Badge>
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Your IT, at a glance.</h2>
-            <p className="text-sm leading-6 text-muted-foreground">A live view of equipment, service health, and work that needs attention across {entityName}.</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" asChild><Link href={tenantHref("/assets")}>View inventory <ArrowRightIcon data-icon="inline-end" /></Link></Button>
-            <Button asChild><Link href={tenantHref("/assets/new")}><PlusIcon data-icon="inline-start" /> Add equipment</Link></Button>
-          </div>
-        </div>
-      </section>
+      
       <DashboardModuleHeader
         title="Executive Operations Overview"
         description={`${entityName} consolidated snapshot for ${userEmail}`}
@@ -137,6 +124,20 @@ export function DashboardOverview({ userEmail }: { userEmail: string }) {
         }
       />
 
+      <section className="relative overflow-hidden rounded-lg border border-border bg-gradient-to-br from-card via-card to-(--pastel-lavender) p-6 shadow-sm sm:p-8">
+        <div className="pointer-events-none absolute -right-12 -top-20 size-64 rounded-full bg-primary/5 blur-3xl" />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl space-y-3">
+            <Badge variant="secondary" className="rounded-md px-3 py-1">IT OPERATIONS</Badge>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Your IT, at a glance.</h2>
+            <p className="text-sm leading-6 text-muted-foreground">A live view of equipment, service health, and work that needs attention across {entityName}.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" asChild><Link href={tenantHref("/assets")}>View inventory <ArrowRightIcon data-icon="inline-end" /></Link></Button>
+            <Button asChild><Link href={tenantHref("/assets/new")}><PlusIcon data-icon="inline-start" /> Add equipment</Link></Button>
+          </div>
+        </div>
+      </section>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiMetricCard
           tone="lavender"
