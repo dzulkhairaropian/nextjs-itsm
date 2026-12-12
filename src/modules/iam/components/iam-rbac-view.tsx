@@ -1,15 +1,22 @@
 "use client";
 
 import {
+  Building2Icon,
+  LaptopIcon,
   KeyRoundIcon,
+  MailIcon,
   PencilIcon,
   PlusIcon,
+  SearchIcon,
   ShieldCheckIcon,
   Trash2Icon,
   UserCheckIcon,
+  UserRoundIcon,
   UsersIcon,
+  XIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,6 +28,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Dialog,
   DialogContent,
@@ -30,6 +38,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -40,6 +54,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
 import {
   Table,
   TableBody,
@@ -50,6 +65,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAppAbility } from "@/components/ability-context";
+import { useTenantHref } from "@/components/tenant-context";
 import { cn } from "@/lib/utils";
 import {
   toggleRolePermissionInStore,
@@ -62,31 +78,39 @@ import type {
   IamUserRecord,
 } from "@/modules/iam/mock-iam";
 import { RBAC_PERMISSION_CATALOG } from "@/modules/iam/mock-iam";
-import { CodeTagBadge } from "@/modules/itam/components/asset-badges";
-import { ItamKpiCard } from "@/modules/itam/components/itam-section-header";
+import {
+  AssetStatusBadge,
+  CodeTagBadge,
+} from "@/modules/itam/components/asset-badges";
+import {
+  ItamKpiCard,
+  ItamTablePagination,
+} from "@/modules/itam/components/itam-section-header";
+import { useAssets } from "@/modules/itam/asset-store";
 import { MasterSectionHeader } from "@/modules/master/components/master-section-header";
 
 type IamTab = "users" | "roles" | "groups";
 
 export function IamRbacView() {
   const iam = useIamDataset();
+  const router = useRouter();
   const {
     previewRoleSlug,
     setPreviewRoleSlug,
     roleSlug: activeSessionRoleSlug,
   } = useAppAbility();
-  const [activeTab, setActiveTab] = useState<IamTab>("roles");
+  const [activeTab, setActiveTab] = useState<IamTab>("users");
+  const [userSearch, setUserSearch] = useState("");
+  const [userEntityFilter, setUserEntityFilter] = useState("all");
+  const [userAccessFilter, setUserAccessFilter] = useState("all");
+  const [usersPageIndex, setUsersPageIndex] = useState(0);
+  const [detailUserId, setDetailUserId] = useState<string | null>(null);
+  const assets = useAssets();
+  const tenantHref = useTenantHref();
+  const userPageSize = 8;
   const [selectedRoleId, setSelectedRoleId] = useState<string>(
     iam.roles[0]?.id ?? "role-super-admin",
   );
-
-  // Add User modal
-  const [userOpen, setUserOpen] = useState(false);
-  const [userName, setUserName] = useState("");
-  const [userEmail, setUserEmail] = useState("");
-  const [userEntity, setUserEntity] = useState<"GRPA" | "DB" | "ABC" | "DEF">("DB");
-  const [userDept, setUserDept] = useState("IT");
-  const [userRoleSlug, setUserRoleSlug] = useState("it_technician");
 
   // Add Role modal
   const [roleOpen, setRoleOpen] = useState(false);
@@ -257,35 +281,45 @@ export function IamRbacView() {
     0,
   );
 
-  function handleCreateUser(event: React.FormEvent) {
-    event.preventDefault();
-    if (!userName.trim() || !userEmail.trim()) {
-      toast.error("Full name and corporate email are required.");
-      return;
-    }
-    const username = userEmail.split("@")[0].toLowerCase().replace(/[^a-z0-9._-]/g, "");
-    updateIamCollection("users", (prev) => [
-      ...prev,
-      {
-        id: `u-${Date.now()}`,
-        username,
-        fullName: userName.trim(),
-        email: userEmail.trim().toLowerCase(),
-        employeeNumber: `EMP-${userEntity}-${String(prev.length + 10).padStart(3, "0")}`,
-        entityCode: userEntity,
-        departmentCode: userDept.toUpperCase() || "IT",
-        positionName: "Staff",
-        roleSlug: userRoleSlug,
-        scopeRecursive: userEntity === "GRPA",
-        isActive: true,
-        canLogin: true,
-      },
-    ]);
-    toast.success(`User "${userName.trim()}" created and scoped to ${userEntity}.`);
-    setUserOpen(false);
-    setUserName("");
-    setUserEmail("");
-  }
+  const filteredUsers = useMemo(() => {
+    const query = userSearch.trim().toLowerCase();
+    return iam.users.filter((user) => {
+      if (userEntityFilter !== "all" && user.entityCode !== userEntityFilter) {
+        return false;
+      }
+      if (userAccessFilter === "active" && !user.isActive) return false;
+      if (userAccessFilter === "disabled" && user.canLogin) return false;
+      if (!query) return true;
+      return [
+        user.fullName,
+        user.username,
+        user.email,
+        user.employeeNumber,
+        user.positionName,
+        user.departmentCode,
+        user.roleSlug,
+      ].some((value) => value.toLowerCase().includes(query));
+    });
+  }, [iam.users, userAccessFilter, userEntityFilter, userSearch]);
+  const pageUsers = filteredUsers.slice(
+    usersPageIndex * userPageSize,
+    (usersPageIndex + 1) * userPageSize,
+  );
+  const detailUser = iam.users.find((user) => user.id === detailUserId) ?? null;
+  const detailRole = detailUser
+    ? iam.roles.find((role) => role.slug === detailUser.roleSlug) ?? null
+    : null;
+  const detailAssets = detailUser
+    ? assets.filter(
+        (asset) =>
+          asset.entityCode === detailUser.entityCode &&
+          (asset.assignedUser === detailUser.fullName ||
+            asset.assignedEmail?.toLowerCase() === detailUser.email.toLowerCase()),
+      )
+    : [];
+  const detailGroups = detailUser
+    ? iam.groups.filter((group) => group.members.includes(detailUser.fullName))
+    : [];
 
   function handleCreateRole(event: React.FormEvent) {
     event.preventDefault();
@@ -330,7 +364,11 @@ export function IamRbacView() {
               Create Custom Role
             </Button>
           ) : activeTab === "users" ? (
-            <Button type="button" size="sm" onClick={() => setUserOpen(true)}>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => router.push(tenantHref("/master/iam/users/new"))}
+            >
               <PlusIcon data-icon="inline-start" />
               Add User
             </Button>
@@ -572,90 +610,213 @@ export function IamRbacView() {
             </TabsContent>
 
             <TabsContent value="users">
-              <div className="rounded-lg border border-border">
+              <div className="flex flex-col overflow-hidden rounded-lg border border-border">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card p-4">
+                  <div className="w-full sm:max-w-sm">
+                    <InputGroup>
+                      <InputGroupAddon align="inline-start">
+                        <SearchIcon />
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        placeholder="Search name, username, email, or employee no."
+                        value={userSearch}
+                        onChange={(event) => {
+                          setUsersPageIndex(0);
+                          setUserSearch(event.target.value);
+                        }}
+                      />
+                      {userSearch ? (
+                        <InputGroupAddon align="inline-end">
+                          <InputGroupButton
+                            size="icon-xs"
+                            aria-label="Clear user search"
+                            onClick={() => {
+                              setUsersPageIndex(0);
+                              setUserSearch("");
+                            }}
+                          >
+                            <XIcon />
+                          </InputGroupButton>
+                        </InputGroupAddon>
+                      ) : null}
+                    </InputGroup>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Select
+                      value={userEntityFilter}
+                      onValueChange={(value) => {
+                        setUsersPageIndex(0);
+                        setUserEntityFilter(value);
+                      }}
+                    >
+                      <SelectTrigger className="w-40">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          <SelectItem value="all">All entities</SelectItem>
+                          <SelectItem value="GRPA">Group A</SelectItem>
+                          <SelectItem value="DB">PT Daya Buana</SelectItem>
+                          <SelectItem value="ABC">PT ABC</SelectItem>
+                          <SelectItem value="DEF">PT DEF</SelectItem>
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                    <Select
+                      value={userAccessFilter}
+                      onValueChange={(value) => {
+                        setUsersPageIndex(0);
+                        setUserAccessFilter(value);
+                      }}
+                    >
+                      <SelectTrigger className="w-40">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          <SelectItem value="all">All access states</SelectItem>
+                          <SelectItem value="active">Active users</SelectItem>
+                          <SelectItem value="disabled">Login disabled</SelectItem>
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
                 <Table>
-                  <TableHeader>
+                  <TableHeader className="bg-muted/40">
                     <TableRow>
-                      <TableHead>Employee</TableHead>
-                      <TableHead>Emp No</TableHead>
-                      <TableHead>Entity & Dept</TableHead>
-                      <TableHead>Assigned Role</TableHead>
-                      <TableHead>Tenant Scope</TableHead>
-                      <TableHead>Can Login</TableHead>
-                      <TableHead className="text-right">Action</TableHead>
+                      <TableHead className="px-4">User</TableHead>
+                      <TableHead className="px-4">Department &amp; Entity</TableHead>
+                      <TableHead className="px-4">Assigned Role</TableHead>
+                      <TableHead className="px-4">Assets</TableHead>
+                      <TableHead className="px-4">Account</TableHead>
+                      <TableHead className="px-4 text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {iam.users.map((user) => (
+                    {pageUsers.length ? pageUsers.map((user) => {
+                      const userAssets = assets.filter(
+                        (asset) =>
+                          asset.entityCode === user.entityCode &&
+                          (asset.assignedUser === user.fullName ||
+                            asset.assignedEmail?.toLowerCase() === user.email.toLowerCase()),
+                      );
+                      return (
                       <TableRow key={user.id}>
-                        <TableCell>
-                          <div className="font-medium text-foreground">
-                            {user.fullName}
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            {user.email}
+                        <TableCell className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <Avatar size="sm">
+                              <AvatarFallback>
+                                {user.fullName.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex min-w-0 flex-col gap-0.5">
+                              <button
+                                type="button"
+                                onClick={() => setDetailUserId(user.id)}
+                                className="w-fit truncate text-left text-sm font-semibold text-primary hover:underline"
+                              >
+                                {user.fullName}
+                              </button>
+                              <span className="truncate text-xs text-muted-foreground">
+                                @{user.username} · {user.employeeNumber}
+                              </span>
+                              <span className="truncate text-xs text-muted-foreground">
+                                {user.email}
+                              </span>
+                            </div>
                           </div>
                         </TableCell>
-                        <TableCell>
-                          <CodeTagBadge code={user.employeeNumber} />
+                        <TableCell className="px-4 py-3">
+                          <div className="flex flex-col gap-1">
+                            <span className="text-sm font-medium text-foreground">
+                              {user.positionName}
+                            </span>
+                            <span className="text-xs text-muted-foreground">
+                              {user.departmentCode} · {user.entityCode}
+                            </span>
+                          </div>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="px-4 py-3">
                           <Badge variant="secondary">
-                            {user.entityCode} · {user.departmentCode}
+                            {iam.roles.find((role) => role.slug === user.roleSlug)?.name ?? user.roleSlug}
                           </Badge>
                         </TableCell>
-                        <TableCell>
-                          <Select
-                            value={user.roleSlug}
-                            onValueChange={(nextSlug) => {
-                              updateIamCollection("users", (prev) =>
-                                prev.map((row) =>
-                                  row.id === user.id
-                                    ? { ...row, roleSlug: nextSlug }
-                                    : row,
-                                ),
-                              );
-                              toast.success(
-                                `Updated ${user.fullName} role to ${nextSlug}.`,
-                              );
-                            }}
-                          >
-                            <SelectTrigger className="h-8 w-44">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectGroup>
-                                {iam.roles.map((r) => (
-                                  <SelectItem key={r.id} value={r.slug}>
-                                    {r.name}
-                                  </SelectItem>
-                                ))}
-                              </SelectGroup>
-                            </SelectContent>
-                          </Select>
+                        <TableCell className="px-4 py-3">
+                          {userAssets.length ? (
+                            <button
+                              type="button"
+                              onClick={() => setDetailUserId(user.id)}
+                              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                            >
+                              <LaptopIcon className="size-3.5" />
+                              {userAssets.length} assigned
+                            </button>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">No assets</span>
+                          )}
                         </TableCell>
-                        <TableCell>
-                          <Badge variant="outline">
-                            {user.scopeRecursive ? "Recursive (Group)" : `${user.entityCode} Only`}
-                          </Badge>
+                        <TableCell className="px-4 py-3">
+                          <div className="flex flex-col items-start gap-1.5">
+                            <Badge variant={user.isActive ? "outline" : "secondary"}>
+                              {user.isActive ? "Active" : "Inactive"}
+                            </Badge>
+                            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                              <Switch
+                                checked={user.canLogin}
+                                aria-label={`Login access ${user.fullName}`}
+                                onCheckedChange={(checked) =>
+                                  updateIamCollection("users", (prev) =>
+                                    prev.map((row) =>
+                                      row.id === user.id
+                                        ? { ...row, canLogin: checked }
+                                        : row,
+                                    ),
+                                  )
+                                }
+                              />
+                              Login {user.canLogin ? "enabled" : "disabled"}
+                            </div>
+                          </div>
                         </TableCell>
-                        <TableCell>
-                          <Switch
-                            checked={user.canLogin}
-                            aria-label={`Login access ${user.fullName}`}
-                            onCheckedChange={(checked) =>
-                              updateIamCollection("users", (prev) =>
-                                prev.map((row) =>
-                                  row.id === user.id
-                                    ? { ...row, canLogin: checked }
-                                    : row,
-                                ),
-                              )
-                            }
-                          />
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex items-center justify-end gap-1">
+                        <TableCell className="px-4 py-3 text-right">
+                          <div className="flex flex-wrap items-center justify-end gap-1.5">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="xs"
+                              onClick={() => setDetailUserId(user.id)}
+                            >
+                              View
+                            </Button>
+                            <Select
+                              value={user.roleSlug}
+                              onValueChange={(nextSlug) => {
+                                updateIamCollection("users", (prev) =>
+                                  prev.map((row) =>
+                                    row.id === user.id
+                                      ? { ...row, roleSlug: nextSlug }
+                                      : row,
+                                  ),
+                                );
+                                toast.success(
+                                  `Updated ${user.fullName} role to ${nextSlug}.`,
+                                );
+                              }}
+                            >
+                              <SelectTrigger className="h-8 w-36">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectGroup>
+                                  {iam.roles.map((r) => (
+                                    <SelectItem key={r.id} value={r.slug}>
+                                      {r.name}
+                                    </SelectItem>
+                                  ))}
+                                </SelectGroup>
+                              </SelectContent>
+                            </Select>
                             <Button
                               type="button"
                               variant="ghost"
@@ -681,9 +842,22 @@ export function IamRbacView() {
                           </div>
                         </TableCell>
                       </TableRow>
-                    ))}
+                    );
+                    }) : (
+                      <TableRow>
+                        <TableCell colSpan={6} className="h-32 text-center text-sm text-muted-foreground">
+                          No users match the current search or filters.
+                        </TableCell>
+                      </TableRow>
+                    )}
                   </TableBody>
                 </Table>
+                <ItamTablePagination
+                  count={filteredUsers.length}
+                  pageIndex={usersPageIndex}
+                  pageSize={userPageSize}
+                  onPageChange={setUsersPageIndex}
+                />
               </div>
             </TabsContent>
 
@@ -782,97 +956,147 @@ export function IamRbacView() {
         </CardContent>
       </Card>
 
-      <Dialog open={userOpen} onOpenChange={setUserOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add Employee / IAM User</DialogTitle>
-            <DialogDescription>
-              Provision a user with initial entity scope and RBAC role assignment.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleCreateUser} className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="iam-fullname">Full Name *</Label>
-              <Input
-                id="iam-fullname"
-                required
-                value={userName}
-                onChange={(e) => setUserName(e.target.value)}
-                placeholder="e.g. Nadia Putri"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="iam-email">Corporate Email *</Label>
-              <Input
-                id="iam-email"
-                type="email"
-                required
-                value={userEmail}
-                onChange={(e) => setUserEmail(e.target.value)}
-                placeholder="nadia.putri@pt-db.local"
-              />
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <Label>Entity</Label>
-                <Select
-                  value={userEntity}
-                  onValueChange={(v) =>
-                    setUserEntity(v as "GRPA" | "DB" | "ABC" | "DEF")
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="GRPA">GRPA — Group A</SelectItem>
-                      <SelectItem value="DB">DB — PT Daya Buana</SelectItem>
-                      <SelectItem value="ABC">ABC — PT ABC</SelectItem>
-                      <SelectItem value="DEF">DEF — PT DEF</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
+      <Dialog
+        open={Boolean(detailUser)}
+        onOpenChange={(open) => {
+          if (!open) setDetailUserId(null);
+        }}
+      >
+        {detailUser ? (
+          <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>User profile</DialogTitle>
+              <DialogDescription>
+                Identity, access scope, and assigned equipment for this account.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex flex-col gap-5">
+              <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-muted/30 p-4">
+                <Avatar size="lg">
+                  <AvatarFallback>
+                    {detailUser.fullName
+                      .split(/\s+/)
+                      .map((part) => part[0])
+                      .slice(0, 2)
+                      .join("")
+                      .toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-lg font-semibold">{detailUser.fullName}</h3>
+                  <p className="text-sm text-muted-foreground">
+                    {detailUser.positionName} · @{detailUser.username}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant={detailUser.isActive ? "outline" : "secondary"}>
+                    {detailUser.isActive ? "Active" : "Inactive"}
+                  </Badge>
+                  <Badge variant={detailUser.canLogin ? "outline" : "destructive"}>
+                    Login {detailUser.canLogin ? "enabled" : "disabled"}
+                  </Badge>
+                </div>
               </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="iam-dept">Department Code</Label>
-                <Input
-                  id="iam-dept"
-                  value={userDept}
-                  onChange={(e) => setUserDept(e.target.value)}
-                  placeholder="IT / FAT / SLS"
-                />
-              </div>
+              <Tabs defaultValue="profile" className="gap-4">
+                <TabsList className="w-full justify-start overflow-x-auto">
+                  <TabsTrigger value="profile">Profile</TabsTrigger>
+                  <TabsTrigger value="access">Access</TabsTrigger>
+                  <TabsTrigger value="assets">Assets ({detailAssets.length})</TabsTrigger>
+                </TabsList>
+                <TabsContent value="profile">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-lg border border-border p-4">
+                      <div className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                        <MailIcon className="size-4" /> Corporate email
+                      </div>
+                      <p className="break-all font-medium">{detailUser.email}</p>
+                    </div>
+                    <div className="rounded-lg border border-border p-4">
+                      <div className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                        <UserRoundIcon className="size-4" /> Employee number
+                      </div>
+                      <p className="font-medium">{detailUser.employeeNumber || "—"}</p>
+                    </div>
+                    <div className="rounded-lg border border-border p-4">
+                      <div className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                        <Building2Icon className="size-4" /> Department
+                      </div>
+                      <p className="font-medium">{detailUser.departmentCode || "—"}</p>
+                    </div>
+                    <div className="rounded-lg border border-border p-4">
+                      <div className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                        <Building2Icon className="size-4" /> Entity
+                      </div>
+                      <p className="font-medium">{detailUser.entityCode}</p>
+                    </div>
+                  </div>
+                </TabsContent>
+                <TabsContent value="access">
+                  <div className="flex flex-col gap-4 rounded-lg border border-border p-4">
+                    <div>
+                      <div className="mb-1 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                        <ShieldCheckIcon className="size-4" /> Assigned role
+                      </div>
+                      <p className="font-semibold">{detailRole?.name ?? detailUser.roleSlug}</p>
+                      {detailRole?.description ? (
+                        <p className="mt-1 text-sm text-muted-foreground">{detailRole.description}</p>
+                      ) : null}
+                    </div>
+                    <Separator />
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <p className="mb-1 text-xs text-muted-foreground">Entity scope</p>
+                        <Badge variant="secondary">{detailUser.entityCode}</Badge>
+                        {detailUser.scopeRecursive ? (
+                          <p className="mt-1 text-xs text-muted-foreground">Includes subsidiary entities</p>
+                        ) : null}
+                      </div>
+                      <div>
+                        <p className="mb-1 text-xs text-muted-foreground">Groups</p>
+                        {detailGroups.length ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {detailGroups.map((group) => (
+                              <Badge key={group.id} variant="outline">{group.name}</Badge>
+                            ))}
+                          </div>
+                        ) : <span className="text-sm">No groups assigned</span>}
+                      </div>
+                    </div>
+                  </div>
+                </TabsContent>
+                <TabsContent value="assets">
+                  <div className="overflow-hidden rounded-lg border border-border">
+                    {detailAssets.length ? detailAssets.map((asset) => (
+                      <a
+                        key={asset.id}
+                        href={tenantHref(`/assets/${asset.id}`)}
+                        className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4 last:border-b-0 hover:bg-muted/40"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                            <LaptopIcon className="size-4" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate font-medium">{asset.assetTag}</p>
+                            <p className="truncate text-xs text-muted-foreground">{asset.productName}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CodeTagBadge code={asset.assetTag} />
+                          <AssetStatusBadge status={asset.status} />
+                        </div>
+                      </a>
+                    )) : (
+                      <div className="p-8 text-center text-sm text-muted-foreground">
+                        No assets are currently assigned to this user.
+                      </div>
+                    )}
+                  </div>
+                </TabsContent>
+              </Tabs>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <Label>Assigned RBAC Role</Label>
-              <Select value={userRoleSlug} onValueChange={setUserRoleSlug}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {iam.roles.map((role) => (
-                      <SelectItem key={role.id} value={role.slug}>
-                        {role.name}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </div>
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setUserOpen(false)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit">Create User</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
+          </DialogContent>
+        ) : null}
       </Dialog>
 
       <Dialog open={roleOpen} onOpenChange={setRoleOpen}>
